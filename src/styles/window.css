@@ -481,48 +481,6 @@
   }
 }
 
-/* Open an object, play with it, or follow the link into the project. */
-.workshop {
-  width: var(--stage);
-  background: var(--flat);
-}
-.workbench {
-  display: grid;
-  grid-template-columns: 4fr 6fr;
-  align-items: center;
-}
-.workbench .machine {
-  width: 100%;
-  margin: 0;
-  padding-bottom: var(--s5);
-}
-.bench-stories {
-  padding: var(--s9) 0 var(--s9) var(--s9);
-}
-.bench-stories h2,
-.piano h2 {
-  font-size: var(--section);
-  margin-block: var(--s3) var(--s5);
-}
-.bench-stories .mono,
-.piano .mono {
-  color: var(--ink-2);
-}
-.workshop .exhibit-play {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-.workshop .exhibit-play .icon {
-  color: inherit;
-}
-.workshop .exhibit-play:hover:not(:disabled) {
-  color: var(--on-accent);
-  background: var(--active);
-}
-.workshop .focus-tools {
-  bottom: calc(var(--hit) + var(--s7));
-}
 .dismiss {
   position: absolute;
   z-index: 2;
@@ -538,52 +496,7 @@
   min-height: var(--hit);
   gap: var(--s2);
 }
-@media (min-width: 761px) and (max-width: 960px) {
-  .bench-stories {
-    padding-left: var(--s6);
-  }
-  .workshop .selector {
-    gap: var(--s1);
-  }
-  .selector button {
-    padding-inline: var(--s1);
-  }
-  .exhibit-link,
-  .exhibit-play,
-  .exhibit-rotate {
-    padding-inline: var(--s1);
-  }
-}
 @media (max-width: 760px) {
-  .workbench {
-    display: block;
-    max-width: var(--caption);
-    margin: auto;
-  }
-  .bench-stories {
-    padding: var(--s6) var(--s5) 0;
-  }
-  .bench-stories .mono {
-    display: block;
-    padding-right: var(--s9);
-  }
-  .bench-stories h2 {
-    font-size: var(--title);
-    margin-block: var(--s2);
-  }
-  .bench-stories p {
-    font-size: var(--sm);
-    line-height: var(--hero-line);
-  }
-  .workshop .selector {
-    gap: 0;
-  }
-  .workshop .machine {
-    padding-bottom: var(--s3);
-  }
-  .workshop .focus-tools {
-    bottom: calc(var(--hit) + var(--s4));
-  }
   .dismiss {
     top: var(--s2);
     right: var(--s2);

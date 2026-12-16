@@ -1,3 +1,4 @@
+import type { Assembly } from './assembly'
 import * as T from 'three'
 import { group, box, cyl, finish, PI, put, paint, studio } from './studio'
 
@@ -29,25 +30,27 @@ function cable(p: T.Object3D, material: T.Material, r: number, points: number[][
   const line = new T.CatmullRomCurve3(points.map(([x, y, z]) => new T.Vector3(x, y, z)))
   put(p, new T.TubeGeometry(line, 48, r, 10, false), material)
 }
-function hub(p: T.Object3D, scale: number) {
+function hub(p: T.Object3D, scale: number, parts?: Assembly) {
   const h = group(p)
   h.scale.setScalar(scale)
   h.rotation.x = PI / 2
   cyl(h, graphite, 0.42, 0.63)
   for (const side of [-1, 1]) {
-    const a = group(h)
+    const pack = parts?.layer(h, [0, 0.58 * side, 0], [0, 0.32 * side, 0]) ?? h
+    const a = group(pack)
     a.rotation.x = side < 0 ? PI : 0
     cyl(a, white, 0.435, 0.155, 0, 0.292, 0, 0.46)
     cyl(a, silver, 0.426, 0.02, 0, 0.376)
     cyl(a, dark, 0.407, 0.05, 0, 0.4)
     cyl(a, steel, 0.388, 0.018, 0, 0.43)
     cyl(a, graphite, 0.368, 0.055, 0, 0.455)
-    cyl(a, orange, 0.29, 0.016, 0, 0.487)
-    cyl(a, pitch, 0.264, 0.029, 0, 0.501)
-    cyl(a, dark, 0.214, 0.01, 0, 0.518)
-    cyl(a, graphite, 0.19, 0.013, 0, 0.527)
-    cyl(a, steel, 0.064, 0.013, 0, 0.535)
-    cyl(a, dark, 0.038, 0.02, 0, 0.537, 0, 0.038, 6)
+    const cap = parts?.layer(a, [0, 0.38, 0], [0, 0.489, 0]) ?? a
+    cyl(cap, orange, 0.29, 0.016, 0, 0.487)
+    cyl(cap, pitch, 0.264, 0.029, 0, 0.501)
+    cyl(cap, dark, 0.214, 0.01, 0, 0.518)
+    cyl(cap, graphite, 0.19, 0.013, 0, 0.527)
+    cyl(cap, steel, 0.064, 0.013, 0, 0.535)
+    cyl(cap, dark, 0.038, 0.02, 0, 0.537, 0, 0.038, 6)
     boltRing(a, 0.33, 0.481, 8)
   }
 }
@@ -119,9 +122,10 @@ function link(p: T.Object3D, length: number, small: boolean) {
   }
   return l
 }
-function tool(p: T.Object3D) {
-  hub(p, 0.68)
-  const collar = group(p, 0, -0.27, 0)
+function tool(p: T.Object3D, parts?: Assembly) {
+  hub(p, 0.68, parts)
+  const carriage = parts?.layer(p, [0, -0.38, 0], [0, -0.27, 0]) ?? p
+  const collar = group(carriage, 0, -0.27, 0)
   cyl(collar, white, 0.24, 0.29, 0, -0.035, 0, 0.215)
   cyl(collar, graphite, 0.222, 0.16, 0, -0.23)
   cyl(collar, orange, 0.229, 0.045, 0, -0.21)
@@ -137,7 +141,7 @@ function tool(p: T.Object3D) {
     [0.21, -0.46, 0],
   ])
   return [-1, 1].map((s) => {
-    const finger = group(collar)
+    const finger = group(parts?.layer(collar, [0.26 * s, -0.29, 0], [s * 0.436, -0.65, 0]) ?? collar)
     box(finger, graphite, 0.17, 0.1, 0.29, 0, -0.676)
     box(finger, steel, 0.075, 0.395, 0.211, 0, -0.865)
     box(finger, dark, 0.048, 0.21, 0.223, -s * 0.044, -0.969)
@@ -209,26 +213,27 @@ function socket(scene: T.Object3D, [x, z]: number[]) {
     }
   for (const r of [0, PI / 2]) box(target, silver, 0.17, 0.008, 0.018, 0, 0, 0, 0).rotation.y = r
 }
-export function armRig(scene: T.Object3D, contact: T.Object3D) {
+export function armRig(scene: T.Object3D, contact: T.Object3D, parts?: Assembly) {
   for (const pad of [source, destination]) socket(scene, pad)
   const base = group(scene, baseX, 0, baseZ)
   cyl(base, dark, 0.8, 0.072, 0, 0.038)
   cyl(base, graphite, 0.74, 0.11, 0, 0.124, 0, 0.82)
   cyl(base, steel, 0.683, 0.03, 0, 0.185)
   boltRing(base, 0.7, 0.18, 12)
-  cyl(base, pitch, 0.545, 0.12, 0, 0.258, 0, 0.629)
-  cyl(base, led, 0.55, 0.026, 0, 0.315)
-  cyl(base, graphite, 0.549, 0.055, 0, 0.348)
-  cyl(base, white, 0.435, 0.382, 0, 0.557, 0, 0.549)
-  cyl(base, pitch, 0.449, 0.08, 0, 0.728)
-  const arm = group(base, 0, shoulder, 0)
-  hub(arm, 1.08)
+  const column = parts?.layer(base, [0, 0.358, 0], [0, 0.189, 0]) ?? base
+  cyl(column, pitch, 0.545, 0.12, 0, 0.258, 0, 0.629)
+  cyl(column, led, 0.55, 0.026, 0, 0.315)
+  cyl(column, graphite, 0.549, 0.055, 0, 0.348)
+  cyl(column, white, 0.435, 0.382, 0, 0.557, 0, 0.549)
+  cyl(column, pitch, 0.449, 0.08, 0, 0.728)
+  const arm = group(parts?.layer(column, [0, 0.415, 0], [0, 0.735, 0]) ?? column, 0, shoulder, 0)
+  hub(arm, 1.08, parts)
   const elbow = group(arm),
     wrist = group(arm)
-  hub(elbow, 0.96)
+  hub(elbow, 0.96, parts)
   const link1 = link(arm, upper, false),
     link2 = link(elbow, fore, true)
-  const fingers = tool(wrist)
+  const fingers = tool(wrist, parts)
   const cube = group(scene)
   box(cube, orange, 0.6, 0.6, 0.6, 0, 0, 0, 0.048)
   const face = new T.MeshBasicMaterial({ color: 0xffedce })

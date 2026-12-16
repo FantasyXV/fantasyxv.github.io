@@ -1,6 +1,11 @@
 import { profile, type Lang } from '../content/profile'
 
 const paths = {
+  belt: 'M5 11h14a4 4 0 1 1 0 8H5a4 4 0 1 1 0-8Zm0 4h.1M12 15h.1M19 15h.1M7 11V4h9v7m-4-7v2',
+  joint:
+    'M3 21h11m-9 0v-3a4 4 0 1 1 8 0v3M6 14V7m4 7V9m1.5-4 6.3 3M10 8l6 3m2.5.5v1.8l-2.1 2.2v2.2m2.1-4.4 2.3 2.2v2.2M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 10a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0Z',
+  houses: 'm2 11 8-7 8 7M4 9v11h12V9m-8 11v-6h4v6m1-13 2-2 7 6m-2-1v10h-4',
+  layers: 'm2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   copy: 'M9 8h11v13H9zM15 5V3H4v13h2',
   check: 'M4 12l5 5L20 6',
   moon: 'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',

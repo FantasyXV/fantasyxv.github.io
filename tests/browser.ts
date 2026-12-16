@@ -4,6 +4,7 @@ import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
 import { tryPiano, tryTouchPiano } from './piano-browser'
+import { tryGallery, tryPosters } from './gallery-browser'
 import { tryGo } from './go-browser'
 import { tryAlbum } from './photos-browser'
 import { tryStudies } from './sketchbook-browser'
@@ -261,6 +262,7 @@ async function interactions(p: Page, l: Lang) {
   }
   await p.locator('[data-studio=overview]').click()
   await p.locator('[data-gallery] canvas:visible').waitFor()
+  await audit(p, 'Interactive models ' + l)
   const current = await p.locator('[data-gallery]').boundingBox()
   assert.ok(current)
   for (const [id, x, y] of [
@@ -432,9 +434,7 @@ try {
   watch(fallback)
   await fallback.addInitScript('HTMLCanvasElement.prototype.getContext = () => null')
   await fallback.goto(url)
-  await fallback.locator('[data-studio=voice]').click()
-  await fallback.locator('.desk img[src$="voice-studio.webp"]').waitFor()
-  assert.ok(await fallback.locator('.exhibit-link').isVisible())
+  await tryPosters(fallback)
   await fallback.goto(url + '/research/')
   await fallback.locator('.run').click()
   await fallback.locator('.machine img[src$="placed.webp"]').waitFor()
@@ -451,13 +451,7 @@ try {
   watch(live)
   await live.goto(url)
   await tryGo(live, true)
-  await live.locator('[data-studio=overview]').click()
-  for (const id of ['voice', 'factory', 'town', 'robot']) {
-    await live.locator('[data-piece="' + id + '"]').click()
-    await live.locator('.exhibit-play:enabled').waitFor()
-    await live.locator('.exhibit-play').click()
-    await live.locator('.exhibit-play:enabled').waitFor()
-  }
+  await tryGallery(live)
   await live.goto(url + '/research/')
   await live.locator('.run').click()
   await live.locator('.run:enabled').waitFor()

@@ -1,146 +1,215 @@
 import type { exhibit, Exhibit } from './exhibit'
-import { pitch } from '../models'
+import { icon, switchLang } from '../html'
+import { player } from '../voice/player'
 import { tones } from '../../content/demos'
-import { switchLang } from '../html'
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const t = switchLang(document.documentElement.lang === 'en' ? 'en' : 'zh')
-let audio: AudioContext | undefined
-
-// Four illustrative pitch contours. No microphone, speaker recording or network request.
-async function playTones() {
-  audio ??= new AudioContext()
-  await audio.resume()
-  const start = audio.currentTime
-  for (const [i, tone] of tones.entries()) {
-    const osc = audio.createOscillator(),
-      gain = audio.createGain()
-    const when = start + i * 0.61
-    osc.type = 'sine'
-    osc.frequency.setValueCurveAtTime(
-      Float32Array.from({ length: 81 }, (_, i) => pitch(tone.hz, i / 80)),
-      when,
-      0.52,
-    )
-    gain.gain
-      .setValueAtTime(0, when)
-      .linearRampToValueAtTime(0.12, when + 0.04)
-      .setValueAtTime(0.12, when + 0.39)
-      .linearRampToValueAtTime(0, when + 0.52)
-    osc.connect(gain).connect(audio.destination)
-    osc.start(when)
-    osc.stop(when + 0.53)
-  }
-}
 
 export function gallery(stage: HTMLElement) {
   const dialog = stage.closest('dialog')!
-  const root = stage.closest('figure')!
-  const canvas = stage.querySelector('canvas')!,
-    poster = stage.querySelector('img')!
-  const tools = root.querySelector<HTMLElement>('.focus-tools')!
-  const play = root.querySelector<HTMLButtonElement>('.exhibit-play')!
-  const label = play.querySelector('span')!
-  const rotate = root.querySelector<HTMLButtonElement>('.exhibit-rotate')!
-  const link = root.querySelector<HTMLAnchorElement>('.exhibit-link')!
-  const status = root.querySelector<HTMLElement>('[data-gallery-status]')!
-  const selector = root.querySelector<HTMLElement>('.selector')!
-  const buttons = [...selector.querySelectorAll<HTMLButtonElement>('[data-piece]')]
-  const description = poster.alt
+  const desk = stage.closest('figure')!
+  const get = <T extends HTMLElement = HTMLElement>(selector: string) => desk.querySelector<T>(selector)!
+  const canvas = get<HTMLCanvasElement>('canvas'),
+    poster = get<HTMLImageElement>('[data-gallery] img')
+  const overview = poster.alt
+  const tools = get('.focus-tools')
+  const play = get<HTMLButtonElement>('.exhibit-play')
+  const link = get<HTMLAnchorElement>('.exhibit-link')
+  const kit = get('.model-parts')
+  const rotate = get<HTMLButtonElement>('.exhibit-rotate')
+  const range = get<HTMLInputElement>('.model-parts input')
+  const expand = get<HTMLButtonElement>('[data-apart]')
+  const status = get('[data-gallery-status]')
+  const buttons = [...desk.querySelectorAll<HTMLButtonElement>('[data-piece]')]
+  const words = [...desk.querySelectorAll<HTMLButtonElement>('[data-word]')]
   let model: ReturnType<typeof exhibit> | undefined
   let loading: Promise<void> | undefined
   let active: Exhibit = 'overview',
-    progress = 0,
-    orbit = 0,
+    selection = buttons[0],
     serial = 0
-  let gesture: { x: number; y: number; start: number } | null = null
-  selector.hidden = false
+  let progress = 0,
+    orbit = 0,
+    spread = 0
+  let drag: { x: number; y: number; start: number } | undefined
+  get('.selector').hidden = false
 
+  function render() {
+    if (dialog.open) model?.pose(active, progress, orbit, undefined, 1, spread)
+  }
   function still() {
     model = undefined
     poster.hidden = false
     canvas.hidden = true
     poster.src = '/images/' + (active === 'overview' ? 'overview' : active + '-studio') + '.webp'
-    rotate.hidden = play.hidden = true
+    play.hidden = active !== 'voice'
+    play.disabled = false
+    kit.hidden = true
+    tools.hidden = active === 'overview'
     stage.style.cursor = 'default'
+    get('[data-story=overview] p').textContent = t(
+      'Choose a project below to see its model and try the demo.',
+      '從下方挑選作品，看看模型，再動手試試。',
+    )
   }
-  const render = () => model?.pose(active, progress, orbit)
-  function prepare() {
-    if (loading) return loading
-    loading = (async () => {
-      try {
-        if (!canvas.getContext('webgl2', { antialias: true, alpha: true })) {
-          still()
-          return
-        }
-        const { exhibit } = await import('./exhibit')
-        model = exhibit(canvas)
-        const resize = () => {
-          if (!model || !stage.clientWidth) return
-          model.resize(stage.clientWidth, stage.clientHeight, Math.min(devicePixelRatio, 1.6))
-          render()
-        }
-        resize()
-        new ResizeObserver(resize).observe(stage)
-        poster.hidden = true
-        canvas.hidden = false
-      } catch (err) {
-        console.warn('Using static project views.', err)
-        still()
-      }
-    })()
-    return loading
+  async function prepare() {
+    if (!canvas.getContext('webgl2', { antialias: true, alpha: true })) return still()
+    const { exhibit } = await import('./exhibit')
+    model = exhibit(canvas)
+    const resize = () => {
+      if (!model || !stage.clientWidth) return
+      model.resize(stage.clientWidth, stage.clientHeight, Math.min(devicePixelRatio, 1.8))
+      render()
+    }
+    new ResizeObserver(resize).observe(stage)
+    resize()
+    poster.hidden = true
+    canvas.hidden = false
   }
   canvas.addEventListener('webglcontextlost', () => {
     serial++
     still()
   })
-
-  function animate(duration: number, frame: (u: number) => void, done: () => void) {
-    const current = ++serial
-    const start = performance.now()
-    function step(time: number) {
-      if (current !== serial) return
-      const progress = motion.matches ? 1 : Math.min(1, Math.max(0, (time - start) / duration))
-      frame(progress)
-      if (progress < 1) requestAnimationFrame(step)
+  function animate(ms: number, draw: (u: number) => void, done: () => void) {
+    const token = ++serial
+    const begin = performance.now()
+    function step(now: number) {
+      if (token !== serial) return
+      const u = motion.matches ? 1 : Math.min(1, Math.max(0, (now - begin) / ms))
+      draw(u)
+      if (u < 1) requestAnimationFrame(step)
       else done()
     }
-    step(start)
+    step(begin)
   }
-  async function choose(b: HTMLButtonElement, keyboard = false) {
-    const token = ++serial
-    if (audio && audio.state !== 'closed') void audio.close().catch((err) => console.warn(err))
-    audio = undefined
-    const next = b.dataset.piece as Exhibit
-    dialog
-      .querySelectorAll<HTMLElement>('[data-story]')
-      .forEach((el) => (el.hidden = el.dataset.story !== next))
-    buttons.forEach((v) => v.setAttribute('aria-pressed', String(b === v)))
-    root.classList.toggle('focused', next !== 'overview')
-    tools.hidden = next === 'overview'
-    play.disabled = true
-    label.textContent = b.dataset.action!
-    link.href = b.dataset.href!
-    poster.alt = next === 'overview' ? description : b.textContent!
-    status.textContent = b.textContent
-    await prepare()
-    if (token !== serial) return
-    const from = model?.transforms()
-    active = next
-    progress = orbit = 0
-    stage.style.cursor = active === 'overview' ? 'pointer' : 'grab'
-    if (!model) {
-      still()
-      if (keyboard && !tools.hidden) link.focus({ preventScroll: true })
+  const ease = (u: number) => u * u * (3 - 2 * u)
+  function setSpread(value: number) {
+    spread = value
+    range.valueAsNumber = Math.round(spread * 100)
+    range.style.setProperty('--value', range.value + '%')
+    const open = value > 0
+    expand.querySelector('span')!.textContent = open
+      ? t('Reassemble', '組回模型')
+      : t('Take apart', '拆開模型')
+    expand.classList.toggle('joining', open)
+    range.setAttribute(
+      'aria-valuetext',
+      value === 0 ? t('Assembled', '已組合') : t('Separated ', '已拆開 ') + range.value + '%',
+    )
+  }
+  let restore: HTMLButtonElement | undefined
+  function lock(busy: boolean) {
+    // Disabling a button during motion drops keyboard focus back to the document.
+    if (busy) restore = [play, expand, rotate].find((el) => el === document.activeElement)
+    play.disabled = range.disabled = expand.disabled = rotate.disabled = busy
+    if (!busy && restore && dialog.open && document.activeElement === document.body) {
+      restore.focus({ preventScroll: true })
+    }
+  }
+  let playing = false,
+    syllable = -1
+  const voice = player(
+    (event) => {
+      if (!event) {
+        if (!playing) return
+        playing = false
+        syllable = -1
+        for (const word of words) word.classList.remove('current')
+        play.innerHTML = icon('play') + '<span>' + selection.dataset.action + '</span>'
+        model?.levels.fill(0)
+        render()
+        return
+      }
+      if (syllable !== event.index) {
+        syllable = event.index
+        words.forEach((word, i) => word.classList.toggle('current', i === syllable))
+        status.className = 'sr'
+        status.textContent = tones[syllable].pinyin
+      }
+      if (!model || motion.matches || !event.samples) return
+      // Each bar samples a short slice of the sound around the playback head.
+      const samples = event.samples
+      const bars = model.levels
+      const width = Math.round(samples.length / 100)
+      for (let i = 0; i < bars.length; i++) {
+        const start = Math.round(samples.length * event.at) + (i - 16) * width
+        let peak = 0
+        for (let j = Math.max(0, start); j < Math.min(samples.length, start + width); j += 3)
+          peak = Math.max(peak, Math.abs(samples[j]))
+        bars[i] = Math.min(1, peak * 1.9)
+      }
+      render()
+    },
+    () => {
+      status.className = 'desk-alert'
+      status.textContent = t('Sound unavailable. Try again.', '聲音載入失敗，請重試。')
+    },
+  )
+  function speak(index: number) {
+    if (playing && (index < 0 || syllable === index)) {
+      voice.stop()
       return
     }
+    if (spread && !range.disabled) separate(0)
+    status.className = 'sr'
+    void voice.play(index)
+    if (status.classList.contains('desk-alert')) return
+    playing = true
+    play.innerHTML = icon('stop') + '<span>' + t('Stop', '停止') + '</span>'
+  }
+  words.forEach((word, i) => (word.onclick = () => speak(i)))
+
+  async function choose(b: HTMLButtonElement, keyboard = false) {
+    const token = ++serial
+    drag = undefined
+    const departing = spread
+    voice.stop()
+    selection = b
+    active = b.dataset.piece as Exhibit
+    const all = active === 'overview'
+    for (const story of desk.querySelectorAll<HTMLElement>('[data-story]')) {
+      story.inert = story.dataset.story !== active
+      story.setAttribute('aria-hidden', String(story.inert))
+    }
+    for (const button of buttons) {
+      button.classList.remove('aim')
+      button.setAttribute('aria-pressed', String(button === b))
+    }
+    desk.classList.toggle('focused', !all)
+    tools.hidden = false
+    link.hidden = all
+    rotate.hidden = all
+    kit.hidden = true
+    lock(true)
+    play.hidden = false
+    play.querySelector('span')!.textContent = b.dataset.action!
+    link.href = b.dataset.href!
+    poster.alt = all ? overview : b.textContent!
+    status.className = 'sr'
+    status.textContent = b.textContent
+    orbit = progress = 0
+    setSpread(0)
+    loading ??= prepare().catch((err) => {
+      console.warn('Using the still models.', err)
+      still()
+    })
+    await loading
+    if (token !== serial) return
+    if (!model) {
+      still()
+      if (keyboard && !all && document.activeElement === b) link.focus({ preventScroll: true })
+      return
+    }
+    const from = model.transforms()
+    for (const entry of from) entry[3] = Math.atan2(Math.sin(entry[3]), Math.cos(entry[3]))
+    stage.style.cursor = all ? 'pointer' : 'grab'
+    kit.hidden = false
     animate(
-      425,
-      (u) => model?.pose(active, 0, 0, from, u * u * (3 - 2 * u)),
+      470,
+      (u) => model?.pose(active, 0, 0, from, ease(u), 0, departing),
       () => {
-        play.disabled = false
-        if (keyboard && !tools.hidden) play.focus({ preventScroll: true })
+        lock(false)
+        if (keyboard && !all && document.activeElement === b) play.focus({ preventScroll: true })
       },
     )
   }
@@ -148,85 +217,112 @@ export function gallery(stage: HTMLElement) {
   for (const pin of document.querySelectorAll<HTMLButtonElement>('[data-studio]')) {
     pin.onclick = () => {
       dialog.showModal()
-      const target = buttons.find((b) => b.dataset.piece === pin.dataset.studio)!
       stage.style.cursor = 'progress'
-      void choose(target)
+      void choose(buttons.find((b) => b.dataset.piece === pin.dataset.studio)!)
     }
   }
   dialog.addEventListener('close', () => {
     serial++
-    if (audio && audio.state !== 'closed') void audio.close().catch((err) => console.warn(err))
-    audio = undefined
+    voice.stop()
+    drag = undefined
   })
-  function pickAt(x: number, y: number) {
-    const rect = stage.getBoundingClientRect()
-    return model?.pick((x - rect.left) / rect.width, (y - rect.top) / rect.height)
+  const pickAt = (x: number, y: number) => {
+    const r = stage.getBoundingClientRect()
+    return model?.pick((x - r.left) / r.width, (y - r.top) / r.height)
   }
-  stage.onpointerenter = () => void prepare()
-  selector.onpointerenter = () => void prepare()
   stage.onpointerdown = (e) => {
-    if (e.button !== 0) return
-    void prepare()
+    if (!e.isPrimary || e.button !== 0 || !model) return
     stage.setPointerCapture(e.pointerId)
-    gesture = { x: e.clientX, y: e.clientY, start: orbit }
+    drag = { x: e.clientX, y: e.clientY, start: orbit }
   }
   stage.onpointermove = (e) => {
-    if (active === 'overview' && model) {
+    if (!model || !e.isPrimary) return
+    if (active === 'overview') {
       const key = pickAt(e.clientX, e.clientY)
       stage.style.cursor = key ? 'pointer' : 'default'
       buttons.forEach((b) => b.classList.toggle('aim', b.dataset.piece === key))
-    } else if (gesture && active !== 'overview' && model) {
-      orbit = Math.max(
-        -0.94,
-        Math.min(1.1, gesture.start + ((gesture.x - e.clientX) * 3.5) / stage.clientWidth),
-      )
-      if (!play.disabled) render()
+    } else if (drag && !rotate.disabled) {
+      orbit = drag.start + ((e.clientX - drag.x) * Math.PI * 2) / stage.clientWidth
+      render()
     }
   }
   stage.onpointerleave = () => buttons.forEach((b) => b.classList.remove('aim'))
-  stage.onpointercancel = () => {
-    gesture = null
+  stage.onlostpointercapture = () => {
+    drag = undefined
   }
-  stage.onpointerup = async (e) => {
-    const tap = gesture && Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < 10
-    gesture = null
-    if (active !== 'overview' || !tap) return
-    const token = serial
-    await prepare()
-    if (token !== serial) return
+  stage.onpointerup = (e) => {
+    if (
+      !e.isPrimary ||
+      !drag ||
+      active !== 'overview' ||
+      Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10
+    )
+      return
     const hit = pickAt(e.clientX, e.clientY)
     const b = buttons.find((b) => b.dataset.piece === hit)
     if (b) void choose(b)
   }
-  play.onclick = () => {
-    const reverse = active !== 'factory' && active !== 'voice' && progress === 1
-    const action = buttons.find((b) => b.dataset.piece === active)!.dataset.action!
-    if (active === 'voice' && audio) void audio.close().catch((err) => console.warn(err))
-    audio = undefined
-    if (active === 'voice')
-      void playTones().catch(() => {
-        label.textContent = t('Audio unavailable', '音訊無法播放')
-      })
-    play.disabled = true
+  function separate(end: number, after?: () => void) {
+    voice.stop()
+    const start = spread
+    lock(true)
     animate(
-      active === 'voice' ? 2440 : active === 'robot' ? 3050 : 2050,
+      710,
+      (u) => {
+        setSpread(start + (end - start) * ease(u))
+        render()
+      },
+      () => {
+        lock(false)
+        after?.()
+      },
+    )
+  }
+  expand.onclick = () => separate(spread > 0 ? 0 : 1)
+  range.oninput = () => {
+    voice.stop()
+    setSpread(range.valueAsNumber / 100)
+    render()
+  }
+  rotate.onclick = () => {
+    const start = orbit
+    lock(true)
+    animate(
+      380,
+      (u) => {
+        orbit = start + (Math.PI / 4) * ease(u)
+        render()
+      },
+      () => lock(false),
+    )
+  }
+  function run() {
+    const reverse = progress === 1
+    lock(true)
+    animate(
+      active === 'robot' || active === 'overview' ? 3050 : 2050,
       (u) => {
         progress = reverse ? 1 - u : u
         render()
       },
       () => {
-        play.disabled = false
-        label.textContent =
+        lock(false)
+        play.querySelector('span')!.textContent =
           progress && active === 'robot'
             ? t('Place back', '放回原位')
             : progress && active === 'town'
               ? t('Walk home', '回家')
-              : action
+              : progress && active === 'factory'
+                ? t('Rewind line', '倒轉產線')
+                : progress && active === 'overview'
+                  ? t('Run backwards', '倒轉模型')
+                  : selection.dataset.action!
       },
     )
   }
-  rotate.onclick = () => {
-    orbit = orbit < 0 ? 0 : orbit === 0 ? 0.7 : -0.55
-    render()
+  play.onclick = () => {
+    if (active === 'voice') speak(-1)
+    else if (spread) separate(0, run)
+    else run()
   }
 }

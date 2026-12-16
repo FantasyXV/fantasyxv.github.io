@@ -19,10 +19,8 @@ try {
     globalName: 'Art',
   })
   await page.addScriptTag({ content: 'window.__name = fn => fn;' + bundle.outputFiles[0].text })
-  const renders = await page.evaluate(() => {
+  const renders = await page.evaluate((modelsOnly) => {
     const canvas = document.createElement('canvas')
-    const model = (window as any).Art.robot(canvas, true)
-    model.resize(1440, 1160)
     const bake = (art: HTMLCanvasElement) => {
       const out = document.createElement('canvas')
       out.width = art.width
@@ -39,6 +37,9 @@ try {
       stage.pose(key)
       return bake(canvas)
     })
+    if (modelsOnly) return pieces
+    const model = (window as any).Art.robot(canvas, true)
+    model.resize(1440, 1160)
     return [
       ...pieces,
       ...[0, 0.5, 1].map((t) => {
@@ -47,7 +48,7 @@ try {
       }),
       ...['speech', 'layout', 'factory', 'town'].map((key) => bake((window as any).Art.cover(key))),
     ]
-  })
+  }, process.argv.includes('--models'))
   for (const [i, key] of [
     'overview',
     'voice-studio',
@@ -62,6 +63,7 @@ try {
     'factory',
     'town',
   ].entries()) {
+    if (i === renders.length) break
     writeFileSync('public/images/' + key + '.webp', Buffer.from(renders[i].split(',')[1], 'base64'))
   }
 } finally {

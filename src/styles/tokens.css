@@ -259,7 +259,13 @@
   --piano-frame: min(94vw, 72rem);
   --key-height: 67%;
   --register-width: 6.25rem;
-  --stage: 61rem;
+  --stage: min(74rem, 94vw, 166dvh);
+  --gallery-title: clamp(2.15rem, 5.75cqw, 4.25rem);
+  --turntable: radial-gradient(ellipse at 75% 32%, #2d3033, #14171c 35%, #0e1115 65%, #0a0d11);
+  --dial: 1.15rem;
+  --gallery-edge: clamp(1.25rem, 4.1cqw, 3.65rem);
+  --parts-gap: clamp(0.75rem, 1.75cqw, 1.375rem);
+  --model-tray: 4.75rem;
   --studio: clamp(43rem, 50vw, 56rem);
   --console: #121f2d;
   --console-rule: #304051;

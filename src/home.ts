@@ -1,3 +1,4 @@
+import { tones } from '../content/demos'
 import { studioWindow } from './window'
 import { piano } from './piano/markup'
 import { gallery } from './work'
@@ -11,39 +12,54 @@ import { icon, outside, pdf, switchLang, url } from './html'
 function collectionStage(l: Lang) {
   const t = switchLang(l)
   const pieces = [
-    ['overview', t('All', '全部'), '', ''],
-    ['voice', t('Speech', '語音'), t('Play tones', '播放四聲'), work[0].slug],
-    ['factory', t('Factory', '工廠'), t('Run the line', '啟動產線'), work[1].slug],
-    ['robot', t('Robotics', '機器人'), t('Pick & place', '抓取並放置'), work[2].slug],
-    ['town', t('AI Town', '小鎮'), t('Meet neighbors', '鄰居見面'), work[4].slug],
-  ]
+    ['overview', t('All', '全部'), t('Run models', '啟動模型'), '', 'grid'],
+    ['voice', t('Speech', '語音'), t('Hear four tones', '聽四聲'), work[0].slug, 'mic'],
+    ['factory', t('Factory', '工廠'), t('Run the line', '啟動產線'), work[1].slug, 'belt'],
+    ['robot', t('Robotics', '機器人'), t('Pick & place', '抓取並放置'), work[2].slug, 'joint'],
+    ['town', t('AI Town', '小鎮'), t('Meet neighbors', '鄰居見面'), work[4].slug, 'houses'],
+  ] as const
   return `<dialog class="workshop" aria-label="${t('Interactive collection of my projects', '互動作品集')}">
    <button class="dismiss" aria-label="${t('Close', '關閉')}">${icon('close')}</button>
-   <div class="workbench"><div class="bench-stories">
-    <div data-story="overview"><span class="mono">${t('Interactive models', '互動模型')}</span>
-    <h2>${t('On my desk', '我的工作桌')}</h2><p>${t('Choose a model to hear the four tones of Mandarin, start a production line or meet the neighbors in AI Town.', '選一個模型，聽國語四聲、啟動產線，或看看 AI 小鎮的鄰居如何相遇。')}</p></div>
-    ${pieces
-      .slice(1)
-      .map(([id, , , slug]) => {
-        const p = work.find((w) => w.slug === slug)!
-        return `<div hidden data-story="${id}"><span class="mono">${p.area[l]}</span><h2>${p.title[l]}</h2><p>${p.short[l]}</p></div>`
-      })
-      .join('')}
-   </div><figure class="machine desk" aria-label="${t('3D models', '3D 模型')}">
-   <div class="viewport" data-gallery>
-     <img src="/images/overview.webp" width="1440" height="1160" fetchpriority="high" alt="${t('A studio microphone, a robot, an assembly line and a tiny town on a shared workbench.', '工作臺上放著麥克風、機械手臂、產線和迷你小鎮。')}">
-     <canvas hidden aria-hidden="true"></canvas>
-   </div>
-   <div class="focus-tools" hidden>
-    <button class="exhibit-play">${icon('play')}<span></span></button>
-    <button class="exhibit-rotate" aria-label="${t('Rotate view', '旋轉視角')}" title="${t('Rotate view', '旋轉視角')}">${icon('orbit')}</button>
-    <a class="exhibit-link">${t('Open project', '看作品')} ${icon('arrow')}</a>
-   </div>
-   <figcaption class="selector" hidden>
-    ${pieces.map(([key, title, action, slug]) => `<button data-piece="${key}" data-action="${action}" data-href="${slug ? url(l, slug) : ''}" aria-pressed="${key === 'overview'}">${title}</button>`).join('')}
-   </figcaption>
-   <div class="sr" role="status" data-gallery-status></div>
- </figure></div></dialog>`
+   <figure class="desk workbench" aria-label="${t('3D models', '3D 模型')}">
+    <div class="bench-stories">
+     <div data-story="overview"><span>${t('Interactive models', '互動模型')}</span>
+       <h2>${t('On my desk', '我的工作桌')}</h2><p>${t('Pick a model to try it on its own, or pull all four apart with the slider.', '點選其中一個模型試玩，或滑動拉桿，把四個模型同時拆開。')}</p></div>
+     ${pieces
+       .slice(1)
+       .map(([id, , , slug]) => {
+         const p = work.find((w) => w.slug === slug)!
+         const words =
+           id !== 'voice'
+             ? ''
+             : `<div class="model-syllables">
+       ${tones.map((tone, i) => `<button data-word="${i}" aria-label="${tone.han} · ${tone.pinyin} · ${tone.gloss[l]}"><strong lang="zh-Hant">${tone.han}</strong><span lang="zh-Latn">${tone.pinyin}</span></button>`).join('')}
+       <a href="${url(l, slug)}#audio-source" aria-label="${t('Audio by Wolfdog, CC BY-SA 4.0', '聲音來源 · Wolfdog，CC BY-SA 4.0')}" title="Wolfdog · CC BY-SA 4.0">${icon('info')}</a></div>`
+         return `<div data-story="${id}" aria-hidden="true"><span>${p.area[l]}</span>
+        <h2>${p.title[l]}</h2>${words || `<p>${p.preview?.intro[l] ?? p.short[l]}</p>`}</div>`
+       })
+       .join('')}
+    </div>
+    <div class="model-frame">
+      <div class="viewport" data-gallery>
+       <img src="/images/overview.webp" width="1440" height="1160" fetchpriority="low" loading="lazy" alt="${t('A studio microphone, a robot, an assembly line and a tiny town on a shared workbench.', '工作臺上放著麥克風、機械手臂、產線和迷你小鎮。')}">
+       <canvas hidden aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div class="focus-tools" hidden>
+     <button class="exhibit-play">${icon('play')}<span></span></button>
+     <a class="exhibit-link">${t('Open project', '看作品')} ${icon('arrow')}</a>
+    </div>
+    <div class="model-parts" hidden>
+     <button data-apart>${icon('layers')}<span>${t('Take apart', '拆開模型')}</span></button>
+     <input type="range" min="0" max="100" value="0" aria-label="${t('Part separation', '零件間距')}">
+     <button class="exhibit-rotate" aria-label="${t('Rotate model', '旋轉模型')}" title="${t('Rotate model', '旋轉模型')}">${icon('orbit')}</button>
+    </div>
+    <div class="sr" role="status" data-gallery-status></div>
+    <figcaption class="selector" hidden>
+     ${pieces.map(([key, title, action, slug, sign]) => `<button data-piece="${key}" data-action="${action}" data-href="${slug ? url(l, slug) : ''}" aria-pressed="${key === 'overview'}">${icon(sign)}${title}</button>`).join('')}
+    </figcaption>
+   </figure>
+ </dialog>`
 }
 export function home(l: Lang) {
   const t = switchLang(l)
