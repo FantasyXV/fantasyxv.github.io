@@ -1,0 +1,304 @@
+/* Interactive ink on the two illustrations. Measurements use the panorama,
+   which keeps the hit areas on the objects when the shelves are cropped. */
+.panorama {
+  container-type: inline-size;
+}
+.pin:before {
+  content: '';
+  position: absolute;
+  width: var(--field-w);
+  height: var(--field-h);
+  left: calc(50% - var(--field-x));
+  top: calc(50% - var(--field-y));
+  clip-path: var(--field-shape);
+}
+.pin[data-studio='voice'] {
+  --field-w: 14cqw;
+  --field-h: 14.2cqw;
+  --field-x: 3.7cqw;
+  --field-y: 4cqw;
+  --field-shape: polygon(0% 22%, 20% 17%, 20% 0%, 94% 0%, 100% 51%, 53% 57%, 46% 100%, 6% 100%);
+}
+.pin[data-studio='town'] {
+  --field-w: 24cqw;
+  --field-h: 9.5cqw;
+  --field-x: 9.7cqw;
+  --field-y: 3.3cqw;
+  --field-shape: polygon(0 22%, 26% 0, 97% 39%, 100% 90%, 52% 100%, 0 92%);
+}
+.pin[data-studio='factory'] {
+  --field-w: 25cqw;
+  --field-h: 7.7cqw;
+  --field-x: 13.8cqw;
+  --field-y: 2.5cqw;
+  --field-shape: polygon(0 15%, 74% 0, 100% 74%, 14% 92%);
+}
+.pin[data-studio='robot'] {
+  --field-w: 19.9cqw;
+  --field-h: 15.4cqw;
+  --field-x: 11.8cqw;
+  --field-y: 2.7cqw;
+  --field-shape: polygon(
+    3% 37%,
+    18% 19%,
+    63% 0,
+    73% 7%,
+    96% 41%,
+    100% 99%,
+    54% 98%,
+    54% 67%,
+    67% 65%,
+    55% 31%,
+    23% 42%,
+    10% 73%,
+    0 73%
+  );
+}
+.board-pin {
+  --field-w: 20.5cqw;
+  --field-h: 6.7cqw;
+  --field-x: 10cqw;
+  --field-y: 2.5cqw;
+  --field-shape: polygon(0 11%, 66% 0, 100% 51%, 27% 100%);
+}
+.piano-pin {
+  --field-w: 42cqw;
+  --field-h: 11cqw;
+  --field-x: 5cqw;
+  --field-y: 6cqw;
+  --field-shape: polygon(0 64%, 100% 0%, 100% 35%, 11% 100%);
+}
+@media (max-width: 760px) {
+  .piano-pin {
+    --field-x: 1cqw;
+    --field-y: 6.5cqw;
+  }
+}
+.tableau {
+  overflow: visible;
+}
+.tune text {
+  font: var(--medium) var(--body)/1 var(--book);
+}
+.tableau .discover,
+.tower,
+.shooting,
+.audio-head,
+.trace-tool {
+  opacity: 0;
+  transition: opacity var(--smooth);
+}
+.carriage {
+  transform: translate(-211px, -14px);
+}
+.panorama:has([data-studio='voice']:is(:hover, :focus-visible)) .tune,
+.panorama:has([data-studio='town']:is(:hover, :focus-visible)) .windowsill,
+.panorama:has([data-studio='factory']:is(:hover, :focus-visible)) .design-trace,
+.panorama:has([data-studio='robot']:is(:hover, :focus-visible)) .trace-arm,
+.panorama:has(.board-pin:is(:hover, :focus-visible)) .next-stone,
+.panorama:has(.piano-pin:is(:hover, :focus-visible)) .nocturne {
+  opacity: 1;
+}
+.tableau .nocturne path {
+  opacity: 0.8;
+}
+.tableau .nocturne,
+.windowsill > path {
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Complete the opening pass in under five seconds. No idle loop. */
+  .carriage {
+    animation: arrive 4050ms 260ms cubic-bezier(0.12, 0.26, 0.45, 1) forwards;
+  }
+  .tower {
+    animation: beacon var(--pulse) ease-in-out 2;
+  }
+  .night .shooting {
+    animation: star-fall 1520ms var(--fade) ease-in-out;
+  }
+  .audio-head {
+    animation: preview-audio 3170ms var(--smooth) ease-in-out;
+  }
+  .panorama:has([data-studio='voice']:is(:hover, :focus-visible)) .tune path[pathLength],
+  .panorama:has([data-studio='factory']:is(:hover, :focus-visible)) .design-trace > path[pathLength] {
+    stroke-dasharray: 1;
+    animation: ink-in var(--fade) var(--attack, 0ms) var(--ease) backwards;
+  }
+  .tune g:nth-of-type(2) path {
+    --attack: var(--quick);
+  }
+  .tune g:nth-of-type(3) path {
+    --attack: var(--smooth);
+  }
+  .tune g:nth-of-type(4) path {
+    --attack: var(--sweep);
+  }
+  .panorama:has([data-studio='town']:is(:hover, :focus-visible)) .town-voice {
+    transform-origin: 0 0;
+    animation: answer var(--sweep) var(--ease);
+  }
+  .panorama:has([data-studio='factory']:is(:hover, :focus-visible)) .paper-carton {
+    animation: transfer 1750ms var(--smooth) ease forwards;
+  }
+  .panorama:has([data-studio='robot']:is(:hover, :focus-visible)) .trace-tool {
+    offset-path: path('M1008 368C1031 310 1104 327 1104 386');
+    animation: trace-tool 1320ms ease forwards;
+  }
+  .panorama:has(.board-pin:is(:hover, :focus-visible)) .next-stone {
+    animation: place-stone var(--smooth) ease;
+  }
+  .panorama:has(.board-pin:is(:hover, :focus-visible)) .landing {
+    transform-origin: 966px 488px;
+    animation: winning-play var(--fade) var(--quick) ease backwards;
+  }
+  .panorama:has(.piano-pin:is(:hover, :focus-visible)) .nocturne path {
+    animation: play-mark var(--fade) var(--attack, 0ms) ease both;
+  }
+  .nocturne path:nth-child(2) {
+    --attack: 180ms;
+  }
+  .nocturne path:nth-child(3) {
+    --attack: 350ms;
+  }
+  .nocturne path:nth-child(4) {
+    --attack: 535ms;
+  }
+  .nocturne path:nth-child(5) {
+    --attack: 710ms;
+  }
+}
+@keyframes arrive {
+  0% {
+    transform: translate(-211px, -14px) rotate(13deg);
+  }
+  18% {
+    transform: translate(-172px, -7px) rotate(10deg);
+  }
+  35% {
+    transform: translate(-136px, -1px) rotate(7deg);
+  }
+  56% {
+    transform: translate(-94px, 2px) rotate(2deg);
+  }
+  75% {
+    transform: translate(-53px, 2.2px) rotate(-1deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(-4deg);
+  }
+}
+@keyframes beacon {
+  0%,
+  78%,
+  100% {
+    opacity: 0;
+  }
+  84%,
+  89% {
+    opacity: 1;
+  }
+}
+@keyframes star-fall {
+  0% {
+    opacity: 0;
+    transform: translate(843px, 69px);
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(708px, 112px);
+  }
+}
+@keyframes preview-audio {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(107px);
+    opacity: 0;
+  }
+}
+@keyframes ink-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes answer {
+  from {
+    transform: translate(772px, 350px) scale(0.35);
+    opacity: 0;
+  }
+  to {
+    transform: translate(772px, 350px);
+    opacity: 1;
+  }
+}
+@keyframes transfer {
+  0% {
+    transform: translateX(0);
+  }
+  44%,
+  60% {
+    transform: translateX(38px);
+  }
+  100% {
+    transform: translateX(71px);
+  }
+}
+@keyframes trace-tool {
+  0% {
+    offset-distance: 0;
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes place-stone {
+  from {
+    transform: translate(-3px, -18px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes winning-play {
+  from {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes play-mark {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.4;
+  }
+}

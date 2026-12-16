@@ -7,17 +7,18 @@ export function studioWindow() {
   const night = document.querySelector<HTMLImageElement>('.night-art')!
   const studio = document.querySelector<HTMLElement>('.studio')!
   document
-    .querySelectorAll<HTMLElement>('.pin, .scene-controls, .play-piano')
+    .querySelectorAll<HTMLElement>('.pin, .sunset, .scene-controls, .play-piano')
     .forEach((el) => (el.hidden = false))
   light.onclick = async () => {
+    if (light.hasAttribute('aria-busy')) return
     const turnOn = !studio.classList.contains('night')
     if (turnOn && night.hidden) {
-      light.disabled = true
+      light.setAttribute('aria-busy', 'true')
       night.src = '/images/taipei-night.webp'
       try {
         await night.decode()
         night.hidden = false
-        // Establish the transparent starting frame before the light changes.
+        // Establish the starting frame before the light changes.
         night.getBoundingClientRect()
       } catch (error) {
         console.warn('Night illustration unavailable', error)
@@ -26,7 +27,7 @@ export function studioWindow() {
         light.querySelector('span')!.textContent = retry
         return
       } finally {
-        light.disabled = false
+        light.removeAttribute('aria-busy')
       }
     }
     studio.classList.toggle('night', turnOn)

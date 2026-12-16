@@ -41,7 +41,7 @@
 .panorama > img,
 .panorama:after,
 .studio:after,
-.lights {
+.tableau {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -88,7 +88,46 @@
 .night .night-art {
   opacity: 1;
 }
-.lights i,
+/* Bring dusk down over the hills before the light reaches the desk. */
+@supports (mask-image: linear-gradient(black, transparent)) {
+  .night-art {
+    opacity: 1;
+    mask-image: linear-gradient(black 35%, transparent 65%);
+    mask-size: 100% 300%;
+    mask-position: 0 100%;
+    mask-repeat: no-repeat;
+    transition: mask-position var(--twilight) ease-in-out;
+  }
+  .night .night-art {
+    mask-position: 0 0;
+  }
+}
+.sunset {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  width: max(4cqw, var(--hit));
+  aspect-ratio: 1;
+  cursor: pointer;
+  left: 65.1%;
+  top: 34.2%;
+  border: var(--hair) solid transparent;
+  border-radius: var(--circle);
+  transform: translate(-50%, -50%);
+  transition:
+    top var(--fade) var(--ease),
+    border-color var(--smooth),
+    box-shadow var(--smooth);
+}
+.night .sunset {
+  top: 30.8%;
+}
+@media (hover: hover) {
+  .sunset:hover {
+    border-color: var(--veil);
+    box-shadow: 0 0 var(--s7) var(--veil);
+  }
+}
 .pin,
 .pin span,
 .scene-controls,
@@ -100,39 +139,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.lights i {
-  display: block;
-  position: absolute;
-  left: 80.95%;
-  top: 12.4%;
-  width: var(--s1);
-  height: var(--s1);
-  border-radius: var(--circle);
-  box-shadow: var(--glow);
-  background: var(--beacon);
-  opacity: 0;
-}
-.lights i:nth-child(2) {
-  left: 63.8%;
-  top: 57.6%;
-  animation-delay: var(--smooth);
-}
-.lights i:nth-child(3) {
-  left: 60.75%;
-  top: 64.7%;
-  animation-delay: var(--sweep);
-}
-.lights i:nth-child(4) {
-  left: 74.32%;
-  top: 66.6%;
-  animation-delay: var(--fade);
-}
-.lights i:nth-child(5) {
-  left: 47.8%;
-  top: 58%;
-  background: var(--line);
-  animation-delay: var(--quick);
 }
 .pin {
   position: absolute;
@@ -184,13 +190,16 @@
   height: var(--s4);
 }
 .pin em {
-  display: none;
+  visibility: hidden;
   font: var(--medium) var(--sm)/var(--snug) var(--text);
-  background: var(--scrim);
-  border-radius: var(--pill);
+  --label-height: max(var(--s6), 4.5cqw);
+  --guide-x: 50%;
+  background: var(--tint);
+  border: var(--halo);
+  border-radius: var(--radius);
   white-space: nowrap;
   position: absolute;
-  bottom: 100%;
+  bottom: calc(50% + var(--label-height));
   color: var(--ink);
   padding: var(--s2) var(--s4);
   transform: translateY(var(--s2));
@@ -200,14 +209,38 @@
   opacity: 0;
   pointer-events: none;
 }
+.pin em:after {
+  position: absolute;
+  content: '';
+  width: var(--hair);
+  left: var(--guide-x);
+  top: 100%;
+  height: calc(var(--label-height) - 0.6 * var(--pin));
+  background: var(--veil);
+}
+.pin[data-studio='town'] em {
+  --label-height: max(var(--s9), 5.5cqw);
+}
+.board-pin em,
+.piano-pin em {
+  --label-height: max(var(--s6), 2.625cqw);
+}
 .pin[data-studio='robot'] em {
+  --guide-x: calc(100% - var(--hit) / 2);
   right: 0;
+}
+@media (max-width: 1350px) {
+  .pin[data-studio='voice'] em,
+  .pin[data-studio='factory'] em {
+    --guide-x: calc(var(--hit)/2);
+    left: 0;
+  }
 }
 .pin:is(:hover, :focus-visible) {
   z-index: 2;
 }
 .pin:is(:hover, :focus-visible) em {
-  display: block;
+  visibility: visible;
   opacity: 1;
   transform: none;
 }
@@ -315,6 +348,11 @@
     mask-image: linear-gradient(90deg, transparent, black 14%, black 92%, transparent);
   }
 }
+@media (min-width: 1201px) and (max-width: 1310px) {
+  .intro .affiliation > div {
+    max-width: 24rem;
+  }
+}
 @media (min-width: 761px) and (max-width: 1200px) {
   .panorama {
     width: 98%;
@@ -345,6 +383,31 @@
   }
   .honor span span {
     font-size: var(--sm);
+  }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .hero {
+    min-height: 0;
+  }
+  .panorama {
+    width: 104%;
+    left: 50%;
+    top: 49%;
+  }
+  .panorama:after {
+    background:
+      linear-gradient(90deg, var(--dusk), var(--glass) 35%, transparent 60%),
+      linear-gradient(180deg, var(--dusk), transparent 14%, transparent 88%, var(--paper));
+  }
+  .intro .lead,
+  .intro .affiliation > div {
+    max-width: 34vw;
+  }
+  .pin[data-studio='voice'] {
+    left: 44%;
+  }
+  .scene-controls {
+    bottom: calc(var(--s10) + var(--s2));
   }
 }
 @media (max-width: 760px) {
@@ -391,10 +454,6 @@
     left: 59.7%;
     top: 94%;
   }
-  .pin[data-studio='voice'] em,
-  .pin[data-studio='factory'] em {
-    left: 0;
-  }
   .honor {
     margin-top: var(--s6);
     gap: var(--s3);
@@ -436,12 +495,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lights i {
-    animation: shimmer var(--pulse) ease-in-out 2;
-  }
-  .night .lights i {
-    animation-name: starlight;
-  }
   .intro {
     animation: appear var(--sweep) var(--ease);
   }
@@ -450,24 +503,6 @@
   }
   dialog[open] {
     animation: appear var(--smooth) var(--ease);
-  }
-}
-@keyframes shimmer {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  44% {
-    opacity: 1;
-  }
-}
-@keyframes starlight {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  62% {
-    opacity: 1;
   }
 }
 @keyframes appear {

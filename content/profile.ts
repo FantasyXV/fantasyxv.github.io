@@ -10,8 +10,8 @@ export const profile = {
   github: 'https://github.com/FantasyXV',
   city: bi('Taipei, Taiwan', '臺灣，臺北'),
   intro: bi(
-    'I build AI tools for language learners, simulate factories and study how robots know when a task is done.',
-    '我用 AI 幫學中文的人聽出發音差異，也打造可以親手調度的模擬工廠。現在，我在研究機器人怎麼知道任務完成了。',
+    'I led the team behind an AI tutor for Mandarin. I built a factory you can rewind. Now I study how robots know when to stop.',
+    '我帶領團隊開發了能逐字糾正中文發音的 AI 家教。我也做了一座可以倒帶的模擬工廠。現在，我研究機器人如何判斷任務已經完成。',
   ),
   degree: bi('M.S. student in Intelligent Manufacturing Technology', '智慧製造科技研究所碩士生'),
   university: bi('National Taiwan University of Science and Technology', '國立臺灣科技大學'),

@@ -241,7 +241,7 @@
   --sweep: 450ms;
   --fade: 900ms;
   --pulse: 2350ms;
-  --glow: 0 0 var(--s4) var(--beacon);
+  --twilight: 1310ms;
   --frosted: blur(var(--s4));
   --thin: var(--hair) solid var(--frost);
   --halo: var(--hair) solid var(--veil);

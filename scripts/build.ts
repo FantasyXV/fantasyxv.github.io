@@ -32,6 +32,7 @@ const css = [
   'articles',
   'extras',
   'window',
+  'tableau',
   'gallery',
   'line',
   'work',

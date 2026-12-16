@@ -54,10 +54,12 @@ async function layout(p: Page, l: Lang) {
     await p.evaluate(() => document.fonts.ready)
     for (const width of widths) {
       await p.setViewportSize({ width, height: width <= 760 ? 844 : 970 })
+      // A studio pin has a 44px focus target and a larger, irregular hit area.
+      // Check the visible marker, its label and the painted target separately.
       const spills = await p.evaluate(() =>
         [
           ...document.querySelectorAll(
-            'header,main,footer,section,h1,h2,h3,p,button,.lab,.goban,.desk,.project,table,.hero-links,.selector,summary,.byline,.lead',
+            'header,main,footer,section,h1,h2,h3,p,button:not(.pin),.pin em,.pin span,.sunset,.lab,.goban,.desk,.project,table,.hero-links,.selector,summary,.byline,.lead',
           ),
         ]
           .filter(
@@ -79,6 +81,23 @@ async function layout(p: Page, l: Lang) {
             })
             .map((el) => el.getAttribute('aria-label') || el.textContent),
         )
+        const painted = await p.locator('.panorama').evaluate((scene) => {
+          const b = scene.getBoundingClientRect()
+          const targets = [
+            [604, 358, '.pin[data-studio=voice]'],
+            [539, 519, '.pin[data-studio=factory]'],
+            [789, 396, '.pin[data-studio=town]'],
+            [1069, 309, '.pin[data-studio=robot]'],
+            [894, 478, '.board-pin'],
+            [839, 591, '.piano-pin'],
+            [817, 215, '.sunset'],
+          ] as const
+          return targets.filter(([x, y, key]) => {
+            const el = document.elementFromPoint(b.left + (x * b.width) / 1254, b.top + (y * b.height) / 627)
+            return !el?.closest(key)
+          })
+        })
+        if (painted.length) errors.push(path + ' @' + width + ' studio targets ' + painted.flat().join(' '))
         const visibleMedal = await p.locator('.photos .gold img').evaluate((img) => {
           img.scrollIntoView({ block: 'center', behavior: 'instant' })
           const r = img.getBoundingClientRect()
@@ -233,11 +252,21 @@ async function interactions(p: Page, l: Lang) {
     assert.equal(await p.locator('dialog[open]').count(), 0)
     assert.ok(await p.locator(cls).evaluate((el) => el === document.activeElement))
   }
-  await p.locator('.change-light').click()
+  await p.locator('.sunset').click()
   await p.locator('.night .night-art:visible').waitFor()
   assert.ok(await p.locator('.night-art').evaluate((el: HTMLImageElement) => el.naturalWidth > 0))
-  await p.locator('.change-light').click()
+  await p.locator('.change-light').press('Enter')
   assert.equal(await p.locator('.studio.night').count(), 0)
+  await p.locator('.pin[data-studio=voice]').hover()
+  assert.equal(await p.locator('.tune').evaluate((el) => getComputedStyle(el).opacity), '1')
+  assert.equal(
+    await p
+      .locator('.tune text')
+      .allTextContents()
+      .then((words) => words.join('')),
+    '媽麻馬罵',
+  )
+  assert.equal(await p.locator('.carriage').evaluate((el) => el.getAnimations().length), 0)
   await p.locator('.piano-pin').click()
   await p.keyboard.press('a')
   await p.locator('[data-note="12"]').click()
@@ -450,6 +479,16 @@ try {
   const live = await chrome.newPage({ viewport: { width: 1280, height: 920 } })
   watch(live)
   await live.goto(url)
+  await live.locator('.pin[data-studio=factory]').hover()
+  assert.ok(await live.locator('.paper-carton').evaluate((el) => el.getAnimations().length))
+  await live.locator('.sunset').click()
+  await live.locator('.night .night-art:visible').waitFor()
+  await live.locator('.night-art').evaluate(async (artwork) => {
+    const transitions = artwork.getAnimations()
+    await Promise.all(transitions.map((effect) => effect.finished))
+  })
+  await live.locator('.sunset').click()
+  assert.equal(await live.locator('.studio.night').count(), 0)
   await tryGo(live, true)
   await tryGallery(live)
   await live.goto(url + '/research/')
