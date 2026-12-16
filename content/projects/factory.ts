@@ -33,25 +33,33 @@ export const factory: Project = {
   ),
   story: [
     {
-      heading: bi('Following one order', '先跟著一張工單走'),
+      heading: bi('Packed, but still here', '包好了，怎麼還沒出貨？'),
       text: bi(
-        'I built a simulation where an order needs material, a cart, a free station and a place in the next queue. I wanted to be able to click a late order and follow it back to the moment it first had to wait.',
-        '我讓每張工單都得等到料、等搬運車、等機台空出來，也得等下一站有位置收件。點開一張延誤的工單，就能沿著事件紀錄回頭查，看看它第一次停下來是在哪裡。',
+        'A late order should be explainable. I made each order leave a trail through the factory, down to the batch of parts and the cart that carried it. In this recording, six kits are waiting for drives.',
+        '我想知道一張工單究竟在哪裡耽擱了，就把每批零件的去向、哪輛車載走哪箱料都記下來。這段實機錄影從六個等不到驅動器的料箱開始。',
       ),
     },
     {
-      heading: bi('A faster machine can still wait', '機台加速之後，瓶頸去了哪裡？'),
+      heading: bi('Where does the queue go?', '組裝站加速之後，瓶頸去哪了？'),
       text: bi(
-        'Turning up a machine can fill the buffer in front of inspection. I added station histories, tool wear, repairs and quality checks so a user can distinguish a blocked machine from one that failed. Each change saves a version for comparison at the same simulated time.',
+        'I record station history, tool wear, repairs and inspections so I can tell a failed machine from one waiting for room downstream. I keep a version of each change to compare two lines at the same moment.',
         '把機台調快，可能只會塞滿檢驗站前的暫存區。我把機台狀態、工具磨耗、維修和品質檢查做成可追溯的紀錄，讓使用者分辨機台是故障，還是被下一站卡住。每次修改都會留下版本，可以在同一個模擬時刻比較。',
       ),
     },
     {
-      heading: bi('A two-hour shift in 32 seconds', '用 32 秒看完兩小時的班次'),
+      heading: bi('Two hours in 32 seconds', '用 32 秒看完兩小時的班次'),
       text: bi(
-        'In this fictional shift, moving one parts delivery from minute 33 to minute 12 changes the forecast from 52 to 66 on-time completions out of 72 orders. Four packed orders still need a ride. Booking another pickup gets all 72 shipped by the end of the shift. Completion and shipment need separate clocks.',
-        '在這個虛構班次裡，我把一批零件的到貨時間從第 33 分鐘提前到第 12 分鐘。72 張工單中，預估準時完工數由 52 張提高至 66 張。班末仍有四張已包裝工單等車，加派貨車後才全數出貨。完工時間和出貨時間得分開追。',
+        'I moved a parts delivery from minute 33 to minute 12. The forecast rose by 14 on-time completions. At the end of the shift four packed orders still needed a ride, so I booked an extra pickup. I track production deadlines and departures separately.',
+        '把一批零件的到貨時間從第 33 分鐘提前到第 12 分鐘，預估準時完工數多了 14 張。到了班末，四張工單都已經包裝好，卻還在等車。我加派一班貨車，才把最後四張送出去。完工和出貨得分開計時。',
       ),
     },
   ],
 }
+export const shiftChapters = [
+  { start: 0, label: bi('Six kits waiting', '六箱料件在等什麼？') },
+  { start: 4.885, label: bi('Move the delivery up', '讓驅動器提早到貨') },
+  { start: 9.057, label: bi('Compare the forecast', '比較準時完工預估') },
+  { start: 13.697, label: bi('Trace a kit to its cart', '追蹤搬運車上的料箱') },
+  { start: 22.166, label: bi('Four orders left behind', '四張工單還在等車') },
+  { start: 26.963, label: bi('Book one last pickup', '加派最後一班貨車') },
+]

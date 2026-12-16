@@ -38,6 +38,7 @@ const css = [
   'reach',
   'cover',
   'chapters',
+  'film',
 ]
   .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
   .join('\n')

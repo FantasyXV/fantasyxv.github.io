@@ -7,7 +7,7 @@ import { tryDrawing, tryMicrophone } from './voice-browser'
 import { tryBench } from './reach-browser'
 import { tryTown } from './town-browser'
 import { tryPlan } from './plan-browser'
-import { tryEditor } from './line-browser'
+import { tryEditor, tryShift } from './line-browser'
 import { work } from '../content/projects'
 import { pdf, url as route, root } from '../src/html'
 import type { Lang } from '../content/profile'
@@ -248,6 +248,7 @@ async function interactions(p: Page, l: Lang) {
   await tryDrawing(p)
   await go(2)
   await tryEditor(p)
+  await tryShift(p)
   await p.locator('[type=checkbox]').check()
   assert.equal(await p.locator('.chart b').last().textContent(), '7')
   await p.locator('[data-demo="line"] [type=range]').press('Home')
@@ -325,6 +326,8 @@ try {
   await phone.locator('.run:enabled').waitFor()
   await phone.goto(url + '/zh/projects/digital-twin-factory/#demo')
   await tryEditor(phone)
+  await phone.locator('.chapters button').last().tap()
+  await phone.locator('.chapters button:last-child[aria-current]').waitFor()
   await phone.goto(url + '/zh/projects/factory-layout/#demo')
   await phone.locator('[data-machine="1"]').tap()
   assert.equal(await phone.locator('#station').inputValue(), '1')

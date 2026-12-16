@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { profile } from '../content/profile'
 import { projects, work } from '../content/projects'
+import { shiftChapters } from '../content/projects/factory'
 import { root, url, pdf } from '../src/html'
 import { inspect } from '../src/reach/geometry'
 import { simulate, floorPlan, pitch } from '../src/models'
@@ -35,6 +36,15 @@ for (const locale of ['en', 'zh'] as const) {
   ])
     assert.ok(html.includes(term), term)
   assert.match(readFileSync('dist' + pdf(locale), 'latin1').slice(0, 8), /^%PDF-1\./)
+  const cues = Array.from(
+    readFileSync('dist/media/shift-' + locale + '.vtt', 'utf8').matchAll(/^00:(\d+\.\d+) -->/gm),
+    (match) => Number(match[1]),
+  )
+  assert.equal(cues.length, shiftChapters.length)
+  assert.deepEqual(
+    cues.slice(1),
+    shiftChapters.slice(1).map((c) => c.start),
+  )
   const speech = readFileSync('dist' + url(locale, work[0].slug) + 'index.html', 'utf8')
   assert.ok(speech.includes('/images/geneva-gold.jpg'))
   assert.equal(comparison[0].region[locale], locale === 'en' ? 'Control group' : '國人對照組')

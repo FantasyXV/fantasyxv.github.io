@@ -63,3 +63,46 @@ export async function tryEditor(p: Page, gl = true) {
   await set('line-scenario', 'mill')
   await check(29)
 }
+
+export async function tryShift(p: Page) {
+  const video = p.locator('video')
+  assert.ok(await video.evaluate((el: HTMLVideoElement) => el.paused))
+  const half = p.locator('.half-time')
+  await half.click()
+  assert.equal(await video.evaluate((el: HTMLVideoElement) => el.playbackRate), 0.5)
+  await p.locator('.read-on').click()
+  await p.waitForFunction(() => !document.querySelector('video')?.paused)
+  assert.ok(p.url().endsWith('#film'))
+  const frame = await video.boundingBox()
+  assert.ok(frame && frame.y >= -1 && frame.y + frame.height <= p.viewportSize()!.height + 1)
+  await half.press('Enter')
+  assert.equal(await video.evaluate((el: HTMLVideoElement) => el.playbackRate), 1)
+  const buttons = p.locator('.chapters button')
+  assert.equal(await buttons.count(), 6)
+  for (const i of [4, 1, 3, 0, 5, 2]) {
+    const button = buttons.nth(i)
+    const start = Number(await button.getAttribute('data-time'))
+    await button.click()
+    await p.waitForFunction(
+      ([i]) => {
+        const video = document.querySelector('video')!
+        return (
+          !video.seeking &&
+          !video.paused &&
+          document.querySelectorAll('.chapters button')[i].matches('[aria-current=step]')
+        )
+      },
+      [i],
+    )
+    const elapsed = await video.evaluate((el: HTMLVideoElement) => el.currentTime)
+    assert.ok(elapsed >= start - 0.1 && elapsed < start + 2)
+  }
+  await video.evaluate((el: HTMLVideoElement) => {
+    el.pause()
+    el.currentTime = 23
+  })
+  await p.locator('.chapters button:nth-child(5)[aria-current]').waitFor()
+  assert.equal(await p.locator('.chapters [aria-current]').count(), 1)
+  assert.equal(await p.locator('.dispatch figure:first-child .arrived').count(), 14)
+  assert.equal(await p.locator('.dispatch figure:last-child .arrived').count(), 4)
+}

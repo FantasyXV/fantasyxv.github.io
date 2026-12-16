@@ -1,7 +1,7 @@
 import './extras'
 import { previews } from './previews'
 import { switchLang } from '../html'
-import { attachDemo } from './demos'
+import { attachDemo, connectFilm } from './demos'
 import { gallery } from './gallery'
 import { studioWindow } from './window'
 const desk = document.querySelector<HTMLElement>('[data-gallery]')
@@ -12,6 +12,8 @@ if (desk) {
 }
 const demo = document.querySelector<HTMLElement>('[data-demo]')
 if (demo) attachDemo(demo, document.documentElement.lang === 'en' ? 'en' : 'zh')
+const film = document.querySelector<HTMLElement>('#film')
+if (film) connectFilm(film)
 const t = switchLang(document.documentElement.lang === 'en' ? 'en' : 'zh')
 const voiceLab = document.querySelector<HTMLElement>('.voice-lab')
 if (voiceLab) {
