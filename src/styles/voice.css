@@ -622,3 +622,15 @@
     flex-wrap: wrap;
   }
 }
+/* Keep each pinyin syllable in one face, including the caron on ǎ. */
+.syllables [lang='zh-Latn'],
+.word-pinyin,
+.monitor [data-preview-pinyin] {
+  font-family: 'TC Ming', var(--book);
+}
+.listen [lang='zh-Latn'],
+.tone-sampler [lang='zh-Latn'],
+.study-words small[lang='zh-Latn'],
+.phrases [lang='zh-Latn'] {
+  font-family: 'TC Pinyin', var(--text);
+}

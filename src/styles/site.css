@@ -10,6 +10,32 @@
   font-weight: 200 800;
   font-display: swap;
 }
+@font-face {
+  font-family: 'TC Pinyin';
+  src: url('/fonts/tc-sans-small.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TC Ming';
+  src: url('/fonts/tc-serif-small.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TC Titles';
+  src: url('/fonts/tc-headings.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'TC Text';
+  src: url('/fonts/tc-reading.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
 * {
   box-sizing: border-box;
 }

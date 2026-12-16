@@ -12,6 +12,7 @@
     "test": "tsx tests/check.ts",
     "browser": "tsx tests/browser.ts",
     "art": "tsx scripts/art.ts",
+    "fonts": "tsx scripts/fonts.ts",
     "cv": "tsx scripts/cv.ts"
   },
   "dependencies": {

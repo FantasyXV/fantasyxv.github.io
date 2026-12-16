@@ -44,9 +44,10 @@
   --wood-shadow:
     0 3px #9f5e32, 0 7px #75432b, 0 10px #532d1e, 5px 13px 8px rgb(21 10 5/0.23),
     12px 23px 24px rgb(21 10 5/0.24);
-  --text: Manrope, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+  --text: Manrope, 'TC Pinyin', 'TC Text', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
   --mono: var(--text);
-  --book: Newsreader, 'Taipei Ming', 'Noto Serif TC', 'Songti TC', 'PMingLiU', Georgia, serif;
+  --book:
+    Newsreader, 'TC Ming', 'TC Titles', 'Noto Serif TC', 'TC Text', 'Songti TC', 'PMingLiU', Georgia, serif;
   --drawing: #e6e8e5;
   --sheet: #f4f3eb;
   --print: #101d2b;

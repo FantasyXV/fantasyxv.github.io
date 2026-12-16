@@ -103,7 +103,7 @@ export function startVoice(root: HTMLElement, l: Lang) {
         get('[data-tone-result]').textContent = tone.shape[l]
         get('[data-tone-guide]').setAttribute('d', curve(ideal))
         get('.ink-brush').setAttribute('d', brush(ideal))
-        sample.querySelector('span')!.textContent = t('Hear ' + tone.pinyin, '聽「' + tone.han + '」')
+        sample.querySelector('span span')!.textContent = t(tone.pinyin, tone.han)
       }),
   )
 

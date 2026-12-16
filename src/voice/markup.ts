@@ -59,7 +59,7 @@ export function voiceLab(l: Lang) {
       </div>
       <div class="voice-actions" hidden>
         <div>
-          <button type="button" class="listen" data-listen>${icon('audio')} <span>${t('Hear mǎ', '聽「馬」')}</span></button>
+          <button type="button" class="listen" data-listen>${icon('audio')} <span>${t('Hear <span lang="zh-Latn">mǎ</span>', '聽「<span>馬</span>」')}</span></button>
           <button type="button" data-sound>${icon('sound')} <span>${t('Play pitch', '播放音高')}</span></button>
         </div>
         <div>
