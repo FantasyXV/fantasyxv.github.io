@@ -42,8 +42,8 @@ export const speech: Project = {
     {
       heading: bi('Two ways to listen', '讓兩套模型一起聽'),
       text: bi(
-        'I trained two recognizers to listen in parallel. One writes Chinese characters. The other listens for 404 possible syllables. I kept that second version in pinyin so we could compare the sounds a learner actually made with the words they probably meant.',
-        '我訓練了兩套平行運作的辨識模型。一套輸出漢字，另一套辨識 404 種音節。我把第二套聽到的音保留成拼音，再拿來跟系統推測的原句逐字對照。',
+        'I trained two speech recognizers. One spells out the pinyin, letter by letter. The other picks from 404 whole syllables. By working in pinyin first, we could keep a record of the sounds even after a language model recovered the intended Chinese sentence.',
+        '我訓練了兩套拼音辨識模型。一套逐個字母拼出讀音，另一套從 404 種拼音中辨識完整音節。先保留聽見的拼音，等語言模型還原成漢字之後，就能把兩邊的讀音逐字對照。',
       ),
     },
     {

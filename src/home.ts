@@ -1,34 +1,11 @@
 import { piano, studioWindow } from './window'
 import { gallery } from './work'
 import { routeMap, photo, medal } from './extras'
-import { profile, education, type Lang } from '../content/profile'
+import { profile, type Lang } from '../content/profile'
 import { work } from '../content/projects'
 import { experiments } from '../content/experiments'
 import { awards } from '../content/recognition'
 import { icon, outside, pdf, switchLang, url } from './html'
-export function credentials(l: Lang) {
-  return education
-    .map(
-      (e) => `<div class="school"><span class="mono">${e.years[l]}</span><h3>${e.school[l]}</h3>
-    <p>${e.degree[l]}</p><p>${e.detail[l]}</p></div>`,
-    )
-    .join('')
-}
-export function arm(l: Lang) {
-  const t = switchLang(l)
-  return `<figure class="machine" aria-label="${t('Interactive robot arm', '機械手臂互動模型')}">
-    <div class="viewport" data-arm>
-      <img src="/images/arm.webp" alt="${t('A white robotic arm reaching for an orange cube on a calibrated workbench.', '白色機械手臂在格線工作臺上，準備抓取橘色積木。')}" width="1440" height="1160" loading="lazy">
-      <canvas hidden aria-hidden="true"></canvas>
-    </div>
-    <figcaption class="machine-controls" hidden>
-      <button class="run" data-play>${icon('play')}<span>${t('Pick & place', '抓取並放置')}</span></button>
-      <button class="orbit" data-rotate title="${t('Rotate view', '旋轉視角')}">${icon('orbit')}<span>${t('Rotate', '旋轉')}</span></button>
-      <button class="reset" data-reset aria-label="${t('Reset robot and view', '重設手臂與視角')}" title="${t('Reset', '重設')}">${icon('reset')}</button>
-    </figcaption>
-    <div class="sr" role="status" data-phase></div>
-  </figure>`
-}
 function puzzle(l: Lang) {
   const t = switchLang(l)
   // One liberty at D3 joins the two white stones to open space.

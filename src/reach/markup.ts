@@ -73,6 +73,6 @@ export function testBench(l: Lang) {
      <div class="trial-actions">${run.map((s, i) => `<button data-trial="${i}">${icon('play')}${s}</button>`).join('')}</div>
     </div>
   </div>
-  <p class="lab-credit" data-render-status>${t('The stripes mark the part outside the square. Both rules use the same footprint.', '斜線標出積木底面超出目標的部分。兩種規則都以同一塊正方形底面計算。')}</p>
+  <p class="lab-credit" data-render-status>${t('Stripes mark the overhang. This illustration uses geometry alone. All measurements come from the drawing.', '斜線標出積木底面超過目標的部分。本例只使用幾何規則，所有數字都來自圖面。')}</p>
  </section>`
 }

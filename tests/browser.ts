@@ -4,7 +4,7 @@ import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
 import { tryDrawing, tryMicrophone } from './voice-browser'
-import { tryBench } from './reach-browser'
+import { tryBench, tryMotion } from './reach-browser'
 import { tryTown } from './town-browser'
 import { tryPlan } from './plan-browser'
 import { tryEditor, tryShift } from './line-browser'
@@ -280,6 +280,19 @@ async function interactions(p: Page, l: Lang) {
   await p.locator('.target').click()
   assert.equal(await p.locator('.verdict .yes').count(), 2)
   await tryBench(p)
+  await tryMotion(p, l)
+  await p.locator('a[href="#outputs"]').click()
+  assert.equal(await p.locator('.publication [download]').count(), 2)
+  for (const cite of await p.locator('.publication [download]').all()) {
+    const pending = p.waitForEvent('download')
+    await cite.click()
+    const file = await pending
+    assert.ok(file.suggestedFilename().endsWith('.bib'))
+    assert.equal(
+      readFileSync(await file.path(), 'utf8'),
+      readFileSync('dist' + (await cite.getAttribute('href')), 'utf8'),
+    )
+  }
   await go(4)
   await p.locator('[type=range]').press('End')
   assert.equal(await p.locator('[data-machines] g').count(), 6)
@@ -350,6 +363,7 @@ try {
   await fallback.locator('.run').click()
   await fallback.locator('.machine img[src$="placed.webp"]').waitFor()
   await tryBench(fallback, false)
+  await tryMotion(fallback, 'en', false)
   await fallback.goto(url + '/projects/digital-twin-factory/#demo')
   await tryEditor(fallback, false)
   await fallback.goto(url + '/projects/factory-layout/#demo')
@@ -374,6 +388,12 @@ try {
   await live.locator('.run').click()
   await live.locator('.reset').click()
   assert.match(await live.locator('[data-phase]').innerText(), /start/)
+  await live.locator('.run').click()
+  await live.waitForFunction(() => document.querySelector<HTMLInputElement>('#pose')!.valueAsNumber > 0)
+  await live.locator('#pose').fill('39')
+  await live.waitForTimeout(250)
+  assert.equal(await live.locator('#pose').inputValue(), '39')
+  assert.equal(await live.locator('[data-stage]').textContent(), 'Carry')
   await live.locator('[data-trial="0"]').click()
   await live.waitForFunction(() =>
     document.querySelector('[data-trial-note]')?.textContent?.includes('28 mm'),

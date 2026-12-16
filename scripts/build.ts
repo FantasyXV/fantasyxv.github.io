@@ -41,6 +41,7 @@ const css = [
   'film',
   'proposal',
   'postcard',
+  'research',
 ]
   .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
   .join('\n')

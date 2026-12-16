@@ -15,6 +15,7 @@ const types = {
   '.png': 'image/png',
   '.pdf': 'application/pdf',
   '.mp4': 'video/mp4',
+  '.bib': 'text/plain; charset=utf-8',
   '.mp3': 'audio/mpeg',
   '.vtt': 'text/vtt',
   '.xml': 'application/xml',

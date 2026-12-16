@@ -996,19 +996,6 @@ footer {
   width: var(--s5);
   height: var(--s5);
 }
-.research-hero {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  padding-bottom: var(--s9);
-}
-.research-hero .machine {
-  width: 100%;
-  margin-left: 0;
-}
-.research-hero .lead {
-  max-width: 38ch;
-}
 @media (max-width: 1080px) {
   .selector {
     gap: var(--s2);
@@ -1027,12 +1014,6 @@ footer {
   }
   .desk.focused .viewport {
     transform: scale(0.804);
-  }
-  .research-hero {
-    display: block;
-  }
-  .research-hero .machine {
-    margin-top: 0;
   }
   .focus-tools {
     gap: var(--s2);

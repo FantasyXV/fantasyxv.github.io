@@ -48,3 +48,25 @@ export async function tryBench(p: Page, gl = true) {
   await reset.click()
   await pass(1)
 }
+
+export async function tryMotion(p: Page, l: string, gl = true) {
+  const slide = p.locator('#pose')
+  await slide.focus()
+  if (gl) await p.locator('[data-arm] canvas:visible').waitFor()
+  else await p.locator('#pose[step="50"]').waitFor()
+  await slide.fill('50')
+  assert.equal(await p.locator('[data-stage]').textContent(), l === 'en' ? 'Carry' : '搬運')
+  if (!gl) await p.locator('[data-arm] img[src$="carry.webp"]').waitFor()
+  await p.locator('.run').click()
+  await p.locator('.run:enabled').waitFor()
+  assert.equal(await slide.inputValue(), '100')
+  await p.locator('.reset').click()
+  assert.equal(await slide.inputValue(), '0')
+  if (gl) {
+    await slide.press('ArrowRight')
+    assert.equal(await slide.inputValue(), '1')
+    await slide.fill('80')
+    assert.equal(await p.locator('[data-stage]').textContent(), l === 'en' ? 'Release' : '放開')
+    await slide.press('Home')
+  }
+}
