@@ -1,14 +1,11 @@
-import { medal, photo } from './extras'
+import { speechEssay } from './cases/speech'
 import { profile, type Lang } from '../content/profile'
-import { projects, work, type Project } from '../content/projects'
-import { references } from '../content/recognition'
+import { type Project } from '../content/projects'
 import { publications, research } from '../content/research'
-import { comparison } from '../content/demos'
-import { icon, outside, pdf, root, switchLang, url } from './html'
+import { icon, outside, pdf, switchLang } from './html'
 import { credentials, arm } from './home'
 import { timeline } from './demos'
 import { testBench } from './reach/markup'
-import { decoder } from './voice/decoder'
 import { voiceLab } from './voice/markup'
 import { willowTown } from './town/markup'
 import { planEditor } from './plan/markup'
@@ -17,19 +14,6 @@ import { lineEditor } from './line/markup'
 import { back, next, cover } from './cases/cover'
 function evidence(l: Lang, project: Project) {
   const t = switchLang(l)
-  if (project.demo === 'tones')
-    return `<div class="story">
- <figure class="report-image">${photo('tone-study.jpg', t('Mel spectrograms for wǒ ài tái wān showing different pitch contours.', '我、愛、臺、灣四字的梅爾頻譜與聲調走向。'), 'tone-photo', l)}
- <figcaption>${t('Our team’s tone study for 我愛臺灣, “I love Taiwan.”', '專題報告中的「我愛臺灣」聲調分析。')}</figcaption></figure>
- <div class="scores"><table><caption>${t('Read-aloud scores by group', '各組朗讀辨識分數')}</caption>
- <thead><tr><th>${t('Group', '組別')}</th><th>${t('Ours', '本系統')}</th><th>${t('Google Translate', 'Google 翻譯')}</th><th>DeepL</th></tr></thead>
- <tbody>${comparison.map((r) => `<tr><th scope="row">${r.region[l]}</th>${r.values.map((v) => `<td>${v.toFixed(2)}</td>`).join('')}</tr>`).join('')}</tbody></table>
- <p>${t('Higher scores mean closer matches. These are the groups reported in our 2025 project study. The table does not specify the recording count for each group.', '分數越高，表示辨識結果越接近原句。分組和數值取自 2025 年專題報告，表中未列各組錄音筆數。')}</p>
- <div class="text-links">${outside(references.report, t('Project report (PDF)', '專題報告（PDF）'))}${outside(references.patent, t('Patent I928950', '專利 I928950'))}</div></div>
- </div>
- <div class="story proof">${medal(l)}<div><h2>${t('Taking it to Geneva', '帶著作品到日內瓦')}</h2>
- <div><p>${t('I presented the system in English to international judges. Our team received a gold medal and the Award for Outstanding Innovation. New Taipei City later recognized me individually for the team’s gold medal.', '我在日內瓦以英文向國際評審介紹系統，團隊獲得金牌與香港特別獎。回臺後，我也因這面金牌獲新北市政府頒發個人獎狀。')}</p>
- <div class="text-links"><a href="${root(l)}#recognition">${t('Exhibition photos and honors', '展覽照片與獲獎紀錄')} ${icon('arrow')}</a></div></div></div></div>`
   if (project.demo === 'line')
     return `<figure class="recording" id="film"><video controls playsinline poster="/images/shift.jpg" preload="metadata" width="1440" height="900" aria-label="${t('Digital Twin Factory shift recording', '數位分身工廠班次操作影片')}" src="/media/shift.mp4">
    <track kind="captions" src="/media/shift-en.vtt" srclang="en" label="English" ${t('default', '')}>
@@ -40,12 +24,16 @@ function evidence(l: Lang, project: Project) {
 export function article(l: Lang, p: Project) {
   return `<article class="article">${cover(l, p)}<div class="wrap">
  ${p.demo === 'line' ? lineEditor(l) : p.demo === 'tones' ? voiceLab(l) : p.demo === 'plan' ? planEditor(l) : p.demo === 'memory' ? willowTown(l) : ''}
- <div id="making">${p.story
-   .map(
-     (s, i) => `${i === 1 && p.demo === 'line' ? timeline(l) : ''}
- <section class="story"><h2>${s.heading[l]}</h2><p>${s.text[l]}</p></section>${i === 1 && p.demo === 'tones' ? decoder(l) : ''}`,
-   )
-   .join('')}
+ </div><div id="making" class="${p.demo === 'tones' ? 'paper' : ''}"><div class="wrap">${
+   p.demo === 'tones'
+     ? speechEssay(l, p)
+     : p.story
+         .map(
+           (s, i) => `${i === 1 && p.demo === 'line' ? timeline(l) : ''}
+ <section class="story"><h2>${s.heading[l]}</h2><p>${s.text[l]}</p></section>`,
+         )
+         .join('')
+ }
  ${evidence(l, p)}</div></div>${next(l, p.slug)}</article>`
 }
 export function researchPage(l: Lang) {

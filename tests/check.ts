@@ -12,7 +12,7 @@ import { root, url, pdf } from '../src/html'
 import { inspect } from '../src/reach/geometry'
 import { simulate, floorPlan, pitch } from '../src/models'
 import { trips } from '../content/route-map'
-import { tones } from '../content/demos'
+import { tones, comparison } from '../content/demos'
 
 const files = readdirSync('dist', { recursive: true, encoding: 'utf8' })
 const pages = files.filter((f) => f.endsWith('.html'))
@@ -35,12 +35,23 @@ for (const locale of ['en', 'zh'] as const) {
   ])
     assert.ok(html.includes(term), term)
   assert.match(readFileSync('dist' + pdf(locale), 'latin1').slice(0, 8), /^%PDF-1\./)
-  assert.ok(
-    readFileSync('dist' + url(locale, work[0].slug) + 'index.html', 'utf8').includes(
-      '/images/geneva-gold.jpg',
-    ),
-  )
+  const speech = readFileSync('dist' + url(locale, work[0].slug) + 'index.html', 'utf8')
+  assert.ok(speech.includes('/images/geneva-gold.jpg'))
+  assert.equal(comparison[0].region[locale], locale === 'en' ? 'Control group' : '國人對照組')
+  for (const group of comparison) {
+    assert.ok(speech.includes(group.region[locale]))
+    for (const score of group.values) assert.ok(speech.includes(score.toFixed(2)))
+  }
 }
+assert.deepEqual(
+  comparison.map(({ values }) => values),
+  [
+    [0.9, 0.57, 0.56],
+    [0.79, 0.4, 0.42],
+    [0.91, 0.61, 0.61],
+    [0.67, 0.27, 0.22],
+  ],
+)
 assert.ok(existsSync('dist/images/taipei-night.webp'))
 let checked = 0
 for (const name of pages) {

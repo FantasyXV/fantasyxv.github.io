@@ -70,6 +70,9 @@ dialog::backdrop {
   max-height: 86dvh;
   object-fit: contain;
 }
+.lightbox img[src$='tone-study.jpg'] {
+  width: min(90vw, var(--wide));
+}
 .expo-large {
   width: min(90vw, 64dvh);
   aspect-ratio: 655/872;

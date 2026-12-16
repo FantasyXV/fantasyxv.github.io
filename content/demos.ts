@@ -30,7 +30,7 @@ export const tones = [
   },
 ]
 export const comparison = [
-  { region: bi('China', '中國'), values: [0.9, 0.57, 0.56] },
+  { region: bi('Control group', '國人對照組'), values: [0.9, 0.57, 0.56] },
   { region: bi('Africa', '非洲'), values: [0.79, 0.4, 0.42] },
   { region: bi('Southeast Asia', '東南亞'), values: [0.91, 0.61, 0.61] },
   { region: bi('Middle East', '中東'), values: [0.67, 0.27, 0.22] },

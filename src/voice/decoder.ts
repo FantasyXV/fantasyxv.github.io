@@ -50,7 +50,7 @@ export function decoder(l: Lang) {
   return `<section id="decoder" class="decoder" aria-labelledby="beam-title">
     <div>
       <h2 id="beam-title">${t('A second guess', '多留一個可能')}</h2>
-      <p>${t('Imagine hearing wo ai, “I love,” followed by a sound halfway between hai and tai. How long should the decoder keep both possibilities?', '聽完 wo ai「我愛」，第三個音介於 hai 和 tai 之間。解碼器該在什麼時候做決定？')}</p>
+      <p>${t('After wo ai, “I love,” a sound falls between hai and tai. My decoder uses the previous two syllables to rank each option. Try keeping just one path, then two.', '聽完 wo ai「我愛」，第三個音介於 hai 和 tai 之間。我設計的解碼器會根據前兩個音節替候選音打分數。試試只留一條路，再把兩條都留下。')}</p>
       <div class="branch-controls" hidden>
         <div role="group" aria-label="${t('Beam width', '束寬')}">
           <span>${t('Paths to keep', '保留候選數')}</span>
@@ -63,7 +63,7 @@ export function decoder(l: Lang) {
           <button data-last="bian" aria-pressed="false">bian</button>
         </div>
       </div>
-      <p class="branch-note">${t('Each score multiplies two example probabilities. Our prototype kept the top five paths at each step.', '兩個示例機率相乘，就是這條路徑的分數。實際系統每一步會保留分數最高的五條序列。')}</p>
+      <p class="branch-note">${t('The numbers here are illustrative. Our beam search kept five paths and passed them to a language model to recover the Chinese text.', '圖中機率是示例。實際系統透過束搜尋保留分數最高的五條路徑，再交給語言模型還原成漢字。')}</p>
     </div>
     <div class="branches" aria-live="polite" aria-atomic="true">${completion(l, 2, 'wan')}</div>
   </section>`

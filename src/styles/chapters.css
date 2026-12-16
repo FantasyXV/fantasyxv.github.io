@@ -1,0 +1,244 @@
+/* On the page, each explanation sits beside a piece of the original work. */
+.spread {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  align-items: center;
+  gap: var(--column);
+  padding-block: var(--spread);
+}
+.spread + .spread,
+.decoder + .spread {
+  border-top: var(--outline);
+}
+.reading {
+  max-width: var(--cut);
+}
+.reading h2 {
+  font-size: var(--project);
+  max-width: 15ch;
+  text-wrap: balance;
+}
+.reading .field {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  font-size: var(--sm);
+  font-weight: var(--medium);
+  color: var(--accent);
+  margin-bottom: var(--s6);
+}
+.reading .field:before {
+  flex-shrink: 0;
+}
+.reading h3 {
+  font-size: var(--lead);
+  margin-top: var(--s7);
+}
+.reading p {
+  font-size: var(--story);
+  line-height: 1.72;
+  margin-top: var(--s5);
+}
+.reading p:lang(zh-Hant) {
+  line-height: 1.86;
+}
+.reading h3 + p {
+  margin-top: var(--s2);
+}
+.reading .text-links {
+  gap: var(--s2) var(--s6);
+  margin-top: var(--s5);
+}
+.reading .text-links a {
+  width: fit-content;
+  font-size: var(--body);
+  border-bottom: var(--hair) solid var(--edge);
+}
+.reading .text-links a:hover {
+  border-bottom-color: currentColor;
+}
+.reading .text-links .icon {
+  width: var(--s4);
+  height: var(--s4);
+}
+.report-image {
+  width: min(100%, var(--cut));
+  justify-self: center;
+}
+.study-words {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  margin-bottom: var(--s5);
+  font: var(--medium) var(--section)/var(--printed) var(--book);
+}
+.study-words small {
+  display: block;
+  font: var(--normal) var(--lead)/var(--snug) var(--text);
+  margin-top: var(--s2);
+  color: var(--accent);
+}
+.tone-photo img {
+  width: 100%;
+}
+.report-image figcaption,
+.scores p,
+.keepsake figcaption {
+  font-size: var(--sm);
+  line-height: 1.6;
+}
+.report-image figcaption {
+  padding-right: calc(var(--hit) + var(--s4));
+}
+.tone-photo .expand span {
+  top: calc(100% + var(--s3));
+  right: 0;
+  bottom: auto;
+  color: var(--ink);
+  background: none;
+  border-color: var(--rule);
+  border-radius: var(--circle);
+}
+.tone-photo .expand:is(:focus-visible, :hover) span {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.report-image figcaption strong {
+  font-weight: var(--bold);
+  color: var(--ink);
+  margin-right: var(--s1);
+}
+.scores table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--story);
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+  margin-bottom: var(--s4);
+}
+.scores caption {
+  text-align: left;
+  font-weight: var(--bold);
+  font-size: var(--lead);
+  margin-bottom: var(--s3);
+}
+.scores th,
+.scores td {
+  padding: var(--s4) var(--s3);
+  border-bottom: var(--outline);
+  text-align: left;
+  line-height: var(--snug);
+  font-weight: var(--medium);
+}
+.scores thead th {
+  font-size: var(--sm);
+  color: var(--ink-3);
+  vertical-align: bottom;
+}
+.scores th:first-child {
+  width: 29%;
+  padding-left: 0;
+}
+.scores td:nth-child(2),
+.scores th:nth-child(2) {
+  color: var(--accent);
+  font-weight: var(--bold);
+}
+.scores td {
+  color: var(--ink-2);
+}
+.scores td i {
+  display: block;
+  margin-top: var(--s2);
+  height: var(--s1);
+  background: var(--rule);
+}
+.scores td i:before {
+  content: '';
+  display: block;
+  width: var(--value);
+  height: 100%;
+  background: currentColor;
+}
+.scores p {
+  color: var(--ink-3);
+}
+.keepsake {
+  grid-template-columns: 1.12fr 1fr;
+}
+.keepsake .gold {
+  aspect-ratio: 1.21;
+}
+.keepsake .gold img {
+  object-position: center 27%;
+}
+.keepsake h2 {
+  max-width: 10ch;
+}
+.keepsake figure {
+  position: relative;
+}
+@media (max-width: 1060px) {
+  .spread {
+    gap: var(--s8);
+  }
+  .scores :is(th, td) {
+    padding-inline: var(--s2);
+  }
+  .scores table {
+    font-size: var(--body);
+  }
+}
+@media (max-width: 900px) {
+  .spread {
+    grid-template-columns: 1fr;
+    gap: var(--s8);
+    max-width: var(--cut);
+    margin-inline: auto;
+  }
+  .reading h2 {
+    max-width: none;
+  }
+  .keepsake h2 {
+    max-width: none;
+  }
+  .keepsake .gold {
+    aspect-ratio: 1.39;
+  }
+  .keepsake .gold-photo {
+    order: 2;
+  }
+}
+@media (max-width: 560px) {
+  .reading .text-links a {
+    font-size: var(--sm);
+  }
+  .reading .text-links {
+    gap: var(--s2) var(--s4);
+  }
+  .reading p {
+    margin-top: var(--s4);
+  }
+  .reading h3 {
+    margin-top: var(--s5);
+  }
+  .spread {
+    gap: var(--s7);
+  }
+  .scores table {
+    font-size: var(--sm);
+  }
+  .scores :is(th, td) {
+    padding: var(--s3) var(--s1);
+  }
+  .scores th:first-child {
+    width: 27%;
+  }
+  .scores thead th {
+    font-size: var(--xs);
+    overflow-wrap: anywhere;
+  }
+  .keepsake .gold {
+    aspect-ratio: 1.16;
+  }
+}

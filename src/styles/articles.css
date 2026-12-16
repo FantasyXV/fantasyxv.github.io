@@ -80,16 +80,11 @@
   margin: 0 auto var(--s10);
   max-width: 64rem;
 }
-.recording video,
-.report-image img {
+.recording video {
   border-radius: var(--radius);
   width: 100%;
 }
-.report-image {
-  margin-right: var(--s7);
-}
-.recording figcaption,
-.report-image figcaption {
+.recording figcaption {
   font-size: var(--sm);
 }
 .publication + .publication,
@@ -106,45 +101,9 @@
   margin-top: var(--s2);
 }
 .publication p,
-.school p,
-.scores p {
+.school p {
   font-size: var(--sm);
   color: var(--ink-3);
-}
-.scores table {
-  border-collapse: collapse;
-  font-size: var(--body);
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-  margin-bottom: var(--s4);
-}
-caption {
-  text-align: left;
-  font-weight: var(--bold);
-  font-size: var(--lead);
-  margin-bottom: var(--s3);
-}
-td,
-th {
-  border-bottom: var(--outline);
-  padding: var(--s3) var(--s2);
-  text-align: right;
-}
-th {
-  text-align: left;
-  font-weight: var(--normal);
-}
-thead th {
-  color: var(--ink-3);
-  font-size: var(--sm);
-}
-th:not(:first-child) {
-  text-align: right;
-}
-td:nth-child(2),
-th:nth-child(2) {
-  color: var(--accent);
-  font-weight: var(--bold);
 }
 .lab {
   align-items: center;
@@ -244,9 +203,6 @@ th:nth-child(2) {
   .story {
     grid-template-columns: 1fr 1.7fr;
   }
-  .report-image {
-    margin: 0;
-  }
 }
 @media (max-width: 760px) {
   .back-projects {
@@ -289,13 +245,6 @@ th:nth-child(2) {
   }
   .chart > div {
     grid-template-columns: 4.25rem 1fr var(--s6);
-  }
-  .scores table {
-    font-size: var(--sm);
-  }
-  td,
-  th {
-    padding: var(--s3) var(--s1);
   }
   .paper-head .text-links {
     display: grid;

@@ -693,15 +693,6 @@
   object-fit: cover;
   object-position: center 46%;
 }
-.proof .gold {
-  aspect-ratio: 1.14;
-}
-.proof h2 {
-  margin-bottom: var(--s5);
-}
-.proof .gold-photo {
-  margin-right: var(--s7);
-}
 .photos .geneva {
   grid-column: 1/-1;
   width: 100%;
@@ -769,8 +760,5 @@
   .photos .gold img {
     object-fit: cover;
     object-position: right;
-  }
-  .proof .gold-photo {
-    margin-right: 0;
   }
 }
