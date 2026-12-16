@@ -76,6 +76,12 @@
   --cad-lane: #5bd5c9;
   --cad-issue: #ff9681;
   --lane-danger: #702f29;
+  --bench-angle: #729198;
+  --light-stop: #73e9dd;
+  --limit: #ffdf8b;
+  --rig-side: clamp(19rem, 29vw, 28rem);
+  --rig-panel: clamp(1.45rem, 3.2vw, 3rem);
+  --gauge: clamp(1.6rem, 2.25vw, 2.25rem);
   --journal-width: clamp(20.5rem, 29.5vw, 26.125rem);
   --novella: clamp(1.5rem, 2.06vw, 2.1rem);
   --face: 2.4rem;

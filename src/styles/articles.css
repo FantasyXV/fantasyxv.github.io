@@ -229,8 +229,7 @@ th:nth-child(2) {
   width: 100%;
   height: auto;
 }
-.readout,
-.verdict {
+.readout {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -242,17 +241,6 @@ th:nth-child(2) {
 }
 .readout button {
   flex-shrink: 0;
-}
-.target {
-  touch-action: pan-y;
-  cursor: ew-resize;
-}
-.zone {
-  fill: var(--accent);
-  fill-opacity: 0.11;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-dasharray: 9 6;
 }
 .instrument label {
   display: flex;
@@ -285,17 +273,6 @@ th:nth-child(2) {
 .instrument input[type='checkbox'] {
   width: var(--s6);
   height: var(--s6);
-}
-.verdict {
-  font-size: var(--sm);
-  flex-wrap: wrap;
-}
-.verdict b {
-  margin-left: var(--s2);
-  font-weight: var(--bold);
-}
-.verdict .yes {
-  color: var(--accent);
 }
 .chart {
   display: grid;
@@ -397,8 +374,7 @@ th:nth-child(2) {
   .instrument {
     padding: var(--s4);
   }
-  .readout,
-  .verdict {
+  .readout {
     margin-top: var(--s4);
     font-size: var(--sm);
     gap: var(--s2);

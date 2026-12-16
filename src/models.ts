@@ -11,9 +11,6 @@ export function tonePath(hz: number[]) {
     (_, i) => (i ? 'L' : 'M') + (12 + i * 3.6).toFixed(1) + ' ' + (232 - 0.8 * pitch(hz, i / 100)).toFixed(1),
   ).join('')
 }
-export function judge(offset: number) {
-  return [Math.abs(offset) <= 28, Math.abs(offset) + 14 <= 28]
-}
 export function floorPlan(aisle: number) {
   const banks = Math.floor((12 - aisle) / 4)
   return { banks, count: 6 * banks, pass: aisle >= 1.8 }

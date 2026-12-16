@@ -4,6 +4,7 @@ import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
 import { tryDrawing, tryMicrophone } from './voice-browser'
+import { tryBench } from './reach-browser'
 import { tryTown } from './town-browser'
 import { tryPlan } from './plan-browser'
 import { tryEditor } from './line-browser'
@@ -273,10 +274,11 @@ async function interactions(p: Page, l: Lang) {
   await p.locator('[data-arm] canvas:visible').waitFor()
   await p.locator('.orbit').click()
   await p.locator('.reset').click()
-  await p.locator('[type=range]').press('End')
+  await p.locator('#move-x').press('End')
   assert.equal(await p.locator('.verdict .yes').count(), 0)
   await p.locator('.target').click()
   assert.equal(await p.locator('.verdict .yes').count(), 2)
+  await tryBench(p)
   await go(4)
   await p.locator('[type=range]').press('End')
   assert.equal(await p.locator('[data-machines] g').count(), 6)
@@ -344,6 +346,7 @@ try {
   await fallback.goto(url + '/research/')
   await fallback.locator('.run').click()
   await fallback.locator('.machine img[src$="placed.webp"]').waitFor()
+  await tryBench(fallback, false)
   await fallback.goto(url + '/projects/digital-twin-factory/#demo')
   await tryEditor(fallback, false)
   await fallback.goto(url + '/projects/factory-layout/#demo')
@@ -368,6 +371,14 @@ try {
   await live.locator('.run').click()
   await live.locator('.reset').click()
   assert.match(await live.locator('[data-phase]').innerText(), /start/)
+  await live.locator('[data-trial="0"]').click()
+  await live.waitForFunction(() =>
+    document.querySelector('[data-trial-note]')?.textContent?.includes('28 mm'),
+  )
+  await live.locator('[data-trial="1"]').click()
+  await live.locator('[data-recenter]').click()
+  assert.equal(await live.locator('#move-x').inputValue(), '18')
+  assert.equal(await live.locator('.verdict[aria-busy=true]').count(), 0)
   assert.deepEqual([...new Set(errors)], [])
   console.log('Animated and reduced motion, static fallback and axe accessibility tests passed.')
 } finally {

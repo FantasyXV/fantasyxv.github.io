@@ -25,6 +25,18 @@ if (voiceLab) {
       )
     })
 }
+const bench = document.querySelector<HTMLElement>('.inspection')
+if (bench) {
+  void import('../reach/controller')
+    .then(({ startBench }) => startBench(bench, document.documentElement.lang === 'en' ? 'en' : 'zh'))
+    .catch((error) => {
+      console.warn('Placement experiment unavailable', error)
+      bench.querySelector('[data-render-status]')!.textContent = t(
+        'The placement experiment could not load. Reload to try again.',
+        '放置實驗載入失敗，請重新整理頁面。',
+      )
+    })
+}
 const town = document.querySelector<HTMLElement>('.town-lab')
 if (town) {
   void import('../town/controller')

@@ -6,7 +6,8 @@ import { publications, research } from '../content/research'
 import { comparison } from '../content/demos'
 import { icon, outside, pdf, root, switchLang, url } from './html'
 import { credentials, arm } from './home'
-import { lab } from './demos'
+import { timeline } from './demos'
+import { testBench } from './reach/markup'
 import { decoder } from './voice/decoder'
 import { voiceLab } from './voice/markup'
 import { willowTown } from './town/markup'
@@ -52,7 +53,7 @@ export function article(l: Lang, p: Project) {
  ${p.demo === 'line' ? lineEditor(l) : p.demo === 'tones' ? voiceLab(l) : p.demo === 'plan' ? planEditor(l) : p.demo === 'memory' ? willowTown(l) : ''}
  ${p.story
    .map(
-     (s, i) => `${i === 1 && p.demo === 'line' ? lab(l, p.demo) : ''}
+     (s, i) => `${i === 1 && p.demo === 'line' ? timeline(l) : ''}
  <section class="story"><h2>${s.heading[l]}</h2><p>${s.text[l]}</p></section>${i === 1 && p.demo === 'tones' ? decoder(l) : ''}`,
    )
    .join('')}
@@ -66,7 +67,7 @@ export function researchPage(l: Lang) {
  <div class="text-links"><a href="mailto:${profile.academic}">${icon('mail')} ${profile.academic}</a>
  <a href="${pdf(l)}" download>${t('Download CV', '下載履歷')} ${icon('download')}</a></div></header>${arm(l)}</div>
  <section class="story"><div><span class="mono">${t('Ongoing · Simulation', '進行中 · 模擬環境')}</span><h2>${research.question[l]}</h2></div><p>${research.focus[l]}</p></section>
- ${lab(l, 'robot')}
+ ${testBench(l)}
  <section class="story"><h2>${t('The experiment', '實驗設計')}</h2><div><p>${research.approach[l]}</p><p>${research.methods[l]}</p></div></section>
  <section class="story"><h2>${t('Research outputs', '研究成果')}</h2><div>
  ${publications

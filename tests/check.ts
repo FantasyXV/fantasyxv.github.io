@@ -3,12 +3,14 @@ import './line'
 import './voice'
 import './plan'
 import './town'
+import './reach'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { profile } from '../content/profile'
 import { projects, work } from '../content/projects'
 import { root, url, pdf } from '../src/html'
-import { judge, simulate, floorPlan, pitch } from '../src/models'
+import { inspect } from '../src/reach/geometry'
+import { simulate, floorPlan, pitch } from '../src/models'
 import { trips } from '../content/route-map'
 import { tones } from '../content/demos'
 
@@ -71,10 +73,10 @@ assert.equal(
   100,
 )
 assert.ok(trips.every((t) => t.load <= 200))
-assert.deepEqual(judge(0), [true, true])
-assert.deepEqual(judge(14), [true, true])
-assert.deepEqual(judge(-28), [true, false])
-assert.deepEqual(judge(29), [false, false])
+assert.deepEqual(inspect({ x: 0, y: 0, angle: 0 }).inside, [true, true])
+assert.deepEqual(inspect({ x: 14, y: 0, angle: 0 }).inside, [true, true])
+assert.deepEqual(inspect({ x: -28, y: 0, angle: 0 }).inside, [true, false])
+assert.deepEqual(inspect({ x: 29, y: 0, angle: 0 }).inside, [false, false])
 assert.equal(floorPlan(1.7).pass, false)
 assert.deepEqual(floorPlan(1.8), { pass: true, banks: 2, count: 12 })
 assert.equal(floorPlan(4.1).count, 6)

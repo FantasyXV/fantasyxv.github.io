@@ -1,38 +1,17 @@
 import type { Lang } from '../content/profile'
 import { switchLang } from './html'
 
-const grid = `<defs><pattern id="dots" x="0" y="0" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#52565c"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/>`
-export function lab(l: Lang, kind: string) {
+export function timeline(l: Lang) {
   const t = switchLang(l)
-  let heading = '',
-    description = '',
-    body = ''
-  if (kind === 'robot') {
-    heading = t('Is the block in?', '積木放進去了嗎？')
-    description = t(
-      'Slide the block. One rule checks its center. The other checks every edge. Both use the same image. This is a geometric illustration.',
-      '移動積木，看看兩套規則怎麼判斷。同一個畫面，一套看中心，另一套看所有邊緣。這是幾何示意。',
-    )
-    body = `<svg class="target" viewBox="0 0 600 242" aria-hidden="true">${grid}
-    <rect x="216" y="37" width="168" height="168" rx="5" class="zone"/>
-    <path d="M40 121H560M300 15V228" stroke="#a1a3aa" stroke-dasharray="4 6"/>
-    <g data-block transform="translate(354 121)"><rect x="-42" y="-42" width="84" height="84" rx="7" fill="#ff804c"/>
-      <path d="M-40 34H40M-37 -39H37" stroke="#ffeace" opacity=".6" stroke-width="2"/>
-      <circle r="6" fill="#101113"/><path d="M-28 0h-32m10-9-10 9 10 9M28 0h32M50 -9l10 9-10 9" stroke="#fff" stroke-width="3" fill="none"/>
-    </g></svg>
-    <label>${t('Offset from target center', '與目標中心的距離')}<output></output><input type="range" min="-76" max="76" value="18" dir="ltr"></label>
-    <div class="verdict" role="status"><span>${t('Center inside', '中心在區內')} <b></b></span><span>${t('Entire block inside', '整塊在區內')} <b></b></span></div>`
-  } else if (kind === 'line') {
-    heading = t('Find the bottleneck', '找出瓶頸')
-    description = t(
-      'Run a fictional 120-second line. Cutting takes 6 seconds, inspection takes 8. Change the time spent on assembly. Each bar is time spent working on a part.',
-      '這條示範產線跑 120 秒。切割要 6 秒，檢驗要 8 秒，組裝時間由你決定。每一段色條都代表加工一件零件的時間。',
-    )
-    body = `<div class="chart">${[t('Cut', '切割'), t('Assemble', '組裝'), t('Inspect', '檢驗')].map((item) => `<div><span>${item}</span><svg data-timeline viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true"></svg><b></b></div>`).join('')}</div>
+  const heading = t('Find the bottleneck', '找出瓶頸')
+  const description = t(
+    'Run a fictional 120-second line. Cutting takes 6 seconds, inspection takes 8. Change the time spent on assembly. Each bar is time spent working on a part.',
+    '這條示範產線跑 120 秒。切割要 6 秒，檢驗要 8 秒，組裝時間由你決定。每一段色條都代表加工一件零件的時間。',
+  )
+  const body = `<div class="chart">${[t('Cut', '切割'), t('Assemble', '組裝'), t('Inspect', '檢驗')].map((item) => `<div><span>${item}</span><svg data-timeline viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true"></svg><b></b></div>`).join('')}</div>
     <label>${t('Assembly time per part', '單件組裝時間')}<output></output><input type="range" min="3" max="15" value="11"></label>
     <label class="check"><input type="checkbox">${t('Stop assembly for 20 seconds', '讓組裝站停機 20 秒')}</label>
     <div class="readout" role="status" data-finished></div>`
-  } else return ''
-  return `<section id="${kind === 'line' ? 'timeline' : 'demo'}" class="lab" data-demo="${kind}" hidden><div class="instructions">
+  return `<section id="timeline" class="lab" data-demo="line" hidden><div class="instructions">
    <h2>${heading}</h2><p>${description}</p></div><div class="instrument">${body}</div></section>`
 }
