@@ -1,6 +1,7 @@
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
 import { defaults, moment, production, schedule, visitLog, workshop, type Kind, type Line } from './model'
+import { timing } from './timing'
 import { stationName, workshopView } from './view'
 
 export function startLine(host: HTMLElement, l: Lang) {
@@ -10,7 +11,7 @@ export function startLine(host: HTMLElement, l: Lang) {
   const key = (k: string) => get<HTMLButtonElement>('[data-line-' + k + ']')
   const select = (k: string) => get<HTMLSelectElement>('#' + k)
   const name = stationName(l)
-  const sec = (v: number) => +v.toFixed(2) + t(' s', ' 秒')
+  const sec = (v: number) => +v.toFixed(2) + t('\u00a0s', '\u00a0秒')
   const option = (v: number | string, text: string) => `<option value="${v}">${text}</option>`
   const scene = select('line-scenario'),
     pick = select('station-kind'),
@@ -21,6 +22,11 @@ export function startLine(host: HTMLElement, l: Lang) {
   const setting = get<HTMLInputElement>('#cycle')
   const bar = get<HTMLInputElement>('[data-time]')
   const play = key('play')
+  const paceButton = key('pace')
+  const figure = get('.batch-pace')
+  const stage = get('.line-stage')
+  const pace = timing(figure, l, sec)
+  const paceUnit = select('pace-unit')
   const speed = get<HTMLSelectElement>('[data-speed]')
   const clock = get('[data-clock]'),
     out = get('[data-output]')
@@ -30,7 +36,9 @@ export function startLine(host: HTMLElement, l: Lang) {
   const dialog = host.querySelector<HTMLDialogElement>('.line-zoom')!
   const mount = host.querySelector<HTMLElement>('.line-mount')!
   let run = schedule(workshop),
-    baseline = run
+    baseline = run,
+    reference = run
+  const endTime = () => (figure.hidden ? run.duration : Math.max(run.duration, reference.duration))
   let at = run.block!.at,
     selected = 2,
     focusPart = 5
@@ -63,12 +71,13 @@ export function startLine(host: HTMLElement, l: Lang) {
   }
   function paint() {
     const snap = moment(run, at)
-    clock.textContent = at.toFixed(2) + ' / ' + sec(run.duration)
+    clock.textContent = at.toFixed(2) + ' / ' + sec(endTime())
     bar.value = String(at)
-    bar.style.setProperty('--fill', (at * 100) / run.duration + '%')
+    bar.style.setProperty('--fill', (at * 100) / endTime() + '%')
     bar.setAttribute('aria-valuetext', sec(at))
     out.textContent = snap.done + ' / ' + run.line.batch
-    draw(run.line, snap, selected, focusPart)
+    if (figure.hidden) draw(run.line, snap, selected, focusPart)
+    else pace.paint(at, snap.done, reference)
     if (track.open) {
       const part = run.parts[focusPart - 1]
       const visit = part.visits.find((v) => v.leave > at && v.start <= at)
@@ -79,26 +88,41 @@ export function startLine(host: HTMLElement, l: Lang) {
   }
   function go(time: number) {
     pause()
-    at = Math.max(0, Math.min(time, run.duration))
+    at = Math.max(0, Math.min(time, endTime()))
     paint()
   }
   function tick(now: number) {
-    at = Math.min(run.duration, at + (Math.max(0, now - anchor) / 1000) * Number(speed.value))
+    at = Math.min(endTime(), at + (Math.max(0, now - anchor) / 1000) * Number(speed.value))
     anchor = now
     paint()
-    if (at >= run.duration) pause()
+    if (at >= endTime()) pause()
     else ticker = requestAnimationFrame(tick)
   }
   play.onclick = () => {
     if (ticker) return pause()
-    if (at >= run.duration) at = 0
+    if (at >= endTime()) at = 0
     play.innerHTML = icon('pause') + '<span>' + t('Pause', '暫停') + '</span>'
     play.setAttribute('aria-label', t('Pause playback', '暫停播放'))
     anchor = performance.now()
     ticker = requestAnimationFrame(tick)
   }
   key('start').onclick = () => go(0)
-  key('end').onclick = () => go(run.duration)
+  key('end').onclick = () => go(endTime())
+  function showTiming(show: boolean) {
+    stage.hidden = show
+    figure.hidden = !show
+    paceButton.setAttribute('aria-expanded', String(show))
+    paceButton.innerHTML = show
+      ? icon('left') + t('View line', '看產線')
+      : icon('steps') + t('Timing', '時間圖')
+  }
+  paceButton.onclick = () => {
+    showTiming(figure.hidden)
+    bar.max = String(endTime())
+    partLog()
+    go(at)
+  }
+  pace.scrub.oninput = () => go(+pace.scrub.value)
   bar.oninput = () => go(+bar.value)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause()
@@ -116,9 +140,10 @@ export function startLine(host: HTMLElement, l: Lang) {
     let insight = ''
     if (block) {
       const i = block.station
-      const later = run.parts[block.id - 1].visits.find(
-        (v) => v.station === i && v.leave > v.end && v.end === block.at,
-      )!
+      const visits = run.parts[block.id - 1].visits
+      const held = visits.findIndex((v) => v.station === i && v.leave > v.end && v.end === block.at)
+      const later = visits[held],
+        next = visits[held + 1]
       const part = 'U' + block.id
       const station = name(line.stations[i])
       const duration = sec(later.leave - later.end)
@@ -126,10 +151,11 @@ export function startLine(host: HTMLElement, l: Lang) {
         `${part} waits ${duration} at ${station.toLowerCase()} for space downstream.`,
         `${part} 卡在${station}，等了 ${duration} 才有空位往下送。`,
       )
-      if (line.stations[i + 1]?.kind === 'buffer' && line.stations[i + 1].value) {
+      if (line.stations[next.station].kind === 'buffer' && next.leave > next.end) {
+        const queue = sec(next.leave - next.end)
         insight = t(
-          `${part} waits ${duration} at the ${station.toLowerCase()}. The next buffer is full.`,
-          `下一站暫存區已滿，${part} 卡在${station}等了 ${duration}。`,
+          `${part} waits ${duration} at the ${station.toLowerCase()}, then ${queue} in the buffer.`,
+          `${part} 在${station}卡了 ${duration}，進暫存區後又等了 ${queue}。`,
         )
       }
     } else {
@@ -147,7 +173,8 @@ export function startLine(host: HTMLElement, l: Lang) {
   }
   function partLog() {
     const trace = run.parts[focusPart - 1]
-    unit.value = String(focusPart)
+    unit.value = paceUnit.value = String(focusPart)
+    if (!figure.hidden) pace.plot(run, reference, focusPart, endTime())
     get('[data-track-title]').textContent = track.open
       ? ''
       : `U${trace.id} · ${sec(trace.enter)} → ${sec(trace.done)}`
@@ -215,16 +242,15 @@ export function startLine(host: HTMLElement, l: Lang) {
     count.value = String(line.batch)
     feed.value = String(line.feed)
     key('undo').disabled = !history.length
-    bar.max = String(duration)
-    at = Math.min(at, duration)
+    // Re-run the original route with the same number of parts for both views.
+    reference =
+      line.batch === baseline.line.batch ? baseline : schedule({ ...baseline.line, batch: line.batch })
+    bar.max = String(endTime())
+    at = Math.min(at, endTime())
     focusPart = Math.min(focusPart, line.batch)
-    unit.innerHTML = run.parts.map((p) => option(p.id, 'U' + p.id)).join('')
+    unit.innerHTML = paceUnit.innerHTML = run.parts.map((p) => option(p.id, 'U' + p.id)).join('')
     get('[data-duration]').textContent = sec(duration)
-    // Batch size changes the question. Compare the same number of parts on the original route.
-    const initial =
-      line.batch === baseline.line.batch
-        ? baseline.duration
-        : schedule({ ...baseline.line, batch: line.batch }).duration
+    const initial = reference.duration
     const diff = initial - duration
     saved.textContent =
       run.line === baseline.line
@@ -333,8 +359,8 @@ export function startLine(host: HTMLElement, l: Lang) {
     partLog()
     paint()
   }
-  unit.onchange = () => {
-    focusPart = +unit.value
+  unit.onchange = paceUnit.onchange = (event) => {
+    focusPart = +(event.currentTarget as HTMLSelectElement).value
     partLog()
     go(run.parts[focusPart - 1].enter)
   }
@@ -375,6 +401,7 @@ export function startLine(host: HTMLElement, l: Lang) {
     mount.style.minHeight = ''
     fit(false)
   }
+  showTiming(false)
   editor.hidden = false
   rebuild()
 }

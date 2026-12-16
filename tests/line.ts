@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { moment, production, schedule, visitLog, workshop, type Line } from '../src/line/model'
+import { journey, moment, production, schedule, visitLog, workshop, type Line } from '../src/line/model'
 
 const bench = schedule(workshop)
 assert.equal(bench.duration, 29)
@@ -8,6 +8,15 @@ assert.deepEqual(
   [8, 11, 14, 17, 20, 23, 26, 29],
 )
 assert.deepEqual(bench.block, { at: 8, id: 5, station: 0 })
+assert.deepEqual(journey(bench.parts[4]), {
+  active: 8,
+  waiting: 8,
+  spans: [
+    { start: 4, end: 8, waiting: false },
+    { start: 8, end: 16, waiting: true },
+    { start: 16, end: 20, waiting: false },
+  ],
+})
 const stopped = moment(bench, 8)
 assert.deepEqual(
   stopped.stations.map((row) => row.map((p) => p.id)),
@@ -33,6 +42,21 @@ function verify(line: Line) {
   const times = new Set<number>()
   let count = 0
   for (const part of batch.parts) {
+    const trace = journey(part)
+    assert.equal(trace.active + trace.waiting, part.done - part.enter)
+    assert.equal(trace.spans[0].start, part.enter)
+    assert.equal(trace.spans.at(-1)!.end, part.done)
+    for (const [i, span] of trace.spans.entries()) {
+      assert.ok(span.end > span.start)
+      if (i) {
+        assert.equal(trace.spans[i - 1].end, span.start)
+        assert.notEqual(trace.spans[i - 1].waiting, span.waiting)
+      }
+      const mid = moment(batch, (span.start + span.end) / 2)
+        .stations.flat()
+        .find((p) => p.id === part.id)!
+      assert.equal(mid.state !== 'work', span.waiting)
+    }
     let t = part.enter
     for (const v of part.visits) {
       assert.equal(v.start, t)

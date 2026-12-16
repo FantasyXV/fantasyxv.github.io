@@ -274,7 +274,7 @@
   padding-inline: var(--s3);
 }
 .line-transport button[data-line-play]:hover,
-.line-example:hover {
+.line-example:not(:disabled):hover {
   color: var(--on-accent);
   background: var(--active);
 }
@@ -345,6 +345,7 @@
 }
 .line-diagnostic p {
   font-size: var(--sm);
+  text-wrap: pretty;
   padding-left: var(--s4);
   border-left: var(--rail-line);
 }
@@ -782,7 +783,8 @@
   .batch-result [data-delta] {
     margin-left: auto;
     text-align: right;
-    max-width: 14ch;
+    max-width: 18ch;
+    text-wrap: balance;
   }
   .line-station {
     display: flex;

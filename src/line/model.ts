@@ -132,6 +132,25 @@ export function moment(run: Run, time: number) {
 }
 export type Frame = ReturnType<typeof moment>
 
+// Time spent on the line excludes the time before admission. Adjacent
+// conveyor steps and consecutive waits form one stripe in the selected part's trace.
+export function journey(part: Unit) {
+  const spans: { start: number; end: number; waiting: boolean }[] = []
+  let waiting = 0
+  function span(start: number, end: number, idle: boolean) {
+    if (start === end) return
+    const last = spans.at(-1)
+    if (last && last.waiting === idle) last.end = end
+    else spans.push({ start, end, waiting: idle })
+  }
+  for (const visit of part.visits) {
+    span(visit.start, visit.end, false)
+    span(visit.end, visit.leave, true)
+    waiting += visit.leave - visit.end
+  }
+  return { spans, waiting, active: part.done - part.enter - waiting }
+}
+
 export function visitLog(run: Run) {
   const rows = ['part,station,kind,slot,entry_s,work_end_s,departure_s']
   for (const p of run.parts)

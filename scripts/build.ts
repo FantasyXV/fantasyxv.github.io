@@ -35,6 +35,7 @@ const css = [
   'tableau',
   'gallery',
   'line',
+  'timing',
   'work',
   'voice',
   'plan',

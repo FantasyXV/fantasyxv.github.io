@@ -15,8 +15,8 @@ export const factory: Project = {
   title: bi('Digital Twin Factory', '數位分身工廠'),
   area: bi('Manufacturing · Simulation', '智慧製造 · 模擬'),
   short: bi(
-    'Run a shift, change one decision and see which orders make the truck.',
-    '從一張工單追到出貨，看看改一個決定會差多少。',
+    'Watch the cartons queue at the press. In the editor, follow a part and find the station slowing it down.',
+    '看紙箱在壓機前排隊，再到編輯器追蹤一個零件，找出是哪一站拖慢了整條線。',
   ),
   role: bi(
     'I built the simulator and the editor for testing production decisions.',

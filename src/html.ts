@@ -48,6 +48,7 @@ const paths = {
   collapse: 'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5',
   edit: 'm15 5 4 4M4 20l4.5-1L21 6.5 17.5 3 5 15.5Z',
   trace: 'M3 17h4V7h5v10h5v-6h4',
+  steps: 'M3 4v16h18M3 16h5v-4h5V8h5V4h3',
   chevron: 'm6 9 6 6 6-6',
   sound: 'M3 10v4M7 6v12m5-15v18m5-14v10m4-7v4',
   info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6m0-10v.3',

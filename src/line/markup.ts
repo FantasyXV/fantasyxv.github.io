@@ -35,6 +35,7 @@ export function lineEditor(l: Lang) {
             <span>${t('finished', '已完成')}</span>
           </div>
           <div class="camera-tools">
+            <button type="button" data-line-pace aria-expanded="false" aria-controls="batch-pace"></button>
             ${tool('orbit', t('Rotate view', '切換視角'), 'orbit')}
             <button type="button" data-line-mode></button>
           </div>
@@ -42,6 +43,32 @@ export function lineEditor(l: Lang) {
             <canvas aria-hidden="true" hidden></canvas><span class="part-tag" aria-hidden="true" hidden></span>
             <div class="line-diagram"></div>
           </div>
+          <figure class="batch-pace" id="batch-pace" aria-label="${t('Parts finished over time', '各時間點的完工件數')}" hidden>
+            <div class="pace-key">
+              <span>${t('Finished', '已完工')} <b data-pace-count></b></span>
+              <span class="pace-original">${t('Original', '原產線')} <b data-original-count></b></span>
+            </div>
+            <div class="pace-axes">
+              <div class="pace-grid" aria-hidden="true"></div>
+              <svg preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="area-under-line" x2="0" y2="1">
+                 <stop stop-color="var(--led)" stop-opacity=".22"/><stop offset="1" stop-color="var(--led)" stop-opacity=".02"/>
+                </linearGradient></defs>
+                <path data-fill fill="url(#area-under-line)"/>
+                <path data-pace-path vector-effect="non-scaling-stroke"/>
+                <path class="pace-original" data-origin-path vector-effect="non-scaling-stroke"/>
+              </svg>
+              <div class="pace-pointer" aria-hidden="true"><i></i><i class="pace-original"></i></div>
+              <input type="range" class="pace-scrub" min="0" step=".05" aria-label="${t('Inspect timeline at time', '檢視時間軸')}" dir="ltr">
+            </div>
+            <div class="pace-lane" aria-hidden="true"></div>
+            <figcaption>
+              <select id="pace-unit" aria-label="${t('Follow a part on the timeline', '在時間軸追蹤零件')}"></select>
+              <span class="flowing">${t('Active', '加工與移動')} <b data-pace-active></b></span>
+              <span class="held">${t('Waiting', '等待')} <b data-pace-wait></b></span>
+              <span class="pace-original" data-before-wait></span>
+            </figcaption>
+          </figure>
           <span class="line-message" role="status"></span>
         </div>
         <div class="line-transport">
@@ -110,7 +137,7 @@ export function lineEditor(l: Lang) {
     </div>
     </div>
     <dialog class="line-zoom" aria-label="${label}"></dialog>
-    <p class="lab-credit">${t('Simulated parts, scheduled in your browser. Drag the model to rotate it or select a station to edit.', '在瀏覽器中模擬零件流動。拖曳可旋轉模型，點選工站可以調整參數。')}</p>
+    <p class="lab-credit">${t('Simulated parts, scheduled in your browser. Select a station to edit. Open Timing to compare the two runs and see how long each part waits.', '在瀏覽器中模擬零件流動。點選工站調整參數，再開啟時間圖，對照新舊產線與每個零件的等待時間。')}</p>
     <noscript><p>${t('The eight parts finish in 29 seconds. A one-second mill cycle cuts that to 13. Enable JavaScript to edit the line, or watch the recorded shift below.', '八件原本要 29 秒才做完，把銑床週期調成一秒後，整批 13 秒就能完成。開啟 JavaScript 可以操作產線，也可以直接觀看下方的班次錄影。')}</p></noscript>
   </section>`
 }

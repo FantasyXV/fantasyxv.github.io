@@ -35,7 +35,7 @@ function collectionStage(l: Lang) {
        ${tones.map((tone, i) => `<button data-word="${i}" aria-label="${tone.han} · ${tone.pinyin} · ${tone.gloss[l]}"><strong lang="zh-Hant">${tone.han}</strong><span lang="zh-Latn">${tone.pinyin}</span></button>`).join('')}
        <a href="${url(l, slug)}#audio-source" aria-label="${t('Audio by Wolfdog, CC BY-SA 4.0', '聲音來源 · Wolfdog，CC BY-SA 4.0')}" title="Wolfdog · CC BY-SA 4.0">${icon('info')}</a></div>`
          return `<div data-story="${id}" aria-hidden="true"><span>${p.area[l]}</span>
-        <h2>${p.title[l]}</h2>${words || `<p>${p.preview?.intro[l] ?? p.short[l]}</p>`}</div>`
+        <h2>${p.title[l]}</h2>${words || `<p>${p.short[l]}</p>`}</div>`
        })
        .join('')}
     </div>
