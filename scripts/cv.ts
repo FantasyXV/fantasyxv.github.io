@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, copyFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { renderCards } from './cards'
+import { renderCards, renderMenu } from './cards'
 import { browser } from './chromium.ts'
 import { preview } from './preview.mjs'
 import { profile as p, education, type Lang } from '../content/profile'
@@ -98,6 +98,7 @@ try {
     }
     if (!process.argv.includes('--cv-only')) await renderCards(page, l)
   }
+  if (!process.argv.includes('--cv-only')) await renderMenu(page)
 } finally {
   await chrome.close()
   server.close()

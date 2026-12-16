@@ -505,7 +505,27 @@ try {
   await phone.unroute('**/images/taipei.webp')
   await phone.reload()
   await phone.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  assert.ok(!artRequests.includes('/images/menu.webp'))
+  const strip = phone.waitForResponse(url + '/images/menu.webp')
   await phone.locator('.menu').press('Enter')
+  assert.ok((await (await strip).body()).length < 100_000)
+  for (const [width, height] of [
+    [640, 360],
+    [360, 800],
+  ]) {
+    await phone.setViewportSize({ width, height })
+    assert.ok(
+      await phone.locator('nav').evaluate((el) => {
+        const art = [...el.querySelectorAll(':scope > a')].map((a) => getComputedStyle(a, '::after'))
+        return (
+          el.scrollHeight <= el.clientHeight + 1 &&
+          el.scrollWidth <= el.clientWidth + 1 &&
+          art.every((side) => side.backgroundImage.includes('menu.webp')) &&
+          new Set(art.map((side) => side.backgroundPositionY)).size === 4
+        )
+      }),
+    )
+  }
   assert.equal(await phone.locator('nav>a:focus').count(), 1)
   assert.ok(
     await phone

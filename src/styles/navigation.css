@@ -1,5 +1,5 @@
-/* On a phone the menu is a strip of the four places in this site. Load its
-   illustrations only while it is open, and reuse the artwork in the chapters. */
+/* A single four-row WebP supplies the mobile menu. Center each 5:2 strip in
+   its link, trimming the longer edge to fit both portrait and landscape. */
 @media (max-width: 760px) {
   html:has(.top.open) {
     overflow: hidden;
@@ -28,9 +28,11 @@
   .top.open nav > a {
     isolation: isolate;
     position: relative;
+    overflow: clip;
     min-height: var(--strip-height);
     padding-top: var(--s2);
-    margin-right: calc(var(--gutter) * -1);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline-start: var(--gutter);
     border-bottom: var(--outline);
     font: var(--book-weight) var(--index-type)/var(--printed) var(--book);
     letter-spacing: var(--book-heading);
@@ -42,29 +44,25 @@
     content: '';
     position: absolute;
     z-index: -1;
-    inset: 0 0 0 auto;
+    inset: 50% 0 auto auto;
+    transform: translateY(-50%);
     width: min(70vw, 26rem);
-    background-size: cover;
+    min-height: calc(100% + 2 * var(--hair));
+    aspect-ratio: 5 / 2;
+    background: url('/images/menu.webp') right top / auto 400% no-repeat;
     mask-image: linear-gradient(90deg, transparent 9%, var(--frost) 31%, var(--paper) 73%);
     animation: unfold-photo var(--sweep) var(--ease) both;
   }
-  .top.open nav > a:nth-child(1)::after {
-    background-image: url('/images/voice-room.webp');
-    background-position: 22% 47%;
-  }
   .top.open nav > a:nth-child(2)::after {
-    background-image: url('/images/placement.webp');
-    background-position: 60% 70%;
+    background-position-y: calc(100% / 3);
     animation-delay: 50ms;
   }
   .top.open nav > a:nth-child(3)::after {
-    background-image: url('/images/lake-geneva.webp');
-    background-position: 76% 48%;
+    background-position-y: calc(200% / 3);
     animation-delay: 100ms;
   }
   .top.open nav > a:nth-child(4)::after {
-    background-image: url('/images/go-table.webp');
-    background-position: 36% 53%;
+    background-position-y: 100%;
     animation-delay: 150ms;
   }
   .top.open .nav-tools {
@@ -87,6 +85,25 @@
   }
   .nav-tools a:last-child {
     justify-content: flex-end;
+  }
+}
+@media (min-width: 520px) and (max-width: 760px) and (max-height: 480px) {
+  .top.open nav {
+    --strip-height: clamp(4.25rem, (100dvh - var(--bar) - 5rem) / 2, 7.5rem);
+    --index-type: clamp(1.6rem, 4.35vw, 2rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: 0;
+  }
+  .top.open nav > a {
+    margin-inline: 0;
+    padding-inline-start: var(--s5);
+  }
+  .top.open nav > a::after {
+    width: 65%;
+  }
+  .top.open .nav-tools {
+    grid-column: 1 / -1;
+    padding-inline: var(--gutter);
   }
 }
 @media (max-width: 358px) {

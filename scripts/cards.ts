@@ -1,4 +1,4 @@
-import { copyFileSync } from 'node:fs'
+import { copyFileSync, writeFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { work } from '../content/projects'
 import { profile, type Lang } from '../content/profile'
@@ -88,4 +88,28 @@ export async function renderCards(page: Page, l: Lang) {
       console.log('Saved', preview)
     }
   }
+}
+
+// Capture the four backgrounds together. The mobile menu uses a single
+// request and each link reveals one 5:2 strip in navigation.css.
+export async function renderMenu(page: Page) {
+  const links = [
+    ['voice-room', '22% 47%'],
+    ['placement', '60% 70%'],
+    ['lake-geneva', '76% 48%'],
+    ['go-table', '36% 53%'],
+  ]
+  await page.setViewportSize({ width: 600, height: 960 })
+  await page.setContent(`<!doctype html><style>
+    body {margin:0}
+    img {display:block;width:600px;height:240px;object-fit:cover}
+  </style>${links.map(([name, position]) => `<img style="object-position:${position}" src="/images/${name}.webp">`).join('')}`)
+  await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode())))
+  const session = await page.context().newCDPSession(page)
+  const { data } = await session.send('Page.captureScreenshot', { format: 'webp', quality: 74 })
+  await session.detach()
+  const preview = '/images/menu.webp'
+  writeFileSync('public' + preview, Buffer.from(data, 'base64'))
+  copyFileSync('public' + preview, 'dist' + preview)
+  console.log('Saved', preview)
 }
