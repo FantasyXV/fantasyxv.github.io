@@ -68,17 +68,17 @@ export function home(l: Lang) {
      <div class="identity"><span lang="${t('zh-Hant', 'en')}">${profile.name[l === 'en' ? 'zh' : 'en']}</span><span class="mono">${profile.city[l]}</span></div>
      <h1>${profile.name[l]}</h1>
      <p class="lead">${profile.intro[l]}</p>
+     <a class="honor" data-photo="medal" href="/images/geneva-gold.jpg" aria-haspopup="dialog">
+       <span class="medal-crop"><img alt="" width="174" height="174" src="/images/medal-preview.jpg"></span>
+       <span><strong>${t('Geneva Gold Medal · 2026', '日內瓦發明展金牌 · 2026')} ${icon('expand')}</strong>
+       <span>${t('Chinese Pronunciation Master · Team lead', '中文語音大師 · 專題組長')}</span></span>
+     </a>
      <div class="affiliation">
        <div>${icon('cap')}<span><span>${profile.degree[l]}</span><span>${profile.university[l]} (${profile.universityShort[l]})</span></span></div>
        <a href="mailto:${profile.academic}">${icon('mail')}${profile.academic}</a>
      </div>
      <div class="hero-links"><a class="btn primary" href="#projects">${t('Explore projects', '瀏覽作品')} ${icon('down')}</a>
        <a class="btn" href="${pdf(l)}" download>${icon('download')} ${t('Download CV', '下載履歷')}</a></div>
-     <a class="honor" data-photo="medal" href="/images/geneva-gold.jpg" aria-haspopup="dialog">
-       <span class="medal-crop"><img alt="" width="174" height="174" src="/images/medal-preview.jpg"></span>
-       <span><strong>${t('Geneva Gold Medal · 2026', '日內瓦發明展金牌 · 2026')} ${icon('expand')}</strong>
-       <span>${t('Chinese Pronunciation Master · Team lead', '中文語音大師 · 專題組長')}</span></span>
-     </a>
    </div></div>
    ${studioWindow(l)}
  </div>${collectionStage(l)}${piano(l)}

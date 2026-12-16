@@ -137,6 +137,25 @@ async function layout(p: Page, l: Lang) {
       }
       if (width === 390 || width === 1440) await audit(p, path + ':' + width)
     }
+    if (path === root(l)) {
+      for (const [width, height] of [
+        [320, 568],
+        [375, 667],
+        [768, 1024],
+        [1440, 800],
+      ]) {
+        await p.setViewportSize({ width, height })
+        const featured = await p.locator('.honor').evaluate((a) => {
+          const r = a.getBoundingClientRect()
+          const mic = document.querySelector('.pin[data-studio=voice]')!.getBoundingClientRect()
+          const separate = r.bottom < mic.top || r.top > mic.bottom || r.right < mic.left
+          return (
+            separate && r.bottom <= innerHeight && a.contains(document.elementFromPoint(r.x + 24, r.y + 24))
+          )
+        })
+        assert.ok(featured, 'Geneva medal at ' + width + '×' + height)
+      }
+    }
     const dest = path.replace(/^\/(zh\/)?/, l === 'en' ? '/zh/' : '/')
     await p.locator('.language').click()
     assert.equal(p.url(), url + dest)
