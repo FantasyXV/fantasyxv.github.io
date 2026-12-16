@@ -1,3 +1,4 @@
+import { layoutEssay } from './cases/layout'
 import { speechEssay } from './cases/speech'
 import { profile, type Lang } from '../content/profile'
 import { type Project } from '../content/projects'
@@ -15,7 +16,14 @@ import { back, next, cover } from './cases/cover'
 
 export function article(l: Lang, p: Project) {
   const demo = { line: lineEditor, tones: voiceLab, plan: planEditor, memory: willowTown }[p.demo]
-  const story = p.demo === 'tones' ? speechEssay : p.demo === 'line' ? factoryEssay : undefined
+  const story =
+    p.demo === 'tones'
+      ? speechEssay
+      : p.demo === 'line'
+        ? factoryEssay
+        : p.demo === 'plan'
+          ? layoutEssay
+          : undefined
   const body = story
     ? story(l, p)
     : p.story

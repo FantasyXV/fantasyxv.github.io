@@ -14,6 +14,15 @@ import {
 import { exportDxf } from '../src/plan/drawing'
 
 for (let aisle = 100; aisle <= 600; aisle += 10) {
+  for (const rows of [2, 3, 4, 5]) {
+    const candidate = generate(aisle, rows)
+    assert.equal(candidate.machines.length, (aisle <= 400 ? 4 : 2) * rows)
+    assert.equal(review(candidate).conflicts.size, 0)
+    for (const m of candidate.machines) {
+      const edges = limits(m)
+      assert.ok(edges.top >= 0 && edges.left >= 0 && edges.bottom <= room.h && edges.right <= room.w)
+    }
+  }
   const plan = generate(aisle)
   const check = review(plan)
   assert.equal(plan.machines.length, aisle <= 400 ? 12 : 6)
@@ -94,5 +103,5 @@ for (let i = 0; i < 40; i++) {
   assert.equal(result ? dist(result.x, result.y) : Infinity, minimum)
 }
 console.log(
-  'Validated 51 aisle widths, cart clearance, edits, DXF geometry and 40 exhaustive placement comparisons.',
+  'Validated 204 width and row combinations, cart clearance, edits, DXF geometry and 40 exhaustive placement comparisons.',
 )

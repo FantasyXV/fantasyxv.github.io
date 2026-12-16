@@ -17,6 +17,7 @@ import {
 import { machines, reserved } from './sheet'
 import { cameraControl } from './preview'
 import { exportDxf } from './drawing'
+import { connectProposal, coordinates, footprintDetail } from './proposal'
 
 type Edit = { plan: Drawing; id: number }
 const initial = (): Edit => ({ plan: generate(300), id: 6 })
@@ -42,6 +43,9 @@ export function startDrawing(el: HTMLElement, l: Lang) {
   let state = initial(),
     checks = review(state.plan),
     frame = 0
+  const detail = document.querySelector<HTMLElement>('.selection-detail')!
+  const center = document.querySelector<HTMLElement>('[data-dxf-center]')!
+  const save = document.querySelector<HTMLButtonElement>('.save-dxf')!
   const selected = () => state.plan.machines.find((m) => m.id === state.id)!
   const report = (message: string) => {
     status.textContent = message
@@ -142,6 +146,8 @@ export function startDrawing(el: HTMLElement, l: Lang) {
       station.replaceChildren(...plan.machines.map((m) => new Option(label(m.id), String(m.id))))
     }
     station.value = String(id)
+    detail.innerHTML = footprintDetail(selected())
+    center.textContent = coordinates(selected())
     undo.disabled = !past.length
     redo.disabled = !future.length
     button('[data-remove]').disabled = plan.machines.length === 1
@@ -228,7 +234,7 @@ export function startDrawing(el: HTMLElement, l: Lang) {
   range.oninput = () => {
     if (!changing) remember(state)
     changing = true
-    const plan = generate(Math.round(range.valueAsNumber * 100))
+    const plan = generate(Math.round(range.valueAsNumber * 100), state.plan.rows)
     state = { plan, id: plan.machines[1].id }
     refresh()
   }
@@ -291,7 +297,8 @@ export function startDrawing(el: HTMLElement, l: Lang) {
   button('[data-remove]').onclick = remove
   fix.onclick = repair
   test.onclick = run
-  button('[data-dxf]').onclick = () => {
+  save.hidden = false
+  save.onclick = button('[data-dxf]').onclick = () => {
     const data = exportDxf(state.plan)
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([data], { type: 'application/dxf' }))
@@ -324,6 +331,11 @@ export function startDrawing(el: HTMLElement, l: Lang) {
     }
   })
   find('.blueprint').tabIndex = 0
+  connectProposal(l, (plan) => {
+    apply({ plan, id: plan.machines[0].id })
+    find('.blueprint').focus({ preventScroll: true })
+    find('.draft').scrollIntoView({ block: 'start' })
+  })
   for (const group of el.querySelectorAll<HTMLElement>('.draft-tools,.draft-side,.draft-test'))
     group.hidden = false
   refresh()

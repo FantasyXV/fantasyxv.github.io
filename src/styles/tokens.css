@@ -101,6 +101,11 @@
   --cad-cell: clamp(2.75rem, 3.8vw, 3.125rem);
   --sheet-gap: clamp(1rem, 1.8vw, 1.625rem);
   --plan-quote: clamp(1.35rem, 1.78vw, 1.75rem);
+  --dim-label: 26px;
+  --axon-type: 56px;
+  --linework: 3.7;
+  --chalk: #fdfcf6;
+  --engraving: #bdcece;
   --narrow-rail: 18.25rem;
   --chapter-height: clamp(3.125rem, 5.4vw, 5.25rem);
   --branch-height: clamp(12rem, 16vw, 17rem);

@@ -1,0 +1,217 @@
+.brief {
+  grid-template-columns: 1fr 1.25fr;
+  gap: var(--margin);
+}
+.request-builder {
+  margin-top: var(--s7);
+  font: var(--book-weight) var(--subhead)/1.62 var(--book);
+  letter-spacing: var(--book-heading);
+}
+.request-builder > div {
+  text-wrap: balance;
+}
+.request-builder select {
+  font: inherit;
+  color: var(--accent);
+  border: 0;
+  border-bottom: var(--ring) solid currentColor;
+  padding-block: 0;
+  background-color: transparent;
+  font-variant-numeric: tabular-nums;
+  min-height: var(--hit);
+  cursor: pointer;
+}
+.request-builder select:hover {
+  color: var(--active);
+}
+.request-builder button {
+  border-radius: var(--pill);
+  margin-top: var(--s6);
+  font-family: var(--text);
+  letter-spacing: normal;
+}
+.request-builder button.primary:hover .icon {
+  transform: translateY(calc(-1 * var(--ring)));
+}
+.proposal-drawing {
+  color: var(--ink);
+}
+.axon {
+  display: block;
+  width: 100%;
+  stroke: currentColor;
+  stroke-width: var(--linework);
+  fill: none;
+  stroke-linejoin: round;
+}
+.block-roof {
+  fill: var(--chalk);
+}
+.block-side {
+  fill: var(--engraving);
+}
+.block-cream {
+  fill: var(--paper);
+}
+.block-face {
+  fill: var(--face-ink, var(--ink-2));
+}
+.axon .rear {
+  --face-ink: var(--engraving);
+  --face-line: var(--edge);
+}
+.block-light {
+  stroke: var(--face-line, var(--sea));
+}
+.shop-window {
+  fill: var(--face-ink, var(--accent));
+}
+.axon .slab,
+.axon #paving {
+  color: var(--rule);
+  stroke-width: 1.65;
+  stroke: currentColor;
+}
+.axon .extenders {
+  stroke: var(--edge);
+  stroke-width: 1.8;
+}
+.axon .units {
+  animation: set-down var(--sweep) var(--ease);
+}
+@keyframes set-down {
+  from {
+    transform: translateY(-6%);
+    opacity: 0.2;
+  }
+}
+.axon .aisle-paint,
+.axon #brushing {
+  color: var(--cyan-ink);
+  stroke: currentColor;
+}
+.axon .aisle-paint .direction {
+  stroke-width: 14;
+}
+.axon text {
+  fill: var(--ink);
+  stroke: none;
+  font: var(--medium) var(--axon-type) var(--text);
+}
+.axon.pinched .aisle-paint,
+.axon.pinched #brushing {
+  color: var(--accent);
+}
+.proposal-result,
+.revision figcaption {
+  font-size: var(--body);
+  text-align: center;
+  color: var(--ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
+}
+.proposal-result strong,
+.revision strong {
+  font-weight: var(--bold);
+  color: var(--ink);
+}
+.revision {
+  width: 100%;
+  max-width: var(--cut);
+}
+.selection-detail {
+  background-image: radial-gradient(var(--hair) var(--hair) at center, var(--rule) 95%, transparent);
+  background-size: var(--s4) var(--s4);
+  border: var(--outline);
+}
+.footprint {
+  stroke: var(--ink);
+  stroke-width: var(--stroke);
+  fill: none;
+  width: 100%;
+  margin-inline: auto;
+  display: block;
+  max-width: var(--narrow);
+}
+.footprint rect {
+  fill: var(--surface);
+}
+.footprint text {
+  stroke: none;
+  fill: var(--ink);
+  font: var(--medium) var(--dim-label) var(--text);
+}
+.footprint .dim text {
+  paint-order: stroke;
+  stroke: var(--sheet);
+  stroke-width: 5;
+  fill: var(--accent);
+}
+.footprint .dim {
+  stroke: var(--accent);
+}
+.footprint .datum {
+  stroke: var(--edge);
+  stroke-dasharray: 14 3 2 3;
+}
+.footprint .front {
+  stroke-width: 5;
+}
+.footprint circle {
+  stroke: none;
+  fill: var(--accent);
+}
+.footprint .angle {
+  fill: var(--ink-3);
+}
+.revision figcaption {
+  font-size: var(--sm);
+}
+.revision [data-dxf-center] {
+  font-variant-numeric: tabular-nums;
+}
+.save-dxf {
+  font-size: var(--body);
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  min-height: var(--hit);
+  border-bottom: var(--hair) solid var(--edge);
+}
+.save-dxf:hover {
+  border-color: currentColor;
+}
+@media (max-width: 900px) {
+  .brief {
+    grid-template-columns: 1fr;
+    gap: var(--s6);
+  }
+  .brief .reading {
+    display: contents;
+  }
+  .brief .reading p {
+    margin: 0;
+  }
+  .request-builder {
+    display: contents;
+  }
+  .request-builder button {
+    order: 5;
+    justify-self: start;
+    margin-top: 0;
+  }
+  .revisions .revision {
+    order: 2;
+  }
+  .proposal-result {
+    font-size: var(--sm);
+  }
+}
+@media (max-width: 560px) {
+  .save-dxf {
+    font-size: var(--sm);
+  }
+}

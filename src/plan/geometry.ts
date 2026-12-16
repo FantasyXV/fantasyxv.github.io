@@ -14,17 +14,23 @@ export interface Station {
 }
 export interface Drawing {
   aisle: number
+  rows?: number
   machines: Station[]
 }
 export const label = (id: number) => 'M' + String(id).padStart(2, '0')
 export const metres = (cm: number) => (cm / 100).toFixed(cm % 10 === 0 ? 1 : 2) + ' m'
 
-export function generate(aisle: number): Drawing {
+export function generate(aisle: number, rows = 3): Drawing {
   const { banks } = floorPlan(aisle / 100)
   const side = (room.w - aisle) / 2
   const gap = Math.floor((side - banks * footprint.w) / (banks + 1))
   const machines: Station[] = []
-  for (const y of [145, 400, 655]) {
+  // Preserve the three-row example with extra service space between rows.
+  const centers =
+    rows === 3
+      ? [145, 400, 655]
+      : Array.from({ length: rows }, (_, i) => Math.round(((i + 0.5) * room.h) / rows))
+  for (const y of centers) {
     for (let i = 0; i < banks * 2; i++) {
       const right = i >= banks
       const index = right ? banks * 2 - i - 1 : i
@@ -33,11 +39,11 @@ export function generate(aisle: number): Drawing {
         id: machines.length + 1,
         x: right ? room.w - offset : offset,
         y,
-        angle: y === 655 ? 180 : 0,
+        angle: y === centers.at(-1) ? 180 : 0,
       })
     }
   }
-  return { aisle, machines }
+  return { aisle, rows, machines }
 }
 
 function half(angle: number) {

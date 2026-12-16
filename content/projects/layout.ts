@@ -32,14 +32,14 @@ export const layout: Project = {
   ),
   story: [
     {
-      heading: bi('Giving the model a smaller job', '把模型的工作拆小'),
+      heading: bi('From a sentence to a floor plan', '一句話如何變成一張圖？'),
       text: bi(
-        'I connected a language model to a structured set of layout settings. It can suggest a target machine count or a spacing change. The user reviews the suggestion, then a geometric generator places the equipment. This keeps every measurement available for inspection.',
-        '我讓語言模型先把需求整理成一組設定，例如機台目標數或間距。使用者確認後，再由幾何演算法決定每台設備的位置。每個數字都能回頭檢查。',
+        'In the desktop tool, I use a language model to propose dimensions. After a person checks them, geometry code places the machines. Here you can supply two numbers yourself and review the proposal before it changes the drawing.',
+        '在桌面版裡，我讓語言模型把需求整理成一組參數。使用者確認後，才由幾何演算法配置機台。這裡可以自己選兩個數字，先看配置提案，再決定要不要套用到圖面。',
       ),
     },
     {
-      heading: bi('Checking the plan that actually exists', '檢查畫面上真正的配置'),
+      heading: bi('Which drawing did I check?', '檢查的是哪一版圖面？'),
       text: bi(
         'Editing a setting can leave an older drawing on screen. I kept proposed settings separate from saved geometry. Moving a machine triggers fresh checks. A missing limit stays unassessed so that an engineer knows what still needs a decision.',
         '改了設定，畫面上可能還是前一版圖面。我把提議中的參數和已儲存的幾何資料分開。移動機台就重新檢核，缺少限制值的地方保留「尚未評估」，讓工程師知道哪裡還要確認。',
@@ -48,8 +48,8 @@ export const layout: Project = {
     {
       heading: bi('Taking a design into CAD', '交給下一位工程師'),
       text: bi(
-        'I built manual placement, rotation, undo and export around the same saved design. The CAD drawing, structured layout and check report refer to that version. The dimensions on this page are invented for the demonstration.',
-        '手動放置、旋轉、復原與匯出都以同一份配置為準。CAD 圖面、結構化配置與檢核報告也對應相同版本。本頁使用自訂尺寸做示範，沒有使用實際廠區圖面。',
+        'Move or rotate a machine in the editor. The detail here follows that selection, right down to the coordinates I write into the DXF file. CAD measures from the lower left in millimetres. The room is fictional.',
+        '回到編輯器移動或旋轉機台，這張細部圖也會一起更新。尺寸與中心座標來自同一份 DXF 匯出資料，以廠房左下角為原點，單位為毫米。圖中廠房為虛構範例。',
       ),
     },
   ],
