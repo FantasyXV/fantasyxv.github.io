@@ -124,7 +124,8 @@
   border-radius: var(--pill);
   padding-inline: var(--s6);
 }
-.plate-actions .launch:hover {
+/* Leave the text links transparent in the triptych and compact index. */
+.launch:hover {
   background: var(--accent);
 }
 .plate-actions .icon {
@@ -381,7 +382,8 @@
     min-height: var(--hit);
     color: var(--accent);
   }
-  .edition .plate-actions a:hover {
+  .edition .plate-actions a:hover,
+  .rows .plate-actions a:hover {
     text-decoration: underline;
     text-underline-offset: var(--s1);
   }

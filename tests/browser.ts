@@ -239,7 +239,19 @@ async function interactions(p: Page, l: Lang) {
   const handoff = await p.locator('.factory-plate .launch').getAttribute('href')
   assert.ok(handoff?.includes('?line=mill-8-1-3-5-8-model-'))
   assert.ok(handoff?.endsWith('#demo'))
+  const checkLinks = async () => {
+    for (const link of await p.locator('.plate-actions .launch').all()) {
+      await link.hover()
+      const [text, background] = await link.evaluate((el) => {
+        const css = getComputedStyle(el)
+        return [css.color, css.backgroundColor]
+      })
+      assert.notEqual(text, background, await link.innerText())
+    }
+  }
+  await checkLinks()
   await p.locator('[data-view="list"]').click()
+  await checkLinks()
   const thumbWidths = await p
     .locator('.plate-photo')
     .evaluateAll((elements) => elements.map((el) => el.clientWidth))

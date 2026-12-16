@@ -228,7 +228,7 @@
 }
 .keys .natural {
   width: calc(100% / 15);
-  background: var(--ivory);
+  background: var(--key-light) var(--ivory);
 }
 .keys .sharp {
   width: 4.4%;
@@ -236,7 +236,7 @@
   height: var(--key-height);
   padding-bottom: var(--s4);
   z-index: 1;
-  background: var(--ebony);
+  background: var(--key-dark) var(--ebony);
   color: var(--key-light);
   border-bottom: var(--s2) solid var(--midnight);
 }

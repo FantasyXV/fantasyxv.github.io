@@ -66,6 +66,7 @@ export async function tryGallery(p: Page) {
     assert.equal(await play.innerText(), label)
   }
   await p.keyboard.press('Escape')
+  await p.locator('.workshop').waitFor({ state: 'hidden' })
 }
 
 export async function tryPosters(p: Page) {
@@ -85,4 +86,5 @@ export async function tryPosters(p: Page) {
     assert.equal(await p.locator('.exhibit-link').isVisible(), id !== 'overview')
   }
   await p.keyboard.press('Escape')
+  await p.locator('.workshop').waitFor({ state: 'hidden' })
 }
