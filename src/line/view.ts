@@ -40,8 +40,9 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
   let showModel = !planOnly,
     running = false,
     failed = false,
-    step = 0
+    cameraStep = 0
   const planStages: {
+    step: HTMLElement
     cell: HTMLButtonElement
     bins: HTMLElement
     slots: number
@@ -54,19 +55,21 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
     const rows = Math.ceil(n / Number(getComputedStyle(diagram).getPropertyValue('--span')))
     const cols = Math.ceil(n / rows)
     diagram.style.setProperty('--cols', String(cols))
-    for (const [i, { cell }] of planStages.entries()) {
+    for (const [i, { step }] of planStages.entries()) {
       const row = Math.floor(i / cols),
         reverse = row % 2 === 1
       const column = reverse ? cols - (i % cols) : 1 + (i % cols)
-      cell.style.gridArea = row + 1 + ' / ' + column
-      cell.classList.toggle('reverse', reverse)
-      cell.dataset.flow = (i + 1) % cols === 0 ? 'down' : reverse ? 'left' : 'right'
+      step.style.gridArea = row + 1 + ' / ' + column
+      step.classList.toggle('reverse', reverse)
+      step.dataset.flow = (i + 1) % cols === 0 ? 'down' : reverse ? 'left' : 'right'
     }
   }
   function plan() {
     diagram.replaceChildren()
     planStages.length = 0
     for (const [i, s] of line.stations.entries()) {
+      const step = document.createElement('div')
+      step.className = 'flow-stop'
       const button = document.createElement('button')
       const slots = s.sections ?? (s.kind === 'buffer' ? s.value : 1)
       button.innerHTML = `${frontView(s.kind, slots)}<span class="plan-bins"></span><span class="flow-head"><strong>${name(s, i)}</strong><span class="plan-state"></span></span>`
@@ -75,8 +78,10 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
         showModel = false
         select(i)
       }
-      diagram.append(button)
+      step.append(button)
+      diagram.append(step)
       planStages.push({
+        step,
         cell: button,
         bins: button.querySelector<HTMLElement>('.plan-bins')!,
         slots,
@@ -182,12 +187,12 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
     else view()
   }
   orbit.onclick = () => {
-    step = (step + 1) % 3
+    cameraStep = (cameraStep + 1) % 3
     ;[yaw, elevation] = [
       [0.31, 0.48],
       [-0.56, 0.6],
       [0, 1.03],
-    ][step]
+    ][cameraStep]
     paint()
   }
   let drag: { x: number; y: number; yaw: number; turned: boolean } | undefined

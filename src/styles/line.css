@@ -559,8 +559,12 @@
   grid-auto-rows: minmax(0, 1fr);
   gap: var(--turn) var(--joint);
 }
-.line-diagram button {
+.flow-stop {
   position: relative;
+  min-width: 0;
+}
+.line-diagram button {
+  width: 100%;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -576,13 +580,13 @@
   color: var(--lamp);
   background: linear-gradient(transparent, var(--console-light) 50%, transparent);
 }
-.line-diagram button:after,
-.line-diagram button:before {
+.flow-stop:after,
+.flow-stop:before {
   content: '';
   position: absolute;
   pointer-events: none;
 }
-.line-diagram button:before {
+.flow-stop:before {
   height: var(--hair);
   width: var(--joint);
   top: 50%;
@@ -590,7 +594,7 @@
   background: var(--machine-face);
   opacity: 0.74;
 }
-.line-diagram button:after {
+.flow-stop:after {
   width: var(--s2);
   height: var(--s2);
   border: solid var(--machine-face);
@@ -599,26 +603,26 @@
   top: 50%;
   left: calc(100% + var(--joint) / 2);
 }
-.line-diagram [data-flow='left']:before {
+.flow-stop[data-flow='left']:before {
   left: calc(-1 * var(--joint));
 }
-.line-diagram [data-flow='left']:after {
+.flow-stop[data-flow='left']:after {
   left: calc(var(--joint) / -2);
   transform: translate(-50%, -50%) rotate(225deg);
 }
-.line-diagram [data-flow='down']:before {
+.flow-stop[data-flow='down']:before {
   left: 50%;
   top: 100%;
   width: var(--hair);
   height: var(--turn);
 }
-.line-diagram [data-flow='down']:after {
+.flow-stop[data-flow='down']:after {
   left: 50%;
   top: calc(100% + var(--turn) / 2);
   transform: translate(-50%, -50%) rotate(135deg);
 }
-.line-diagram button:last-child:after,
-.line-diagram button:last-child:before {
+.flow-stop:last-child:after,
+.flow-stop:last-child:before {
   display: none;
 }
 .line-diagram button strong {

@@ -28,7 +28,12 @@ export async function tryEditor(p: Page, gl = true) {
   const flow = p.locator('.line-diagram')
   assert.equal(await flow.locator('.carrier[visibility=visible]').count(), 7)
   assert.equal(await flow.locator('.track').innerText(), 'U5')
-  assert.equal(await flow.locator('button').first().getAttribute('data-flow'), 'right')
+  assert.equal(await flow.locator('.flow-stop').first().getAttribute('data-flow'), 'right')
+  assert.ok(
+    await flow
+      .locator('button')
+      .evaluateAll((els) => els.every((el) => el.scrollWidth <= el.clientWidth + 1)),
+  )
   assert.ok(Math.abs(initialTop - (await transportTop())) < 1)
   if (gl) {
     await press('mode')
@@ -82,7 +87,9 @@ export async function tryEditor(p: Page, gl = true) {
   assert.ok(
     await flow
       .locator('button')
-      .evaluateAll((els) => els.every((el) => el.getBoundingClientRect().height >= 44)),
+      .evaluateAll((els) =>
+        els.every((el) => el.getBoundingClientRect().height >= 44 && el.scrollWidth <= el.clientWidth + 1),
+      ),
   )
   await p.locator('.line-diagram button').nth(4).click()
   await p.locator('.line-report summary').click()
