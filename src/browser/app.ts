@@ -1,5 +1,6 @@
 import './extras'
 import { connectStudies } from '../sketchbook/controller'
+import { setupGo } from '../go/controller'
 import { setupRobot } from './motion'
 import { previews } from './previews'
 import { switchLang } from '../html'
@@ -111,48 +112,8 @@ if (view) {
       toggles.forEach((other) => other.setAttribute('aria-pressed', String(other === btn)))
     }
 }
-const puzzle = document.querySelector('.puzzle')
-if (puzzle) {
-  const buttons = puzzle.querySelectorAll<HTMLButtonElement>('[data-move]')
-  const msg = puzzle.querySelector('[data-go-status]')!,
-    initial = msg.textContent
-  const reset = puzzle.querySelector<HTMLButtonElement>('[data-go-reset]')!
-  const whites = puzzle.querySelectorAll('.white')
-  for (const b of buttons)
-    b.onclick = () => {
-      buttons.forEach((el) => el.classList.remove('wrong'))
-      if (b.dataset.move === 'D3') {
-        b.classList.add('played')
-        whites.forEach((s) => {
-          s.classList.remove('stone')
-          s.setAttribute('aria-hidden', 'true')
-        })
-        buttons.forEach((el) => (el.disabled = true))
-        msg.textContent = t(
-          'D3 closes the last open point. You captured both stones.',
-          'D3 是最後一口氣。兩顆白子都提掉了！',
-        )
-        reset.focus({ preventScroll: true })
-      } else {
-        b.classList.add('wrong')
-        msg.textContent = t(
-          'White still has a way out. Look just to the right of the pair.',
-          '白棋還有一口氣，看看兩顆白子的右邊。',
-        )
-      }
-    }
-  reset.onclick = () => {
-    buttons.forEach((el) => {
-      el.disabled = false
-      el.classList.remove('wrong', 'played')
-    })
-    whites.forEach((s) => {
-      s.classList.add('stone')
-      s.removeAttribute('aria-hidden')
-    })
-    msg.textContent = initial
-  }
-}
+const puzzle = document.querySelector<HTMLElement>('.puzzle')
+if (puzzle) setupGo(puzzle, document.documentElement.lang === 'en' ? 'en' : 'zh')
 
 const viewport = document.querySelector<HTMLElement>('[data-arm]')
 if (viewport) setupRobot(viewport, document.documentElement.lang === 'en' ? 'en' : 'zh')

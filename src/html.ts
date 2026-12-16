@@ -24,6 +24,7 @@ const paths = {
   expand: 'M8 3H3v5m13-5h5v5m0 8v5h-5M8 21H3v-5',
   zoom: 'M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M7 10.5h7m-3.5-3.5v7',
   shrink: 'M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M7 10.5h7',
+  hint: 'M9 17h6M10 21h4M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9m-3-4V9',
   plus: 'M4 12h16m-8-8v16',
   grid: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
   list: 'M3 5h18M3 12h18M3 19h18',
@@ -124,7 +125,7 @@ export function page(l: Lang, path: string, title: string, summary: string, body
 ${path ? '' : '<link rel="preload" as="image" href="/images/taipei.webp" fetchpriority="high">'}
 <link rel="stylesheet" href="/site.css?v=${version}">
 ${path ? '' : '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}
-<noscript><style>.puzzle,.menu,.opening-links .jump{display:none}.viewport{cursor:default}@media(max-width:760px){.top{height:auto;flex-wrap:wrap;padding-block:var(--s3)}nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;padding:0;gap:var(--s1);background:none;flex-wrap:wrap}}</style></noscript>
+<noscript><style>.menu,.opening-links .jump{display:none}.viewport{cursor:default}@media(max-width:760px){.top{height:auto;flex-wrap:wrap;padding-block:var(--s3)}nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;padding:0;gap:var(--s1);background:none;flex-wrap:wrap}}</style></noscript>
 <script type="module" src="/app.js?v=${version}"></script>
 </head><body class="${path ? 'case' : 'home'}">${header(l, path)}<main id="main">${body}</main>${footer(l)}</body></html>`
 }

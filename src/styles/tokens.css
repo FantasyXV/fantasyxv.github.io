@@ -30,8 +30,20 @@
   --flat: #101113;
   --key-light: #e5e1d9;
   --key-dark: #182131;
-  --stone: radial-gradient(ellipse at 38% 24%, #525359, var(--well) 64%);
-  --shell: radial-gradient(ellipse at 38% 24%, white, #e1e0d9 60%, #9b9d9e);
+  --slate:
+    radial-gradient(ellipse at 21% 18%, rgb(255 208 142 / 0.9), transparent 18%),
+    radial-gradient(ellipse at 57% 10%, #40527a, transparent 44%),
+    radial-gradient(ellipse at 46% 41%, #1f293f, #050b17 56%, #141b31 68%, #010817 72%);
+  --shell:
+    radial-gradient(ellipse at 29% 14%, white, transparent 31%),
+    radial-gradient(ellipse at 41% 32%, #fff7db, #fff1db 32%, #e7c79e 46%, #b49e92 57%, #e5e6eb 68%, #e8b382);
+  --kaya: #dda25d;
+  --grid-ink: #4b270f;
+  --engrave: #6b371c;
+  --stone-shadow: 1px 2px 2px rgb(51 26 6/0.25), 3px 5px 6px rgb(51 26 6/0.22);
+  --wood-shadow:
+    0 3px #9f5e32, 0 7px #75432b, 0 10px #532d1e, 5px 13px 8px rgb(21 10 5/0.23),
+    12px 23px 24px rgb(21 10 5/0.24);
   --text: Manrope, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
   --mono: var(--text);
   --book: Newsreader, 'Taipei Ming', 'Noto Serif TC', 'Songti TC', 'PMingLiU', Georgia, serif;

@@ -17,8 +17,8 @@ export const profile = {
   university: bi('National Taiwan University of Science and Technology', '國立臺灣科技大學'),
   universityShort: bi('NTUST', '臺科大'),
   bio: bi(
-    'I learned to think a few moves ahead playing Go. At the piano I do the opposite, slowing a phrase down until I can hear where it went wrong. Both habits come in handy when a robot drops a block.',
-    '下圍棋時，我習慣多想幾手。練琴時剛好相反，我會放慢速度，把一小節拆開，聽聽哪裡不對。機器人把積木弄掉的時候，這兩種習慣倒是都派得上用場。',
+    'I’m an amateur 5-dan Go player and an ABRSM Grade 8 pianist. I’ve set out four Go problems for you. You take Black.',
+    '我的圍棋棋力是業餘五段，鋼琴則通過英國皇家音樂學院聯合委員會（ABRSM）八級檢定。我在這裡擺了四道棋題，請你執黑先下。',
   ),
   interests: bi(
     'Amateur 5-dan in Go · ABRSM Grade 8 piano',
@@ -33,7 +33,7 @@ export const education = [
     years: bi('2026 – present', '2026 至今'),
     school: profile.university,
     degree: profile.degree,
-    detail: bi('Ranked first in admission, entrance scholarship recipient.', '以第一名入學，獲入學獎學金。'),
+    detail: bi('Ranked first among admitted students · Entrance scholarship', '以第一名入學，獲入學獎學金。'),
   },
   {
     years: bi('2022 – 2026', '2022 – 2026'),

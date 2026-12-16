@@ -1,27 +1,12 @@
 import { piano, studioWindow } from './window'
 import { gallery } from './work'
 import { photo, medal } from './extras'
-import { profile, type Lang } from '../content/profile'
+import { puzzle } from './go/markup'
+import { education, profile, type Lang } from '../content/profile'
 import { work } from '../content/projects'
 import { sketchbook } from './sketchbook/markup'
 import { awards } from '../content/recognition'
 import { icon, outside, pdf, switchLang, url } from './html'
-function puzzle(l: Lang) {
-  const t = switchLang(l)
-  // One liberty at D3 joins the two white stones to open space.
-  const white = [11, 12],
-    black = [6, 7, 10, 16, 17]
-  const cells = Array.from({ length: 25 }, (_, i) => {
-    const pos = 'ABCDE'[i % 5] + (5 - Math.floor(i / 5))
-    const color = white.includes(i) ? 'white' : black.includes(i) ? 'black' : ''
-    return color
-      ? `<span class="stone ${color}" role="img" aria-label="${pos} ${color === 'white' ? t('White', '白棋') : t('Black', '黑棋')}"></span>`
-      : `<button class="empty" data-move="${pos}" aria-label="${t('Play at', '落子')} ${pos}"></button>`
-  }).join('')
-  return `<div class="puzzle"><div class="goban" role="group" aria-label="${t('Go puzzle', '圍棋小題')}">${cells}</div>
-  <div class="go-text"><h3>${t('Black to play', '黑先')}</h3><p data-go-status role="status">${t('Can you capture both white stones in one move?', '下一手，能提掉兩顆白子嗎？')}</p>
-  <button data-go-reset>${icon('reset')} ${t('Reset', '重新開始')}</button></div></div>`
-}
 function collectionStage(l: Lang) {
   const t = switchLang(l)
   const pieces = [
@@ -101,9 +86,22 @@ export function home(l: Lang) {
      )
      .join('')}</ol></div>
  </section>
- <section class="about wrap split" id="about">
-   <div><h2>${t('About me', '關於我')}</h2><p>${profile.bio[l]}</p><p class="qual">${profile.interests[l]}</p>
-   <div class="text-links">${outside(profile.github, 'GitHub')} <a href="${url(l, 'research')}">${t('My research', '我的研究')} ${icon('arrow')}</a><button class="play-piano" hidden aria-haspopup="dialog">${icon('music')}${t('Play piano', '彈鋼琴')}</button></div></div>
+ <section class="about paper" id="about"><div class="wrap">
+   <div class="biography"><h2>${t('About me', '關於我')}</h2><p>${profile.bio[l]}</p>
+   <div class="text-links"><button class="play-piano" hidden aria-haspopup="dialog">${icon('music')}${t('Play piano', '彈鋼琴')}</button>
+    <a href="${url(l, 'research')}">${t('Research', '我的研究')} ${icon('arrow')}</a>${outside(profile.github, 'GitHub')}</div>
+   </div>
    ${puzzle(l)}
- </section>`
+   <div class="training">
+    ${education
+      .map(
+        (course, i) => `<div>
+      <h3>${i === 0 ? profile.universityShort[l] : course.school[l]}</h3><span>${course.years[l]}</span>
+      <p>${course.degree[l]}</p><p>${course.detail[l]}</p>
+    </div>`,
+      )
+      .join('')}
+    <div class="language-score"><span>${t('English', '英文能力')}</span><strong>${profile.english[l]}</strong></div>
+   </div>
+ </div></section>`
 }

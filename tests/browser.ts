@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
+import { tryGo } from './go-browser'
 import { tryAlbum } from './photos-browser'
 import { tryStudies } from './sketchbook-browser'
 import { tryDrawing, tryMicrophone } from './voice-browser'
@@ -213,6 +214,7 @@ async function interactions(p: Page, l: Lang) {
   assert.equal(await p.locator('.stone.white').count(), 0)
   await p.locator('[data-go-reset]').click()
   assert.equal(await p.locator('.stone.white').count(), 2)
+  await tryGo(p)
   await p.locator('.play-piano').click()
   await p.keyboard.press('Escape')
   for (const id of ['robot', 'factory', 'town', 'voice']) {
@@ -348,6 +350,8 @@ try {
   })
   watch(phone)
   await phone.goto(url)
+  await phone.locator('[data-move=D3]').tap()
+  assert.equal(await phone.locator('.stone.white').count(), 0)
   await phone.locator('.honor').tap()
   await phone.locator('.album-frame').tap()
   assert.equal(await phone.locator('[data-zoom]').getAttribute('aria-pressed'), 'true')
@@ -403,6 +407,7 @@ try {
   const live = await chrome.newPage({ viewport: { width: 1280, height: 920 } })
   watch(live)
   await live.goto(url)
+  await tryGo(live, true)
   await live.locator('[data-studio=overview]').click()
   for (const id of ['voice', 'factory', 'town', 'robot']) {
     await live.locator('[data-piece="' + id + '"]').click()

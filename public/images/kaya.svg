@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="grain" x1="15%" x2="85%" y1="0" y2="100%">
+      <stop stop-color="#ffcf86"/>
+      <stop offset=".14" stop-color="#ffdc90"/>
+      <stop offset=".34" stop-color="#edaf65"/>
+      <stop offset=".69" stop-color="#dfa056"/>
+      <stop offset="1" stop-color="#c6884d"/>
+    </linearGradient>
+    <filter id="cut" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".32 .005" numOctaves="3" seed="29" result="fine"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".038 .004" numOctaves="3" seed="4" result="long"/>
+      <feComposite operator="arithmetic" in="fine" in2="long" k2=".62" k3=".38" />
+      <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .14  0 0 0 0 .03  2 0 0 0 -.91"/>
+    </filter>
+    <pattern id="veins" patternUnits="userSpaceOnUse" width="144" height="600">
+      <path d="M11-2C-5 160 22 210 13 602M19-2C1 200 30 290 13 602M40-2C26 274 58 291 37 602M51-2C46 300 57 386 52 602M74-2C75 262 64 346 73 602M101-2C110 247 94 499 102 602M125-2C124 210 147 246 120 602" fill="none" stroke="#873915" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="600" fill="url(#grain)"/>
+  <rect width="600" height="600" filter="url(#cut)" opacity=".42"/>
+  <rect width="600" height="600" fill="url(#veins)" opacity=".16"/>
+</svg>
