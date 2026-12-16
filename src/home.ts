@@ -75,7 +75,7 @@ export function home(l: Lang) {
      <div class="hero-links"><a class="btn primary" href="#projects">${t('Explore projects', '瀏覽作品')} ${icon('down')}</a>
        <a class="btn" href="${pdf(l)}" download>${icon('download')} ${t('Download CV', '下載履歷')}</a></div>
      <a class="honor" data-photo="medal" href="/images/geneva-gold.jpg" aria-haspopup="dialog">
-       <span class="medal-crop"><img alt="" width="1279" height="1706" src="/images/geneva-gold.jpg"></span>
+       <span class="medal-crop"><img alt="" width="174" height="174" src="/images/medal-preview.jpg"></span>
        <span><strong>${t('Geneva Gold Medal · 2026', '日內瓦發明展金牌 · 2026')} ${icon('expand')}</strong>
        <span>${t('Chinese Pronunciation Master · Team lead', '中文語音大師 · 專題組長')}</span></span>
      </a>

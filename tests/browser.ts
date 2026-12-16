@@ -438,6 +438,9 @@ try {
   const basic = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } })
   await basic.goto(url)
   assert.ok(await basic.locator('nav').isVisible())
+  const navRect = (await basic.locator('nav').boundingBox())!
+  assert.ok(navRect.y + navRect.height <= (await basic.locator('.studio').boundingBox())!.y)
+  assert.equal(await basic.locator('.plate-photo img:visible').count(), work.length)
   assert.equal(await basic.locator('footer [hidden]:visible').count(), 0)
   assert.equal(await basic.locator('footer a[href^="mailto:"]:visible').count(), 2)
   assert.equal(await basic.locator('.project').count(), work.length)
@@ -452,7 +455,25 @@ try {
     reducedMotion: 'reduce',
   })
   watch(phone)
+  const artRequests: string[] = []
+  phone.on('request', (r) => artRequests.push(new URL(r.url()).pathname))
+  await phone.route('**/images/taipei.webp', (r) => r.abort())
   await phone.goto(url)
+  await phone.locator('.plate-art.in-view').first().waitFor()
+  assert.ok(await phone.locator('.dawn-print').isVisible())
+  assert.ok(await phone.locator('.day-art').isHidden())
+  assert.ok(artRequests.includes('/images/medal-preview.jpg'))
+  assert.ok(!artRequests.includes('/images/geneva-gold.jpg'))
+  assert.ok(!artRequests.includes('/images/lantern-town.webp'))
+  await phone.locator('.edition').last().scrollIntoViewIfNeeded()
+  await phone
+    .locator('.edition:last-child img:visible')
+    .first()
+    .evaluate((img: HTMLImageElement) => img.decode())
+  assert.ok(artRequests.includes('/images/lantern-town.webp'))
+  await phone.unroute('**/images/taipei.webp')
+  await phone.reload()
+  await phone.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await phone.locator('.menu').press('Enter')
   assert.equal(await phone.locator('nav>a:focus').count(), 1)
   assert.ok(

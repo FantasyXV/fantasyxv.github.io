@@ -132,7 +132,15 @@ export function footer(l: Lang) {
     <a class="back" href="#top" aria-label="${t('Back to top', '回到頁首')}">${t('Top', '頁首')} ${icon('up')}</a></div>
   </footer>`
 }
-export function page(l: Lang, path: string, title: string, summary: string, body: string, version: string) {
+export function page(
+  l: Lang,
+  path: string,
+  title: string,
+  summary: string,
+  body: string,
+  version: string,
+  opening: string,
+) {
   const t = switchLang(l)
   const canonical = profile.site + root(l) + path
   const card = profile.site + socialImage(l, path.split('/').at(-2))
@@ -169,12 +177,23 @@ export function page(l: Lang, path: string, title: string, summary: string, body
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${card}"><meta name="twitter:image:alt" content="${esc(documentTitle)}">
+${path ? '' : '<script>' + opening + '</script>'}
+<link rel="stylesheet" href="/site.css?v=${version}">
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 ${path ? '' : '<link rel="preload" as="image" href="/images/taipei.webp" fetchpriority="high">'}
-<link rel="stylesheet" href="/site.css?v=${version}">
 ${path ? '' : '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}
-<noscript><style>.menu,.opening-links .jump{display:none}.viewport{cursor:default}@media(max-width:760px){.top{height:auto;flex-wrap:wrap;padding-block:var(--s3)}nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;padding:0;gap:var(--s1);background:none;flex-wrap:wrap}}</style></noscript>
+<noscript><style>
+.menu,.opening-links .jump,.plate-actions .launch{display:none}
+.viewport{cursor:default}
+@media(max-width:760px){
+  .top,.home .top{position:relative;height:auto;flex-wrap:wrap;padding-block:var(--s3) 0;row-gap:0;background:var(--paper)}
+  nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;gap:var(--s1);flex-wrap:wrap}
+  .studio{height:var(--studio)}
+  .studio:after{content:none}
+  .panorama{top:0}
+}
+</style></noscript>
 <script type="module" src="/app.js?v=${version}"></script>
 </head><body class="${path ? 'case' : 'home'}">${header(l, path)}<main id="main">${body}</main>${footer(l)}</body></html>`
 }

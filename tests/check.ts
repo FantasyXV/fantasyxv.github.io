@@ -33,6 +33,7 @@ for (const locale of ['en', 'zh'] as const) {
     locale === 'en' ? 'New Taipei City Government Commendation' : '新北市政府獎狀',
     'I928950',
     '/images/geneva-gold.jpg',
+    '/images/medal-preview.jpg',
     '/images/geneva.jpg',
     '/images/taipei.webp',
     ...work.map((p) => url(locale, p.slug)),
@@ -49,7 +50,7 @@ for (const locale of ['en', 'zh'] as const) {
     shiftChapters.slice(1).map((c) => c.start),
   )
   const speech = readFileSync('dist' + url(locale, work[0].slug) + 'index.html', 'utf8')
-  assert.ok(speech.includes('/images/geneva-gold.jpg'))
+  assert.ok(speech.includes('/images/geneva-gold.jpg') && speech.includes('/images/medal-preview.jpg'))
   assert.equal(comparison[0].region[locale], locale === 'en' ? 'Control group' : '國人對照組')
   for (const group of comparison) {
     assert.ok(speech.includes(group.region[locale]))

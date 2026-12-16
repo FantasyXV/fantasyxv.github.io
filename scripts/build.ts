@@ -68,6 +68,14 @@ await build({
   target: 'es2020',
   legalComments: 'linked',
 })
+const opening = (
+  await transform(readFileSync('src/browser/opening.ts', 'utf8'), {
+    loader: 'ts',
+    format: 'iife',
+    target: 'es2020',
+    minify: true,
+  })
+).code
 const links: string[] = []
 const version = createHash('sha256')
   .update(readFileSync('dist/site.css'))
@@ -78,7 +86,7 @@ for (const l of ['en', 'zh'] as Lang[]) {
   function add(path: string, title: string, desc: string, markup: string) {
     const location = root(l) + path
     links.push(profile.site + location)
-    write(location.slice(1) + 'index.html', page(l, path, title, desc, markup, version))
+    write(location.slice(1) + 'index.html', page(l, path, title, desc, markup, version, opening))
   }
   add('', '', profile.intro[l] + ' ' + profile.degree[l] + ' · ' + profile.university[l], home(l))
   add('research/', research.title[l], research.overview[l], researchPage(l))

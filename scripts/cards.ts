@@ -37,6 +37,7 @@ function cover(l: Lang, item?: (typeof work)[number]) {
  .voice-room .scenery{object-position:0% center;width:62%}
  .voice-room h1{font-size:88px}
  .voice-room .topic{gap:19px;}
+ .medal-crop img{position:absolute;max-width:none;width:542%;top:50%;left:50%;transform:translate(-87.95%,-42.58%)}
  .drawing-table h1{font-size:90px}
  .lantern-town h1{font-size:124px}
  .lantern-town .scenery{object-position:75% center}
@@ -74,5 +75,17 @@ export async function renderCards(page: Page, l: Lang) {
     await page.screenshot({ path: 'public' + image, quality: 90 })
     copyFileSync('public' + image, 'dist' + image)
     console.log('Saved', image)
+    // Cache a 3x rendering of the award badge. The full exhibition photo
+    // stays in the album and is no longer needed for first paint.
+    if (l === 'en' && item?.slug === 'chinese-pronunciation-master') {
+      const badge = page.locator('.medal-crop')
+      await badge.evaluate((el) => {
+        el.style.cssText = 'position:fixed;inset:0 auto auto 0;width:174px;height:174px'
+      })
+      const preview = '/images/medal-preview.jpg'
+      await badge.screenshot({ path: 'public' + preview, quality: 96 })
+      copyFileSync('public' + preview, 'dist' + preview)
+      console.log('Saved', preview)
+    }
   }
 }

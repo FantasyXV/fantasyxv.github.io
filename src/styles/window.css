@@ -38,6 +38,7 @@
   transform: translate(-50%, -50%);
   isolation: isolate;
 }
+.dawn-print,
 .panorama > img,
 .panorama:after,
 .studio:after,
@@ -80,6 +81,15 @@
     pointer-events: none;
     background: linear-gradient(var(--scrim), transparent);
   }
+}
+.day-art {
+  transition: opacity var(--smooth) ease-in;
+}
+.dawn .day-art {
+  opacity: 0;
+}
+.dawn .studio:not(.night) :is(.tableau, .pin, .sunset) {
+  display: none;
 }
 .night-art {
   opacity: 0;
@@ -333,12 +343,7 @@
   transition: transform var(--smooth) var(--ease);
 }
 .medal-crop img {
-  position: absolute;
-  max-width: none;
-  width: 542%;
-  top: 50%;
-  left: 50%;
-  transform: translate(-87.95%, -42.58%);
+  width: 100%;
 }
 .honor:hover .medal-crop {
   transform: scale(1.1);

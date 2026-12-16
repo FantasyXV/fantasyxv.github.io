@@ -52,6 +52,9 @@
   grid-template-columns: minmax(0, 1fr);
   align-self: center;
 }
+.defer-plates .plate-art:not(.in-view) img {
+  display: none;
+}
 .plate-photo {
   grid-area: 1/1;
   position: relative;

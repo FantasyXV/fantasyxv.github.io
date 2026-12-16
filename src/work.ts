@@ -46,7 +46,7 @@ function toneSampler(l: Lang) {
 function benchSampler(l: Lang) {
   const t = switchLang(l)
   return `<div class="bench-sampler">
-    <img alt="${t('The interactive workshop with eight parts, a four-section belt, staging, a mill and inspection.', '互動加工產線含八個零件、四段輸送帶、暫存區、銑床和檢驗站。')}" loading="lazy" src="/images/workbench.webp" width="1600" height="800">
+    <img alt="${t('The interactive workshop with eight parts, a four-section belt, staging, a mill and inspection.', '互動加工產線含八個零件、四段輸送帶、暫存區、銑床和檢驗站。')}" loading="lazy" fetchpriority="low" src="/images/workbench.webp" width="1600" height="800">
     <canvas aria-hidden="true" hidden></canvas>
     <div class="bench-readout" hidden>
       <span data-preview-finished></span><span data-preview-time></span>
@@ -73,7 +73,7 @@ function plate(l: Lang, p: (typeof work)[number], i: number) {
   return `<article class="plate ${feature ? 'feature' : 'edition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}">
     <div class="plate-art">
       <a class="plate-photo" href="${href}" aria-label="${p.title[l]}" style="view-transition-name:art-${p.slug}">
-        <img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy">${speech ? monitor() : ''}
+        <img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy" fetchpriority="low">${speech ? monitor() : ''}
       </a>
       ${speech ? toneSampler(l) : factory ? benchSampler(l) : ''}
     </div>

@@ -24,7 +24,7 @@ export function cover(l: Lang, p: Project) {
       ${
         p.demo === 'tones'
           ? `<a class="cover-medal" data-photo="medal" href="/images/geneva-gold.jpg" aria-haspopup="dialog">
-       <span class="medal-crop"><img alt="" width="1279" height="1706" src="/images/geneva-gold.jpg"></span>
+       <span class="medal-crop"><img alt="" width="174" height="174" src="/images/medal-preview.jpg"></span>
        ${t('Geneva Gold Medal · 2026', '日內瓦發明展金牌 · 2026')} ${icon('expand')}</a>`
           : `<span class="field">${p.area[l]}</span>`
       }
