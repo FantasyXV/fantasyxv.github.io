@@ -11,6 +11,18 @@ if (desk) {
 const demo = document.querySelector<HTMLElement>('[data-demo]')
 if (demo) attachDemo(demo, document.documentElement.lang === 'en' ? 'en' : 'zh')
 const t = switchLang(document.documentElement.lang === 'en' ? 'en' : 'zh')
+const lineEditor = document.querySelector<HTMLElement>('.line-lab')
+if (lineEditor) {
+  void import('../line/controller')
+    .then(({ startLine }) => startLine(lineEditor, document.documentElement.lang === 'en' ? 'en' : 'zh'))
+    .catch((error) => {
+      console.warn('The editor failed to load', error)
+      lineEditor.querySelector('.lab-credit')!.textContent = t(
+        'The editor could not load. Reload this page or watch the recorded shift below.',
+        '編輯器無法載入。請重新整理，或觀看下方的班次錄影。',
+      )
+    })
+}
 const menu = document.querySelector<HTMLButtonElement>('.menu')!
 const header = document.querySelector('.top')!
 function nav(open: boolean) {

@@ -26,6 +26,15 @@ const paths = {
   list: 'M3 5h18M3 12h18M3 19h18',
   audio: 'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
   left: 'M19 12H5m6-6-6 6 6 6',
+  undo: 'M4 11h10a6 6 0 0 1 0 12h-3M10 5l-6 6 6 6',
+  minus: 'M5 12h14',
+  restart: 'M5 5v14M19 5 9 12l10 7z',
+  forward: 'M19 5v14M5 5l10 7-10 7z',
+  plan: 'm2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3ZM8 3v15m8-12v15',
+  collapse: 'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5',
+  edit: 'm15 5 4 4M4 20l4.5-1L21 6.5 17.5 3 5 15.5Z',
+  trace: 'M3 17h4V7h5v10h5v-6h4',
+  chevron: 'm6 9 6 6 6-6',
 }
 export function icon(id: keyof typeof paths) {
   return `<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="${id === 'play' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
@@ -102,6 +111,7 @@ export function page(l: Lang, path: string, title: string, summary: string, body
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 ${path ? '' : '<link rel="preload" as="image" href="/images/taipei.webp" fetchpriority="high">'}
 <link rel="stylesheet" href="/site.css?v=${version}">
 ${path ? '' : '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}

@@ -66,6 +66,6 @@ export function lab(l: Lang, kind: string) {
     body = `<div class="choices">${perspectives.map((p, i) => `<button data-person="${i}" aria-pressed="${i === 0}">${p.name[l]}</button>`).join('')}</div>
     <div class="memory" aria-live="polite"><p class="mono">${t('Firsthand memory', '親身經歷')}</p><blockquote></blockquote><p class="mono">${t('Next decision', '接下來的決定')}</p><p data-choice></p></div>`
   } else return ''
-  return `<section id="demo" class="lab" data-demo="${kind}" hidden><div class="instructions">
+  return `<section id="${kind === 'line' ? 'timeline' : 'demo'}" class="lab" data-demo="${kind}" hidden><div class="instructions">
    <h2>${heading}</h2><p>${description}</p></div><div class="instrument">${body}</div></section>`
 }

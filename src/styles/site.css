@@ -1,12 +1,13 @@
 @font-face {
-  font-family: Manrope;
-  src: url('/fonts/manrope.woff2') format('woff2');
+  font-family: Newsreader;
+  src: url('/fonts/newsreader.woff2') format('woff2');
   font-weight: 200 800;
   font-display: swap;
 }
 @font-face {
-  font-family: 'IBM Plex Mono';
-  src: url('/fonts/mono.woff2') format('woff2');
+  font-family: Manrope;
+  src: url('/fonts/manrope.woff2') format('woff2');
+  font-weight: 200 800;
   font-display: swap;
 }
 * {
@@ -45,6 +46,14 @@ h3 {
   line-height: var(--tight);
   letter-spacing: var(--heading);
   text-wrap: balance;
+}
+h1,
+h2,
+.book {
+  font-family: var(--book);
+  font-weight: var(--book-weight);
+  letter-spacing: var(--book-heading);
+  line-height: var(--printed);
 }
 h1 {
   font-size: var(--display);
@@ -143,7 +152,7 @@ nav [aria-current] {
 .mono,
 figcaption,
 .base > span {
-  font: 400 var(--xs)/var(--reading) var(--mono);
+  font: var(--medium) var(--xs)/var(--reading) var(--mono);
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -299,9 +308,16 @@ nav a,
 .intro h1 {
   font-size: var(--name);
   letter-spacing: var(--display-track);
-  font-weight: var(--bold);
-  margin-block: var(--s3) var(--s5);
+  font-weight: var(--book-weight);
+  margin-block: var(--s6) var(--s2);
   white-space: nowrap;
+}
+.identity > span:lang(zh-Hant) {
+  font-family: var(--book);
+  font-weight: var(--medium);
+}
+.intro h1:lang(zh-Hant) {
+  margin-block: var(--s4) var(--s4);
 }
 .lead {
   font-size: var(--lead);

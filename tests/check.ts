@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import './line'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { profile } from '../content/profile'

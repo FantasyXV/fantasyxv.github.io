@@ -7,6 +7,7 @@ import { comparison } from '../content/demos'
 import { icon, outside, pdf, root, switchLang, url } from './html'
 import { credentials, arm } from './home'
 import { lab } from './demos'
+import { lineEditor } from './line/markup'
 
 function back(l: Lang) {
   return `<a class="back-projects" href="${root(l)}#projects">${icon('left')} ${switchLang(l)('All projects', '所有作品')}</a>`
@@ -44,6 +45,7 @@ export function article(l: Lang, p: Project) {
  ${back(l)}<div class="case-intro"><header class="paper-head"><span class="mono">${p.area[l]}</span><h1>${p.title[l]}</h1>
  <p class="lead">${p.intro[l]}</p><div class="byline"><span>${p.role[l]}</span><span>${p.tools}</span>${p.demo ? `<a class="jump" href="#demo">${t('Try the demo', '互動示範')} ${icon('down')}</a>` : ''}</div></header>
  <div class="banner" style="view-transition-name:art-${p.slug}"><img src="/images/${p.art}.webp" alt="" width="1774" height="887" fetchpriority="high"></div></div>
+ ${p.demo === 'line' ? lineEditor(l) : ''}
  ${p.story
    .map(
      (s, i) => `${i === 1 && p.demo ? lab(l, p.demo) : ''}

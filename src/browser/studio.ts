@@ -62,7 +62,8 @@ export function studio(canvas: HTMLCanvasElement, span: number, hi = false) {
   const camera = new T.OrthographicCamera(-span / 2, span / 2, span / 2, -span / 2, 0.1, 70)
   const room = new RoomEnvironment()
   const generator = new T.PMREMGenerator(renderer)
-  scene.environment = generator.fromScene(room, 0.04).texture
+  const reflection = generator.fromScene(room, 0.04)
+  scene.environment = reflection.texture
   scene.environmentIntensity = 0.48
   room.dispose()
   generator.dispose()
@@ -86,5 +87,10 @@ export function studio(canvas: HTMLCanvasElement, span: number, hi = false) {
     camera.bottom = -camera.top
     camera.updateProjectionMatrix()
   }
-  return { scene, camera, resize, render: () => renderer.render(scene, camera) }
+  function dispose() {
+    reflection.dispose()
+    key.shadow.dispose()
+    renderer.dispose()
+  }
+  return { scene, camera, resize, render: () => renderer.render(scene, camera), dispose }
 }

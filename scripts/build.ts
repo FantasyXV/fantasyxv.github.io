@@ -18,13 +18,13 @@ cpSync('public', 'dist', { recursive: true })
 mkdirSync('dist/fonts', { recursive: true })
 for (const [name, folder, file] of [
   ['manrope', '@fontsource-variable/manrope', 'manrope-latin-wght-normal.woff2'],
-  ['mono', '@fontsource/ibm-plex-mono', 'ibm-plex-mono-latin-400-normal.woff2'],
+  ['newsreader', '@fontsource-variable/newsreader', 'newsreader-latin-standard-normal.woff2'],
 ]) {
   copyFileSync('node_modules/' + folder + '/files/' + file, 'dist/fonts/' + name + '.woff2')
   copyFileSync('node_modules/' + folder + '/LICENSE', 'dist/fonts/' + name + '-LICENSE.txt')
 }
 copyFileSync('node_modules/three/LICENSE', 'dist/three-LICENSE.txt')
-const css = ['tokens', 'site', 'articles', 'extras', 'window']
+const css = ['tokens', 'site', 'articles', 'extras', 'window', 'line']
   .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
   .join('\n')
 write('site.css', (await transform(css, { loader: 'css', minify: true })).code)

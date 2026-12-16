@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
+import { tryEditor } from './line-browser'
 import { work } from '../content/projects'
 import { pdf, url as route, root } from '../src/html'
 import type { Lang } from '../content/profile'
@@ -214,9 +215,10 @@ async function interactions(p: Page, l: Lang) {
     await p.locator('[data-sound]').click()
   }
   await go(2)
+  await tryEditor(p)
   await p.locator('[type=checkbox]').check()
   assert.equal(await p.locator('.chart b').last().textContent(), '7')
-  await p.locator('[type=range]').press('Home')
+  await p.locator('[data-demo="line"] [type=range]').press('Home')
   assert.ok(Number(await p.locator('.chart b').last().textContent()) > 7)
   const video = p.locator('video')
   const movie = await video.evaluate(async (el: HTMLVideoElement) => {
@@ -285,6 +287,8 @@ try {
   assert.equal(phone.url(), url + '/research/')
   await phone.locator('.run').tap()
   await phone.locator('.run:enabled').waitFor()
+  await phone.goto(url + '/zh/projects/digital-twin-factory/#demo')
+  await tryEditor(phone)
   await phone.close()
   const fallback = await chrome.newPage({ reducedMotion: 'reduce' })
   watch(fallback)
@@ -296,6 +300,8 @@ try {
   await fallback.goto(url + '/research/')
   await fallback.locator('.run').click()
   await fallback.locator('.machine img[src$="placed.webp"]').waitFor()
+  await fallback.goto(url + '/projects/digital-twin-factory/#demo')
+  await tryEditor(fallback, false)
   await fallback.close()
   const live = await chrome.newPage({ viewport: { width: 1280, height: 920 } })
   watch(live)
