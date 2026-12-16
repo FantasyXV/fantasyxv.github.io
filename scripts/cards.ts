@@ -1,0 +1,78 @@
+import { copyFileSync } from 'node:fs'
+import type { Page } from 'playwright-core'
+import { work } from '../content/projects'
+import { profile, type Lang } from '../content/profile'
+import { research } from '../content/research'
+import { esc, socialImage, switchLang } from '../src/html'
+
+// Link previews are their own fixed-size pages. Use the same covers, type,
+// real medal and bilingual text as the site, with no controls in the picture.
+function cover(l: Lang, item?: (typeof work)[number]) {
+  const t = switchLang(l)
+  const key = item?.slug ?? ''
+  const lab = key === 'research'
+  const art = lab ? 'arm' : (item?.art ?? 'taipei')
+  const title = lab ? research.question[l] : (item?.title[l] ?? profile.name[l])
+  const speech = key === 'chinese-pronunciation-master'
+  const note = speech
+    ? t('Geneva Gold Medal · 2026', '日內瓦發明展金牌 · 2026')
+    : (item?.area[l] ?? t('Speech AI, robotics & manufacturing', '語音辨識、機器人與智慧製造'))
+  const signed = item ? profile.name[l] : profile.universityShort[l] + '  ·  ' + t(profile.city.en, '臺北')
+  return `<!doctype html><html lang="${t('en', 'zh-Hant')}">
+ <head><meta charset="utf-8"><link href="/site.css" rel="stylesheet">
+ <style>
+ body{width:1200px;height:630px;position:relative;isolation:isolate;background:var(--dusk);overflow:hidden;padding:55px 66px;display:grid;grid-template-rows:74px 1fr 74px}
+ .scenery{position:absolute;right:0;top:0;width:69%;height:100%;object-fit:cover;z-index:-2;mask-image:linear-gradient(90deg,transparent 0%,var(--paper) 51%)}
+ body:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--dusk) 15%,transparent 64%);z-index:-1}
+ .by,.topic{display:flex;gap:22px;align-items:center;font-weight:600;font-size:29px;line-height:1.25;letter-spacing:-.014em}
+ .by img{width:66px}
+ .topic{color:var(--lamp);font-size:30px;letter-spacing:0}
+ main{align-self:center;width:598px;padding-top:14px}
+ h1{font-size:96px;line-height:1.01;letter-spacing:-.037em;text-wrap:balance}
+ small{display:block;font-family:var(--book);font-weight:550;font-size:40px;letter-spacing:0;line-height:1.15;margin-bottom:28px}
+ .taipei .scenery{width:100%;mask-image:none}
+ .taipei:after{background:linear-gradient(90deg, var(--dusk) 0%,var(--scrim) 32%, var(--glass) 48%,transparent 65%),linear-gradient(0deg,var(--scrim) 0%,transparent 38%)}
+ .taipei .by,.taipei .topic{color:var(--ink-2)}
+ .taipei h1{font-size:107px;white-space:nowrap}
+ .voice-room .scenery{object-position:0% center;width:62%}
+ .voice-room h1{font-size:88px}
+ .voice-room .topic{gap:19px;}
+ .drawing-table h1{font-size:90px}
+ .lantern-town h1{font-size:124px}
+ .lantern-town .scenery{object-position:75% center}
+ .arm{background:var(--flat)}
+ .arm:after{display:none}
+ .arm .scenery{width:58.6%;object-fit:cover;object-position:left center;mask-image:none}
+ :lang(zh-Hant) h1{line-height:1.22;font-weight:560;font-size:84px;letter-spacing:-.018em}
+ :lang(zh-Hant) .taipei h1{font-size:126px}
+ :lang(zh-Hant) .taipei small{font-size:52px;letter-spacing:-.02em}
+ :lang(zh-Hant) .lantern-town h1{font-size:119px}
+ </style></head>
+ <body class="${art}"><img class="scenery" alt="" src="/images/${art}.webp">
+ <div class="by"><img src="/favicon.svg" alt="">${esc(signed)}</div>
+ <main>${item ? '' : `<small>${esc(profile.name[l === 'zh' ? 'en' : 'zh'])}</small>`}<h1>${esc(title)}</h1></main>
+ <div class="topic">${speech ? '<span class="medal-crop"><img alt="" src="/images/geneva-gold.jpg"></span>' : ''}${esc(note)}</div>
+ </body></html>`
+}
+
+export async function renderCards(page: Page, l: Lang) {
+  for (const item of [undefined, ...work]) {
+    await page.setContent(cover(l, item))
+    const image = socialImage(l, item?.slug)
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all([...document.images].map((img) => img.decode()))
+      const title = document.querySelector('main')!.getBoundingClientRect()
+      if (
+        title.top < 115 ||
+        title.bottom > 515 ||
+        document.body.scrollWidth > 1200 ||
+        document.body.scrollHeight > 630
+      )
+        throw Error('Check preview for ' + document.body.className)
+    })
+    await page.screenshot({ path: 'public' + image, quality: 90 })
+    copyFileSync('public' + image, 'dist' + image)
+    console.log('Saved', image)
+  }
+}

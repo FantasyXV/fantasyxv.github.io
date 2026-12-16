@@ -66,11 +66,19 @@ assert.deepEqual(
   ],
 )
 assert.ok(existsSync('dist/images/taipei-night.webp'))
+const previews = new Set<string>()
 let checked = 0
 for (const name of pages) {
   const html = readFileSync('dist/' + name, 'utf8')
   assert.equal(html.match(/<h1>/g)?.length, 1, name)
   assert.ok(html.includes('hreflang="zh-Hant"') && html.includes('rel="canonical"'), name)
+  const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
+  assert.ok(image?.startsWith(profile.site + '/images/social-') && image.endsWith('.jpg'), name)
+  assert.ok(image && !previews.has(image), 'Missing or repeated social preview for ' + name)
+  previews.add(image)
+  assert.equal(html.match(/<meta name="twitter:image" content="([^"]+)"/)?.[1], image)
+  const file = readFileSync('dist' + new URL(image).pathname)
+  assert.equal(file.readUInt16BE(0), 0xffd8)
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
   assert.equal(ids.length, new Set(ids).size, name)
   assert.doesNotMatch(html, /undefined|FIXME|localhost|127\.0\.0\.1|file:\/\/|[A-Z]:\\|\+886 |\b09\d{8}\b/i)

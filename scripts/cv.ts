@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, copyFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { renderCards } from './cards'
 import { browser } from './chromium.ts'
 import { preview } from './preview.mjs'
 import { profile as p, education, type Lang } from '../content/profile'
@@ -80,18 +81,6 @@ function cv(l: Lang) {
   <div class="skills"><p>${p.tools}</p><p>${t('Mandarin and English', '中文及英文')} · ${p.english[l]} · ${p.interests[l]}</p></div>
  </main></body></html>`
 }
-function social(l: Lang) {
-  const t = switchLang(l)
-  return `<!doctype html><html lang="${t('en', 'zh-Hant')}"><style>${webFaces}${theme}
- body{width:1200px; height:630px;background:#071220 url("${origin}/images/taipei.webp") center / cover no-repeat;color:#fffaf1;padding:68px;overflow:hidden;position:relative}
- body:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,13,24,.82) 10%,rgba(4,13,24,.76) 37%,transparent 58%),linear-gradient(0deg,rgba(4,13,24,.75),transparent 30%)}
- main{position:relative;width:540px}h1{font-size:80px;font-weight:650;letter-spacing:-.055em;word-spacing:.065em;line-height:1.1;margin-bottom:28px}p{font-size:25px;font-weight:530;max-width:410px;line-height:1.5;text-wrap:balance}
- .tag{font-size:22px;color:#ffb388;letter-spacing:.08em;margin:89px 0 16px}
- .url{position:absolute;bottom:58px;left:68px;color:#d4dbe4;font-size:20px}</style>
- <body><main><img width="56" src="${origin}/favicon.svg">
- <div class="tag">${t(p.name.zh, p.name.en)}</div><h1>${p.name[l]}</h1><p>${t('Speech AI, robotics, factory simulation and virtual worlds', '語音 AI、機器人、工廠模擬與虛擬世界')}</p></main>
- <span class="url">${p.site.replace('https://', '')}</span></body></html>`
-}
 try {
   const page = await chrome.newPage({ viewport: { width: 1200, height: 630 } })
   await page.goto(origin + '/robots.txt')
@@ -107,12 +96,7 @@ try {
       await page.pdf({ path: 'public' + path, preferCSSPageSize: true, printBackground: true, tagged: true })
       copyFileSync('public' + path, 'dist' + path)
     }
-    if (process.argv.includes('--cv-only')) continue
-    await page.setContent(social(l))
-    await page.evaluate(() => document.fonts.ready)
-    const og = '/images/social-' + l + '.jpg'
-    await page.screenshot({ path: 'public' + og, quality: 93 })
-    copyFileSync('public' + og, 'dist' + og)
+    if (!process.argv.includes('--cv-only')) await renderCards(page, l)
   }
 } finally {
   await chrome.close()

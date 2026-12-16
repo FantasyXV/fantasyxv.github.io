@@ -64,6 +64,7 @@ export const esc = (s: string) =>
 export const root = (l: Lang) => (l === 'zh' ? '/zh/' : '/')
 export const url = (l: Lang, slug: string) =>
   root(l) + (slug === 'research' ? 'research/' : 'projects/' + slug + '/')
+export const socialImage = (l: Lang, slug = '') => '/images/social-' + l + (slug ? '-' + slug : '') + '.jpg'
 export const pdf = (l: Lang) => '/documents/Kuan-Ting-Lu-CV' + (l === 'zh' ? '-zh' : '') + '.pdf'
 export const switchLang = (l: Lang) => (en: string, zh: string) => (l === 'en' ? en : zh)
 export const outside = (link: string, label: string) =>
@@ -134,6 +135,7 @@ export function footer(l: Lang) {
 export function page(l: Lang, path: string, title: string, summary: string, body: string, version: string) {
   const t = switchLang(l)
   const canonical = profile.site + root(l) + path
+  const card = profile.site + socialImage(l, path.split('/').at(-2))
   const documentTitle = title
     ? title + ' — ' + profile.name[l]
     : profile.name[l] + ' · ' + t('AI, Robotics & Intelligent Manufacturing', '人工智慧、機器人與智慧製造')
@@ -151,6 +153,7 @@ export function page(l: Lang, path: string, title: string, summary: string, body
 <html lang="${t('en', 'zh-Hant')}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(documentTitle)}</title>
+<meta name="author" content="${esc(profile.name[l])}">
 <meta name="description" content="${esc(summary)}">
 <meta name="theme-color" content="#09111e">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -160,9 +163,12 @@ export function page(l: Lang, path: string, title: string, summary: string, body
 <link rel="alternate" hreflang="x-default" href="${profile.site}/${path}">
 <meta property="og:type" content="${path ? 'article' : 'website'}"><meta property="og:locale" content="${t('en_US', 'zh_TW')}">
 <meta property="og:title" content="${esc(documentTitle)}"><meta property="og:url" content="${canonical}">
-<meta property="og:description" content="${esc(summary)}"><meta property="og:image" content="${profile.site}/images/social-${l}.jpg">
+<meta property="og:site_name" content="${esc(profile.name[l])}"><meta property="og:locale:alternate" content="${t('zh_TW', 'en_US')}">
+<meta property="og:description" content="${esc(summary)}"><meta property="og:image" content="${card}">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="${esc(documentTitle)}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${card}"><meta name="twitter:image:alt" content="${esc(documentTitle)}">
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 ${path ? '' : '<link rel="preload" as="image" href="/images/taipei.webp" fetchpriority="high">'}
