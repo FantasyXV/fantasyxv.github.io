@@ -11,7 +11,7 @@
   margin-bottom: var(--s7);
 }
 .town-head h2 {
-  font-size: var(--contact);
+  font-size: var(--headline);
 }
 .town-head p {
   font-size: var(--story);

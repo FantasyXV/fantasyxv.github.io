@@ -24,7 +24,7 @@
   align-items: center;
   font-size: var(--sm);
   font-weight: var(--medium);
-  color: var(--accent);
+  color: var(--ink-2);
   margin-bottom: var(--s6);
 }
 .reading .field:before {

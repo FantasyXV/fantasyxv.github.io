@@ -259,7 +259,7 @@
 }
 .date-column > span {
   display: block;
-  color: var(--accent);
+  color: var(--ink);
   font-weight: var(--bold);
   margin-bottom: var(--s1);
   font-size: var(--body);
@@ -286,7 +286,7 @@
   padding-top: var(--s6);
 }
 .education-record > span {
-  color: var(--accent);
+  color: var(--ink-2);
   font-weight: var(--bold);
 }
 .education-record h3 {

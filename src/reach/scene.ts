@@ -4,7 +4,7 @@ import { half, zone, width, type Placement } from './geometry'
 
 // The table, its marks and the inspection controls share one mm scale.
 const scale = 0.032
-function plate(c: CanvasRenderingContext2D) {
+function plate(c: CanvasRenderingContext2D, numeral: number) {
   const g = c.createLinearGradient(-90, -60, 80, 60)
   g.addColorStop(0, '#364758')
   g.addColorStop(0.46, '#223343')
@@ -25,12 +25,13 @@ function plate(c: CanvasRenderingContext2D) {
       if (Math.abs(d) < 50) c.fillRect(sign * 91, d - 0.07, -sign * (d % 10 ? (d % 5 ? 1 : 2) : 4), 0.14)
     }
   }
-  c.font = 'bold 3.5px Arial'
+  c.font = 'bold ' + numeral + 'px Arial'
   c.textAlign = 'center'
-  c.fillStyle = '#cce2e6'
-  for (let x = -80; x <= 80; x += 20) {
-    c.fillText((x > 0 ? '+' : '') + x, x, 62)
-    c.fillText((x > 0 ? '+' : '') + x, x, -59)
+  c.textBaseline = 'middle'
+  c.fillStyle = '#ebfaff'
+  for (let x = -80; x <= 80; x += numeral > 5 ? 40 : 20) {
+    c.fillText((x > 0 ? '+' : '') + x, x, 61.5)
+    c.fillText((x > 0 ? '+' : '') + x, x, -61.5)
   }
   c.fillStyle = '#abbbc6'
   for (let x = -80; x <= 80; x += 20)
@@ -65,11 +66,22 @@ export function inspectionView(canvas: HTMLCanvasElement) {
   scene.environmentIntensity = 0.34
   const table = group(scene)
   table.scale.setScalar(scale)
+  let rulerSize = 0
   const map = paint(2048, 2048, (c) => {
     c.translate(1024, 1024)
     c.scale(2048 / width, 2048 / width)
-    plate(c)
   })
+  function resize(w: number, h: number, density: number) {
+    view.resize(w, h, density)
+    // Keep the marks fixed in millimetres. Lettering grows on smaller
+    // surfaces and skips alternate labels. Reuse the same texture.
+    const size = Math.max(3.5, Math.min(9.5, Math.ceil(((15 * width) / w) * 2) / 2))
+    if (rulerSize === size) return
+    rulerSize = size
+    const ctx = (map.image as HTMLCanvasElement).getContext('2d')!
+    plate(ctx, size)
+    map.needsUpdate = true
+  }
   const deck = new T.MeshStandardMaterial({ map, color: 0xb8bfca, roughness: 0.59, metalness: 0.36 })
   const plane = put(table, new T.PlaneGeometry(width, width), deck)
   plane.rotation.x = -Math.PI / 2
@@ -144,5 +156,5 @@ export function inspectionView(canvas: HTMLCanvasElement) {
     camera.lookAt(0, 0, 0)
     view.render()
   }
-  return { render, resize: view.resize }
+  return { render, resize }
 }

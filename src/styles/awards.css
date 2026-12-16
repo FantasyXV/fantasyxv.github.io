@@ -49,11 +49,11 @@
   letter-spacing: var(--gentle);
 }
 .honors-head .mono,
-.honors-head a,
 .awards .mono {
-  color: var(--lamp);
+  color: var(--ink-2);
 }
 .honors-head a {
+  color: var(--lamp);
   text-decoration: underline;
   text-decoration-thickness: var(--hair);
   text-underline-offset: var(--s1);

@@ -86,7 +86,7 @@
   content: '';
   width: var(--s7);
   height: var(--hair);
-  background: var(--accent);
+  background: var(--pen);
 }
 .plate-copy h3 {
   font-family: var(--book);
@@ -470,11 +470,11 @@
   }
   .tone-sampler .play-all {
     width: var(--hit);
+    flex-direction: column;
+    line-height: var(--snug);
     justify-content: center;
-  }
-  .play-all span:not([hidden]) {
-    position: absolute;
-    clip-path: inset(50%);
+    gap: var(--s1);
+    font-size: var(--xs);
     white-space: nowrap;
   }
   .tone-sampler [data-voice]:not(.play-all) {
@@ -519,7 +519,12 @@
     gap: var(--s1);
   }
   .tone-sampler svg:not(.icon) {
-    display: none;
+    width: var(--s7);
+    stroke-width: 14;
+  }
+  .tone-sampler .play-all .icon {
+    width: var(--s7);
+    height: var(--s7);
   }
   .mill-options button {
     min-width: var(--hit);

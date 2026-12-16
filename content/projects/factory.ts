@@ -7,8 +7,8 @@ export const factory: Project = {
   preview: {
     field: bi('Manufacturing simulation', '製造模擬'),
     intro: bi(
-      'I built a factory you can rewind. Follow one part through the line, find out where it waited and try a different setup.',
-      '我做了一座可以倒帶的工廠。跟著一個零件走，找出它在哪裡等得最久，再動手改一次產線。',
+      'The belt stops eight seconds in. What’s holding up part U5? Change the mill speed and run the batch again.',
+      '輸送帶跑了八秒就停了。零件 U5 在等什麼？試著調整銑床的加工時間，讓整批零件再跑一次。',
     ),
     action: bi('Edit the line', '開啟產線編輯器'),
   },

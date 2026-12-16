@@ -166,7 +166,7 @@
 .logbook dd {
   grid-area: 1/1;
   font: var(--book-weight) var(--subhead)/var(--printed) var(--book);
-  color: var(--accent);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--book-heading);
 }

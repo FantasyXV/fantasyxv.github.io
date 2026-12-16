@@ -79,6 +79,13 @@
   overflow: clip;
   user-select: none;
 }
+/* Keep each intersection at least 44px wide. Narrow screens crop
+   the table perimeter and part of the bowls, leaving every move visible. */
+.go-surface {
+  position: relative;
+  width: max(100%, var(--go-table));
+  left: min(0px, (100% - var(--go-table)) * 0.26);
+}
 .go-table img {
   width: 100%;
 }

@@ -10,7 +10,7 @@
   margin-bottom: var(--s8);
 }
 .voice-heading h2 {
-  font-size: var(--contact);
+  font-size: var(--headline);
 }
 .voice-heading p {
   max-width: var(--narrow);
@@ -433,7 +433,7 @@
 }
 .decoder h2 {
   margin-bottom: var(--s5);
-  font-size: var(--contact);
+  font-size: var(--headline);
 }
 .decoder p {
   font-size: var(--story);

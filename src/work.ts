@@ -25,7 +25,7 @@ function monitor() {
 function toneSampler(l: Lang) {
   const t = switchLang(l)
   return `<div class="tone-sampler" role="group" aria-label="${t('Listen to the four tones of Mandarin', '聽聽國語四聲')}" hidden>
-    <button type="button" data-voice="-1" class="play-all">${icon('sound')}<span>${t('Play all', '全播')}</span></button>
+    <button type="button" data-voice="-1" class="play-all">${icon('play')}<span>${t('Play all', '全播')}</span></button>
     ${tones
       .map(
         (

@@ -6,7 +6,7 @@ export function puzzle(l: Lang) {
   const t = switchLang(l)
   const board = problems[0].rows.join('')
   return `<div class="puzzle">
-    <div class="go-table">
+    <div class="go-table"><div class="go-surface">
       <img src="/images/go-table.webp" alt="" loading="lazy" width="1448" height="1086">
       <div class="go-wood">
         <div class="letters" aria-hidden="true">${[...'ABCDE'].map((c) => `<span>${c}</span>`).join('')}</div>
@@ -15,7 +15,7 @@ export function puzzle(l: Lang) {
           ${[...board].map((c, i) => `<button disabled tabindex="-1" data-move="${coord(i)}" class="${c === 'B' ? 'stone black' : c === 'W' ? 'stone white' : 'empty'}" aria-label="${coord(i) + ' ' + (c === 'B' ? t('Black', '黑棋') : c === 'W' ? t('White', '白棋') : t('empty', '空點'))}"></button>`).join('')}
         </div>
       </div>
-    </div>
+    </div></div>
     <span class="sr" id="go-help">${t('Choose an empty point. Use the arrow keys to explore the board and Enter to play.', '選一個空點下棋。可用方向鍵移動，按 Enter 落子。')}</span>
     <div class="go-tools">
       <h3 data-go-turn>${t('Black to play', '黑先')}</h3>

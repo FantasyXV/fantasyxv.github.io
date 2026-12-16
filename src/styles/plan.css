@@ -12,7 +12,7 @@
   margin-bottom: var(--s7);
 }
 .plan-heading h2 {
-  font-size: var(--contact);
+  font-size: var(--headline);
 }
 .plan-heading p {
   font-size: var(--story);

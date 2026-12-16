@@ -71,7 +71,18 @@ async function layout(p: Page, l: Lang) {
           .map((e) => e.tagName + '.' + e.className + ' ' + (e.scrollWidth - e.clientWidth)),
       )
       if (spills.length) errors.push(path + ' @' + width + ' overflow ' + spills.join(','))
+      const collapsed = await p
+        .locator('#demo h2,.decoder h2,[data-duration]')
+        .evaluateAll((items) =>
+          items.filter((el) => parseFloat(getComputedStyle(el).fontSize) < 20).map((el) => el.textContent),
+        )
+      if (collapsed.length)
+        errors.push(path + ' @' + width + ' collapsed headings or duration ' + collapsed.join(','))
       if (path === root(l)) {
+        const smallestMove = await p
+          .locator('.goban button')
+          .evaluateAll((btns) => Math.min(...btns.flatMap((b) => [b.clientWidth, b.clientHeight])))
+        if (smallestMove < 44) errors.push(path + ' @' + width + ' undersized Go move ' + smallestMove)
         const blocked = await p.locator('.pin, .scene-controls button').evaluateAll((controls) =>
           controls
             .filter((el) => {
