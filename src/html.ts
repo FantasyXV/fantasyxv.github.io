@@ -38,6 +38,7 @@ const paths = {
   chevron: 'm6 9 6 6 6-6',
   sound: 'M3 10v4M7 6v12m5-15v18m5-14v10m4-7v4',
   info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6m0-10v.3',
+  mic: 'M8 11V6a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-3 0h6',
   pages: 'M3 4h18v16H3zm8 0v16m4-11h3m-3 4h3',
 }
 export function icon(id: keyof typeof paths) {

@@ -1,7 +1,6 @@
-import { tones, perspectives } from '../content/demos'
+import { perspectives } from '../content/demos'
 import type { Lang } from '../content/profile'
-import { icon, switchLang } from './html'
-import { tonePath } from './models'
+import { switchLang } from './html'
 
 const grid = `<defs><pattern id="dots" x="0" y="0" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#52565c"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/>`
 export function lab(l: Lang, kind: string) {
@@ -9,18 +8,7 @@ export function lab(l: Lang, kind: string) {
   let heading = '',
     description = '',
     body = ''
-  if (kind === 'tones') {
-    heading = t('One syllable, four meanings', '同一個音，四種意思')
-    description = t(
-      'Try saying “horse.” Choose a tone to compare its pitch with mǎ. The dashed curve is the target. The sound is a synthesized pitch cue.',
-      '試著念「馬」。選一個聲調，對照代表目標音的虛線。按下播放，可以聽到合成的音高走向。',
-    )
-    body = `<div class="tone-display"><div><strong data-han lang="zh-Hant">麻</strong><span data-meaning>${tones[1].gloss[l]}</span></div>
-    <svg viewBox="0 0 384 185" role="img" aria-label="${t('Selected tone and the target dipping tone', '所選聲調與第三聲的曲線')}">
-    ${grid}<path class="trace" d="${tonePath(tones[2].hz)}"/><path class="chosen" d="${tonePath(tones[1].hz)}"/><circle data-marker cx="12" cy="100" r="7"/></svg></div>
-    <div class="choices">${tones.map((tone, i) => `<button data-tone="${i}" aria-pressed="${i === 1}" lang="zh-Latn">${tone.pinyin}</button>`).join('')}</div>
-    <div class="readout"><span data-tone-result role="status"></span><button class="btn" data-sound>${icon('audio')} ${t('Play tone', '播放音高')}</button></div>`
-  } else if (kind === 'robot') {
+  if (kind === 'robot') {
     heading = t('Is the block in?', '積木放進去了嗎？')
     description = t(
       'Slide the block. One rule checks its center. The other checks every edge. Both use the same image. This is a geometric illustration.',

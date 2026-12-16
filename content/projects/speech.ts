@@ -39,8 +39,8 @@ export const speech: Project = {
     {
       heading: bi('Keeping two versions of a sentence', '把「聽到的」和「想說的」分開'),
       text: bi(
-        'I designed a decoder that keeps several plausible pinyin sequences alive at each step. A beam search ranks them using nearby sounds, common pronunciation errors and a three-syllable language model. We keep the original sounds alongside the likely sentence so the learner can compare them.',
-        '每往前解一個音，我都先留下幾組可能的拼音。束搜尋會根據讀音的相似度、常見錯音和三元語言模型重新排列候選結果。最後保留原始讀音和推測出的句子，讓使用者逐字對照。',
+        'I designed the pinyin decoder. It looks for nearby spellings and uses the previous two syllables to score each possible next sound. A beam search keeps several paths open. We send the best candidates to a language model to recover the Chinese text, then show the learner where the sounds differ.',
+        '我設計的解碼器先找出拼法相近的候選音，用前兩個音節估計下一個音節的機率，再透過束搜尋保留幾組可能的拼音。接著交給語言模型還原成漢字，讓學習者逐字對照自己念的音和推測出的原句。',
       ),
     },
     {

@@ -246,9 +246,6 @@ th:nth-child(2) {
   color: var(--accent);
   background: var(--raised);
 }
-.choices [data-tone] {
-  font-size: var(--lead);
-}
 .readout,
 .verdict {
   display: flex;
@@ -262,45 +259,6 @@ th:nth-child(2) {
 }
 .readout button {
   flex-shrink: 0;
-}
-.tone-display {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--s6);
-  align-items: center;
-  margin-bottom: var(--s6);
-}
-.tone-display > div {
-  display: grid;
-  text-align: center;
-  justify-content: center;
-  gap: var(--s2);
-  min-width: var(--s11);
-}
-.tone-display strong {
-  font-size: var(--section);
-  line-height: var(--tight);
-  letter-spacing: var(--heading);
-}
-.tone-display span {
-  color: var(--ink-3);
-}
-.trace,
-.chosen {
-  fill: none;
-  stroke-linecap: round;
-  stroke-width: 3;
-}
-.trace {
-  stroke: var(--ink-3);
-  stroke-dasharray: 7 9;
-}
-.chosen {
-  stroke: var(--accent);
-  stroke-width: 4;
-}
-[data-marker] {
-  fill: var(--ink);
 }
 .target {
   touch-action: pan-y;
@@ -465,12 +423,6 @@ th:nth-child(2) {
   }
   .instrument {
     padding: var(--s4);
-  }
-  .tone-display {
-    gap: var(--s2);
-  }
-  .tone-display > div {
-    min-width: var(--s10);
   }
   .choices button {
     min-height: var(--hit);

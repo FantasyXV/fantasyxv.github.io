@@ -36,7 +36,7 @@ export function player(update: Listener, onError: () => void) {
     return ctx.decodeAudioData(await response.arrayBuffer())
   }
   // An index of -1 plays all four examples as one continuous exercise.
-  async function play(index: number, voice = true) {
+  async function play(index: number, voice = true, line?: number[]) {
     stop()
     const here = sequence
     try {
@@ -75,7 +75,9 @@ export function player(update: Listener, onError: () => void) {
             ctx.createPeriodicWave(new Float32Array(5), new Float32Array([0, 1, 0.22, 0.09, 0.05])),
           )
           synth.frequency.setValueCurveAtTime(
-            Float32Array.from({ length: 101 }, (_, j) => pitch(tones[i].hz, j / 100)),
+            line
+              ? Float32Array.from(line)
+              : Float32Array.from({ length: 101 }, (_, j) => pitch(tones[i].hz, j / 100)),
             start,
             duration,
           )

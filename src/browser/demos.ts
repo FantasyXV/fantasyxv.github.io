@@ -1,5 +1,5 @@
-import { tones, perspectives } from '../../content/demos'
-import { floorPlan, simulate, judge, tonePath, pitch } from '../models'
+import { perspectives } from '../../content/demos'
+import { floorPlan, simulate, judge } from '../models'
 import { switchLang } from '../html'
 import type { Lang } from '../../content/profile'
 export function attachDemo(el: HTMLElement, l: Lang) {
@@ -17,75 +17,6 @@ export function attachDemo(el: HTMLElement, l: Lang) {
     apply(first)
   }
   switch (el.dataset.demo) {
-    case 'tones': {
-      let current = 1,
-        ctx: AudioContext | undefined,
-        sound: OscillatorNode | undefined
-      const marker = el.querySelector('circle[data-marker]')!
-      const btn = el.querySelector<HTMLButtonElement>('[data-sound]')!
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-      select(
-        '[data-tone]',
-        (i) => {
-          sound?.stop()
-          sound = undefined
-          current = i
-          const tone = tones[i]
-          read('[data-han]').textContent = tone.han
-          read('[data-meaning]').textContent = tone.gloss[l]
-          read('.chosen').setAttribute('d', tonePath(tone.hz))
-          marker.setAttribute('cx', '12')
-          marker.setAttribute('cy', String(232 - 0.8 * tone.hz[0]))
-          read('[data-tone-result]').textContent =
-            tone.shape[l] +
-            (i === 2 ? t(' · Matches mǎ', ' · 與「馬」相同') : t(' · Try mǎ', ' · 試試「馬」'))
-        },
-        1,
-      )
-      btn.onclick = async () => {
-        try {
-          ctx ??= new AudioContext()
-          await ctx.resume()
-          sound?.stop()
-          const wave = ctx.createOscillator(),
-            gain = ctx.createGain(),
-            start = ctx.currentTime,
-            duration = 0.95
-          sound = wave
-          const data = tones[current].hz
-          wave.setPeriodicWave(
-            ctx.createPeriodicWave(new Float32Array(5), new Float32Array([0, 1, 0.24, 0.12, 0.04])),
-          )
-          wave.frequency.setValueCurveAtTime(
-            Float32Array.from({ length: 101 }, (_, i) => pitch(data, i / 100)),
-            start,
-            duration,
-          )
-          gain.gain
-            .setValueAtTime(0, start)
-            .linearRampToValueAtTime(0.105, start + 0.045)
-            .setValueAtTime(0.105, start + duration - 0.08)
-            .linearRampToValueAtTime(0, start + duration)
-          wave.connect(gain).connect(ctx.destination)
-          wave.start(start)
-          wave.stop(start + duration)
-          function step() {
-            if (sound !== wave) return
-            const u = Math.min(1, (ctx!.currentTime - start) / duration)
-            marker.setAttribute('cx', String(12 + 360 * u))
-            marker.setAttribute('cy', String(232 - 0.8 * pitch(data, u)))
-            if (u < 1) requestAnimationFrame(step)
-          }
-          if (!reduced.matches) step()
-        } catch {
-          read('[data-tone-result]').textContent = t(
-            'Audio unavailable. Follow the solid line.',
-            '裝置無法播放音訊，請看實線。',
-          )
-        }
-      }
-      break
-    }
     case 'robot': {
       const svg = el.querySelector<SVGSVGElement>('.target')!
       const verdicts = el.querySelectorAll('.verdict b')

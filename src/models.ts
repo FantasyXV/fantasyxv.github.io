@@ -1,7 +1,8 @@
 // The pitch demo maps the same two half-contours to sound and to the plot.
 export function pitch(hz: number[], u: number) {
   const i = u < 0.5 ? 0 : 1
-  const a = (1 - Math.cos((u * 2 - i) * Math.PI)) / 2
+  const monotone = (hz[1] - hz[0]) * (hz[2] - hz[1]) > 0
+  const a = monotone ? u * 2 - i : (1 - Math.cos((u * 2 - i) * Math.PI)) / 2
   return hz[i] * (1 - a) + hz[i + 1] * a
 }
 export function tonePath(hz: number[]) {

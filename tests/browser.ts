@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
+import { tryDrawing, tryMicrophone } from './voice-browser'
 import { tryEditor } from './line-browser'
 import { work } from '../content/projects'
 import { pdf, url as route, root } from '../src/html'
@@ -241,6 +242,7 @@ async function interactions(p: Page, l: Lang) {
     assert.equal(await p.locator('[data-han]').textContent(), ['媽', '麻', '馬', '罵'][i])
     await p.locator('[data-sound]').click()
   }
+  await tryDrawing(p)
   await go(2)
   await tryEditor(p)
   await p.locator('[type=checkbox]').check()
@@ -294,6 +296,7 @@ try {
     await interactions(p, l)
     await p.close()
   }
+  await tryMicrophone(chrome, url + paths('en')[1] + '#demo')
   const basic = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } })
   await basic.goto(url)
   assert.ok(await basic.locator('nav').isVisible())

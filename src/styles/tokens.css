@@ -59,6 +59,14 @@
   --monitor-pinyin: 73px;
   --monitor-gloss: 32px;
   --character: clamp(1.75rem, 2.7vw, 2.625rem);
+  --glyph: clamp(6.75rem, 11.8vw, 11rem);
+  --tone-name: clamp(2rem, 3vw, 2.6rem);
+  --pitch-height: clamp(11rem, 16vw, 14rem);
+  --branch-height: clamp(12rem, 16vw, 17rem);
+  --branch-type: clamp(1.55rem, 2.75vw, 2.75rem);
+  --cyan-ink: #046b7c;
+  --vermilion: #ad3411;
+  --sea: #abc2c5;
   --tone-curve: clamp(2.125rem, 3.25vw, 3.25rem);
   --record: clamp(1.75rem, 2.67vw, 2.5rem);
   --plate-gap: clamp(2rem, 5.15vw, 5.5rem);

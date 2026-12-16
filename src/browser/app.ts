@@ -13,6 +13,18 @@ if (desk) {
 const demo = document.querySelector<HTMLElement>('[data-demo]')
 if (demo) attachDemo(demo, document.documentElement.lang === 'en' ? 'en' : 'zh')
 const t = switchLang(document.documentElement.lang === 'en' ? 'en' : 'zh')
+const voiceLab = document.querySelector<HTMLElement>('.voice-lab')
+if (voiceLab) {
+  void import('../voice/controller')
+    .then(({ startVoice }) => startVoice(voiceLab, document.documentElement.lang === 'en' ? 'en' : 'zh'))
+    .catch((error) => {
+      console.warn('Pitch exercise unavailable', error)
+      voiceLab.querySelector('.listen-result')!.textContent = t(
+        'The pitch exercise could not load. Reload to retry.',
+        '音高練習載入失敗，請重新整理頁面。',
+      )
+    })
+}
 const lineEditor = document.querySelector<HTMLElement>('.line-lab')
 if (lineEditor) {
   void import('../line/controller')
