@@ -2,7 +2,7 @@ import { bi } from '../profile'
 import type { Project } from './index'
 export const factory: Project = {
   slug: 'digital-twin-factory',
-  art: 'factory',
+  art: 'factory-floor',
   demo: 'line',
   title: bi('Digital Twin Factory', '數位分身工廠'),
   area: bi('Manufacturing · Simulation', '智慧製造 · 模擬'),

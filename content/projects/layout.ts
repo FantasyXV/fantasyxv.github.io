@@ -2,7 +2,7 @@ import { bi } from '../profile'
 import type { Project } from './index'
 export const layout: Project = {
   slug: 'factory-layout',
-  art: 'layout',
+  art: 'drawing-table',
   demo: 'plan',
   title: bi('AI-assisted factory layout', 'AI 輔助工廠配置'),
   area: bi('CAD · Spatial reasoning', 'CAD · 空間推理'),

@@ -22,11 +22,20 @@ for (const locale of ['en', 'zh'] as const) {
     profile.github,
     locale === 'en' ? 'New Taipei City Government Commendation' : '新北市政府獎狀',
     'I928950',
+    '/images/geneva-gold.jpg',
+    '/images/geneva.jpg',
+    '/images/taipei.webp',
     ...work.map((p) => url(locale, p.slug)),
   ])
     assert.ok(html.includes(term), term)
   assert.match(readFileSync('dist' + pdf(locale), 'latin1').slice(0, 8), /^%PDF-1\./)
+  assert.ok(
+    readFileSync('dist' + url(locale, work[0].slug) + 'index.html', 'utf8').includes(
+      '/images/geneva-gold.jpg',
+    ),
+  )
 }
+assert.ok(existsSync('dist/images/taipei-night.webp'))
 let checked = 0
 for (const name of pages) {
   const html = readFileSync('dist/' + name, 'utf8')

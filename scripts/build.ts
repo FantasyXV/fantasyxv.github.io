@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, cpSync, rmSync } from 'node:fs'
 import { build, transform } from 'esbuild'
 import { dirname } from 'node:path'
+import { createHash } from 'node:crypto'
 import { profile, type Lang } from '../content/profile'
 import { page, root } from '../src/html'
 import { home } from '../src/home'
@@ -23,7 +24,7 @@ for (const [name, folder, file] of [
   copyFileSync('node_modules/' + folder + '/LICENSE', 'dist/fonts/' + name + '-LICENSE.txt')
 }
 copyFileSync('node_modules/three/LICENSE', 'dist/three-LICENSE.txt')
-const css = ['tokens', 'site', 'articles', 'extras']
+const css = ['tokens', 'site', 'articles', 'extras', 'window']
   .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
   .join('\n')
 write('site.css', (await transform(css, { loader: 'css', minify: true })).code)
@@ -38,11 +39,16 @@ await build({
   legalComments: 'linked',
 })
 const links: string[] = []
+const version = createHash('sha256')
+  .update(readFileSync('dist/site.css'))
+  .update(readFileSync('dist/app.js'))
+  .digest('hex')
+  .slice(0, 10)
 for (const l of ['en', 'zh'] as Lang[]) {
   function add(path: string, title: string, desc: string, markup: string) {
     const location = root(l) + path
     links.push(profile.site + location)
-    write(location.slice(1) + 'index.html', page(l, path, title, desc, markup))
+    write(location.slice(1) + 'index.html', page(l, path, title, desc, markup, version))
   }
   add('', '', profile.intro[l] + ' ' + profile.degree[l] + ' · ' + profile.university[l], home(l))
   add('research/', research.title[l], research.overview[l], researchPage(l))

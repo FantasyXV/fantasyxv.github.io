@@ -59,6 +59,18 @@ async function layout(p: Page, l: Lang) {
           .map((e) => e.tagName + '.' + e.className + ' ' + (e.scrollWidth - e.clientWidth)),
       )
       if (spills.length) errors.push(path + ' @' + width + ' overflow ' + spills.join(','))
+      if (path === root(l)) {
+        const blocked = await p.locator('.pin, .scene-controls button').evaluateAll((controls) =>
+          controls
+            .filter((el) => {
+              const r = el.getBoundingClientRect()
+              const target = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+              return r.x < 0 || r.right > innerWidth || r.height < 44 || r.width < 44 || !el.contains(target)
+            })
+            .map((el) => el.getAttribute('aria-label') || el.textContent),
+        )
+        if (blocked.length) errors.push(path + ' @' + width + ' unreachable ' + blocked.join(','))
+      }
       if (width === 390 || width === 1440) await audit(p, path + ':' + width)
     }
     const dest = path.replace(/^\/(zh\/)?/, l === 'en' ? '/zh/' : '/')
@@ -122,19 +134,49 @@ async function interactions(p: Page, l: Lang) {
   await p.locator('[data-step="-1"]').click()
   assert.ok((await p.locator('.choose-route strong').innerText()).includes('10 / 10'))
   await p.locator('details').first().locator('summary').click()
-  for (const cls of ['.hardware', '.expo']) {
-    await p.locator(cls + ' .expand').click()
-    await p.locator('dialog img').waitFor()
-    assert.ok(await p.locator('dialog img').evaluate((img: HTMLImageElement) => img.naturalWidth > 0))
+  for (const cls of ['.hardware .expand', '.expo .expand', '.gold .expand', '.honor']) {
+    await p.locator(cls).click()
+    const enlarged = p.locator('.lightbox img')
+    await enlarged.waitFor()
+    assert.ok(
+      await enlarged.evaluate(async (img: HTMLImageElement) => {
+        await img.decode()
+        return img.naturalWidth > 0
+      }),
+    )
+    if (cls.includes('gold') || cls === '.honor')
+      assert.match((await enlarged.getAttribute('src'))!, /geneva-gold\.jpg$/)
     await p.keyboard.press('Escape')
     assert.equal(await p.locator('dialog[open]').count(), 0)
   }
+  await p.locator('.change-light').click()
+  await p.locator('.night .night-art:visible').waitFor()
+  assert.ok(await p.locator('.night-art').evaluate((el: HTMLImageElement) => el.naturalWidth > 0))
+  await p.locator('.change-light').click()
+  assert.equal(await p.locator('.studio.night').count(), 0)
+  await p.locator('.piano-pin').click()
+  await p.keyboard.press('a')
+  await p.locator('[data-note="12"]').click()
+  assert.equal(await p.locator('.piano [role=status]').innerText(), '')
+  await p.locator('.piano .dismiss').click()
+  await p.locator('.board-pin').click()
+  assert.ok(p.url().endsWith('#about'))
   await p.locator('[data-move=A5]').click()
   assert.equal(await p.locator('.goban .wrong').count(), 1)
   await p.locator('[data-move=D3]').click()
   assert.equal(await p.locator('.stone.white').count(), 0)
   await p.locator('[data-go-reset]').click()
   assert.equal(await p.locator('.stone.white').count(), 2)
+  await p.locator('.play-piano').click()
+  await p.keyboard.press('Escape')
+  for (const id of ['robot', 'factory', 'town', 'voice']) {
+    await p.locator('[data-studio="' + id + '"]').click()
+    await p.locator('.exhibit-play:enabled').waitFor()
+    assert.equal(await p.locator('[data-story]:visible').getAttribute('data-story'), id)
+    await p.locator('.workshop .dismiss').click()
+  }
+  await p.locator('[data-studio=overview]').click()
+  await p.locator('[data-gallery] canvas:visible').waitFor()
   const current = await p.locator('[data-gallery]').boundingBox()
   assert.ok(current)
   for (const [id, x, y] of [
@@ -153,6 +195,7 @@ async function interactions(p: Page, l: Lang) {
     await p.locator('[data-piece="overview"]').click()
     await p.locator('[data-piece="overview"][aria-pressed=true]').waitFor()
   }
+  await p.keyboard.press('Escape')
   for (let i = 0; i < work.length; i++) {
     await p.locator('.project').nth(i).click()
     assert.equal(p.url(), url + paths(l)[i + 1])
@@ -162,7 +205,9 @@ async function interactions(p: Page, l: Lang) {
   await p.locator('.jump').click()
   assert.ok(p.url().endsWith('#demo'))
   await p.locator('.report-image .expand').click()
-  await p.locator('dialog button').click()
+  await p.locator('.lightbox button').click()
+  await p.locator('.gold .expand').click()
+  await p.locator('.lightbox button').click()
   for (let i = 0; i < 4; i++) {
     await p.locator('[data-tone]').nth(i).click()
     assert.equal(await p.locator('[data-han]').textContent(), ['媽', '麻', '馬', '罵'][i])
@@ -233,7 +278,7 @@ try {
   })
   watch(phone)
   await phone.goto(url)
-  await phone.locator('[data-piece="robot"]').tap()
+  await phone.locator('[data-studio="robot"]').tap()
   await phone.locator('.exhibit-play:enabled').tap()
   await phone.locator('.exhibit-link').tap()
   await phone.waitForURL(url + '/research/')
@@ -245,7 +290,7 @@ try {
   watch(fallback)
   await fallback.addInitScript('HTMLCanvasElement.prototype.getContext = () => null')
   await fallback.goto(url)
-  await fallback.locator('[data-piece=voice]').click()
+  await fallback.locator('[data-studio=voice]').click()
   await fallback.locator('.desk img[src$="voice-studio.webp"]').waitFor()
   assert.ok(await fallback.locator('.exhibit-link').isVisible())
   await fallback.goto(url + '/research/')
@@ -255,6 +300,7 @@ try {
   const live = await chrome.newPage({ viewport: { width: 1280, height: 920 } })
   watch(live)
   await live.goto(url)
+  await live.locator('[data-studio=overview]').click()
   for (const id of ['voice', 'factory', 'town', 'robot']) {
     await live.locator('[data-piece="' + id + '"]').click()
     await live.locator('.exhibit-play:enabled').waitFor()

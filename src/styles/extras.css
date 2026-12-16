@@ -12,8 +12,8 @@
   width: 100%;
   margin: 0;
 }
-.expand,
-dialog button,
+.expand span,
+.lightbox button,
 .choose-route button {
   width: var(--hit);
   height: var(--hit);
@@ -24,19 +24,31 @@ dialog button,
   border: var(--border);
   border-radius: var(--radius);
 }
-.expand,
-dialog button {
+.expand span,
+.lightbox button {
   position: absolute;
   bottom: var(--s3);
   right: var(--s3);
 }
 .expand {
-  background: var(--well);
+  position: absolute;
+  inset: 0;
+  cursor: zoom-in;
+  border-radius: inherit;
+}
+.expand span {
+  background: var(--scrim);
+}
+.expand:hover span,
+.expand:focus-visible span {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 html:has(dialog[open]) {
   overflow: hidden;
 }
 dialog {
+  color: var(--ink);
   padding: 0;
   border: var(--outline);
   border-radius: var(--frame);
@@ -45,13 +57,15 @@ dialog {
   max-width: 94vw;
 }
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.83);
+  background: var(--scrim);
+  backdrop-filter: var(--frosted);
 }
-dialog button {
+.lightbox button {
   top: var(--s3);
 }
-dialog img {
-  width: min(54rem, 90vw);
+.lightbox img {
+  max-width: 90vw;
+  width: auto;
   max-height: 86dvh;
   object-fit: contain;
 }
@@ -121,13 +135,8 @@ dialog img {
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  margin-left: auto;
   min-height: var(--hit);
-  color: var(--accent);
   font-weight: var(--bold);
-}
-.byline .jump:hover {
-  color: var(--active);
 }
 @media (max-width: 1100px) {
   .photo.hardware {
@@ -137,9 +146,6 @@ dialog img {
   }
   .route-map {
     grid-template-columns: 1fr;
-  }
-  .byline .jump {
-    margin-left: 0;
   }
 }
 @media (max-width: 760px) {

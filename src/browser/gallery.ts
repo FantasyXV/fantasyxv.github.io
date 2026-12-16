@@ -34,6 +34,7 @@ async function playTones() {
 }
 
 export function gallery(stage: HTMLElement) {
+  const dialog = stage.closest('dialog')!
   const root = stage.closest('figure')!
   const canvas = stage.querySelector('canvas')!,
     poster = stage.querySelector('img')!
@@ -75,7 +76,7 @@ export function gallery(stage: HTMLElement) {
         const { exhibit } = await import('./exhibit')
         model = exhibit(canvas)
         const resize = () => {
-          if (!model) return
+          if (!model || !stage.clientWidth) return
           model.resize(stage.clientWidth, stage.clientHeight, Math.min(devicePixelRatio, 1.6))
           render()
         }
@@ -112,6 +113,9 @@ export function gallery(stage: HTMLElement) {
     if (audio && audio.state !== 'closed') void audio.close().catch((err) => console.warn(err))
     audio = undefined
     const next = b.dataset.piece as Exhibit
+    dialog
+      .querySelectorAll<HTMLElement>('[data-story]')
+      .forEach((el) => (el.hidden = el.dataset.story !== next))
     buttons.forEach((v) => v.setAttribute('aria-pressed', String(b === v)))
     root.classList.toggle('focused', next !== 'overview')
     tools.hidden = next === 'overview'
@@ -141,6 +145,19 @@ export function gallery(stage: HTMLElement) {
     )
   }
   buttons.forEach((b) => (b.onclick = (e) => void choose(b, e.detail === 0)))
+  for (const pin of document.querySelectorAll<HTMLButtonElement>('[data-studio]')) {
+    pin.onclick = () => {
+      dialog.showModal()
+      const target = buttons.find((b) => b.dataset.piece === pin.dataset.studio)!
+      stage.style.cursor = 'progress'
+      void choose(target)
+    }
+  }
+  dialog.addEventListener('close', () => {
+    serial++
+    if (audio && audio.state !== 'closed') void audio.close().catch((err) => console.warn(err))
+    audio = undefined
+  })
   function pickAt(x: number, y: number) {
     const rect = stage.getBoundingClientRect()
     return model?.pick((x - rect.left) / rect.width, (y - rect.top) / rect.height)

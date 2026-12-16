@@ -23,7 +23,7 @@ export const work = [
   {
     slug: 'research',
     title: bi('Robot task completion', '機器人任務完成判斷'),
-    art: 'carry',
+    art: 'placement',
     short: research.question,
     area: bi('Robotics · Ongoing research', '機器人 · 研究進行中'),
   },

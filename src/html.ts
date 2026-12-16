@@ -1,6 +1,11 @@
 import { profile, type Lang } from '../content/profile'
 
 const paths = {
+  moon: 'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
+  sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
+  cube: 'm12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10',
+  music:
+    'M9 18V5l11-2v13M9 8l11-2M9 18a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0m11-2a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0',
   arrow: 'M5 12h14m-6-6 6 6-6 6',
   up: 'M12 19V5m-6 6 6-6 6 6',
   down: 'M12 4v16m-7-7 7 7 7-7',
@@ -64,7 +69,7 @@ export function footer(l: Lang) {
   <a class="back" href="#top" aria-label="${t('Back to top', '回到頂端')}">${icon('up')}</a></div>
  </footer>`
 }
-export function page(l: Lang, path: string, title: string, summary: string, body: string) {
+export function page(l: Lang, path: string, title: string, summary: string, body: string, version: string) {
   const t = switchLang(l)
   const canonical = profile.site + root(l) + path
   const documentTitle = title
@@ -85,7 +90,7 @@ export function page(l: Lang, path: string, title: string, summary: string, body
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(documentTitle)}</title>
 <meta name="description" content="${esc(summary)}">
-<meta name="theme-color" content="#101113">
+<meta name="theme-color" content="#09111e">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="canonical" href="${canonical}">
 <link rel="alternate" hreflang="en" href="${profile.site}/${path}">
@@ -97,9 +102,10 @@ export function page(l: Lang, path: string, title: string, summary: string, body
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css">
+${path ? '' : '<link rel="preload" as="image" href="/images/taipei.webp" fetchpriority="high">'}
+<link rel="stylesheet" href="/site.css?v=${version}">
 ${path ? '' : '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}
 <noscript><style>.puzzle,.menu,.byline .jump{display:none}.viewport{cursor:default}@media(max-width:760px){.top{height:auto;flex-wrap:wrap;padding-block:var(--s3)}nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;padding:0;gap:var(--s1);background:none;flex-wrap:wrap}}</style></noscript>
-<script type="module" src="/app.js"></script>
-</head><body>${header(l, path)}<main id="main">${body}</main>${footer(l)}</body></html>`
+<script type="module" src="/app.js?v=${version}"></script>
+</head><body class="${path ? 'case' : 'home'}">${header(l, path)}<main id="main">${body}</main>${footer(l)}</body></html>`
 }

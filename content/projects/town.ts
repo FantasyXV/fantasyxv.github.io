@@ -2,7 +2,7 @@ import { bi } from '../profile'
 import type { Project } from './index'
 export const town: Project = {
   slug: 'ai-town',
-  art: 'town',
+  art: 'lantern-town',
   demo: 'memory',
   title: bi('AI Town', 'AI 小鎮'),
   area: bi('Unity · Autonomous agents', 'Unity · 自主代理人'),

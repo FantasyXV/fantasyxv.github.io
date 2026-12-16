@@ -212,6 +212,7 @@ nav a,
   gap: var(--s7);
 }
 .language {
+  white-space: nowrap;
   font-size: var(--sm);
   color: var(--ink-2);
   font-weight: var(--bold);
@@ -247,20 +248,33 @@ nav a,
   display: none;
 }
 .hero {
-  display: grid;
-  grid-template-columns: 46% 54%;
-  align-items: center;
+  isolation: isolate;
   position: relative;
-  padding-block: var(--s9) var(--s10);
+  display: grid;
+  align-items: center;
+  overflow: clip;
+  background: var(--dusk);
+  min-height: var(--studio);
+}
+.hero > .wrap {
+  padding-block: calc(var(--bar) + var(--s8)) var(--s10);
+  z-index: 1;
+  pointer-events: none;
 }
 .intro {
-  z-index: 1;
-  position: relative;
-  pointer-events: none;
-  padding-block: var(--s7);
+  width: 41%;
 }
-.intro > * {
+.intro > :not(.affiliation, .hero-links),
+.intro a,
+.affiliation > div {
   pointer-events: auto;
+}
+.affiliation > div {
+  width: fit-content;
+}
+.intro h1 {
+  word-spacing: var(--name-gap);
+  width: max-content;
 }
 .identity {
   gap: var(--s4);
@@ -270,17 +284,23 @@ nav a,
   line-height: var(--snug);
   color: var(--ink-2);
 }
-.identity:before {
+.identity .mono {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  color: var(--ink-2);
+}
+.identity .mono:before {
   content: '';
   width: var(--s8);
-  height: var(--ring);
+  height: var(--hair);
   background: var(--accent);
 }
 .intro h1 {
-  word-spacing: 0.044em;
   font-size: var(--name);
+  letter-spacing: var(--display-track);
   font-weight: var(--bold);
-  margin-block: var(--s3) var(--s6);
+  margin-block: var(--s3) var(--s5);
   white-space: nowrap;
 }
 .lead {
@@ -290,15 +310,17 @@ nav a,
   color: var(--ink-2);
 }
 .intro .lead {
-  max-width: 24em;
+  max-width: 21.5em;
   text-wrap: balance;
-  letter-spacing: -0.018em;
+  font-size: var(--note);
+  line-height: var(--hero-line);
+  letter-spacing: var(--gentle);
 }
 .affiliation {
-  margin-block: var(--s7);
+  margin-block: var(--s6);
   font-size: var(--sm);
   font-weight: var(--medium);
-  color: var(--ink-3);
+  color: var(--ink-2);
   line-height: 1.65;
 }
 .affiliation > div,
@@ -486,10 +508,6 @@ footer {
   object-fit: cover;
   transition: transform var(--sweep) var(--ease);
 }
-.cover.carry img {
-  object-fit: contain;
-  mix-blend-mode: lighten;
-}
 .project:hover img {
   transform: scale(1.045);
 }
@@ -573,12 +591,8 @@ details[open] summary > .icon {
 .split h2 + p {
   margin-top: var(--s6);
 }
-.geneva {
-  margin-top: var(--s7);
-  max-width: var(--board);
-}
 .geneva > div {
-  aspect-ratio: 1.28;
+  aspect-ratio: 1.43;
   position: relative;
   overflow: hidden;
   border-radius: var(--frame);
@@ -587,7 +601,7 @@ details[open] summary > .icon {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 135%;
+  width: 136%;
   max-width: none;
   transform: translate(-50%, -50%) rotate(90deg) translateX(-5%);
 }
@@ -679,11 +693,11 @@ figure:not(.machine) figcaption {
 }
 .stone.black:after,
 .empty:not(:disabled):hover:after {
-  background: radial-gradient(ellipse at 38% 24%, #525359, var(--well) 64%);
+  background: var(--stone);
   border: var(--hair) solid var(--edge);
 }
 .stone.white:after {
-  background: radial-gradient(ellipse at 38% 24%, white, #e1e0d9 60%, #9b9d9e);
+  background: var(--shell);
 }
 .goban .played:after {
   background: var(--well);
@@ -718,7 +732,7 @@ footer {
 .contact-link {
   min-height: var(--hit);
   gap: var(--s3);
-  font-size: var(--section);
+  font-size: var(--contact);
   font-weight: var(--medium);
   letter-spacing: var(--heading);
   line-height: var(--tight);
@@ -772,8 +786,8 @@ footer {
     width: 108%;
     margin-left: -3%;
   }
-  .hero {
-    padding-block: var(--s9);
+  .intro {
+    width: 40%;
   }
   .hero-links {
     gap: var(--s3);
@@ -827,12 +841,11 @@ footer {
     display: grid;
     gap: var(--s2);
   }
-  .hero {
-    display: block;
-    padding-block: var(--s7) var(--s7);
+  .hero > .wrap {
+    padding-block: var(--s2) var(--s8);
   }
   .intro {
-    padding: 0;
+    width: 100%;
   }
   .intro h1 {
     margin-block: var(--s2) var(--s4);
@@ -863,9 +876,7 @@ footer {
   .projects {
     padding-top: var(--s7);
   }
-  .section-head h2 {
-    font-size: var(--title);
-  }
+
   .collection,
   .more,
   .split,
@@ -914,14 +925,12 @@ footer {
   .goban {
     width: min(100%, var(--board));
   }
-  .geneva {
-    max-width: none;
-  }
+
   .academic {
     justify-self: start;
   }
   .contact-link {
-    font-size: clamp(1.125rem, 6.1vw, 2rem);
+    font-size: var(--mail);
     gap: var(--s2);
   }
   .base {
@@ -954,12 +963,16 @@ footer {
   }
 }
 @media (max-width: 358px) {
+  .top,
+  .actions {
+    gap: var(--s2);
+  }
+  .header-contact {
+    padding-inline: var(--s2);
+  }
   .hero .btn {
     padding-inline: var(--s2);
     font-size: var(--xs);
-  }
-  .actions {
-    gap: var(--s3);
   }
 }
 .collection.rows {

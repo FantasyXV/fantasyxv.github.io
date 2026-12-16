@@ -32,5 +32,10 @@ export function routeMap(l: Lang) {
 export function photo(file: string, alt: string, kind: string, l: Lang) {
   const t = switchLang(l)
   return `<div class="photo ${kind}"><img loading="lazy" src="/images/${file}" alt="${esc(alt)}">
- <button class="expand" hidden aria-label="${t('Enlarge photo', '放大圖片')}" title="${t('Enlarge', '放大')}">${icon('expand')}</button></div>`
+ <a href="/images/${file}" class="expand" data-photo aria-label="${t('Enlarge photo', '放大圖片')} · ${esc(alt)}" title="${t('Enlarge', '放大')}"><span>${icon('expand')}</span></a></div>`
+}
+export function medal(l: Lang) {
+  const t = switchLang(l)
+  return `<figure class="gold-photo">${photo('geneva-gold.jpg', t('Our Geneva gold medal beside the diploma for the Mandarin pronunciation system.', '中文發音矯正系統的日內瓦發明展金牌與獎狀。'), 'gold', l)}
+    <figcaption>${t('Geneva gold medal', '日內瓦發明展金牌')}</figcaption></figure>`
 }

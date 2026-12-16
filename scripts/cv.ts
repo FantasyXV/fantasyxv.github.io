@@ -58,28 +58,30 @@ function cv(l: Lang) {
 function social(l: Lang) {
   const t = switchLang(l)
   return `<!doctype html><html lang="${t('en', 'zh-Hant')}"><style>${font}
- body{width:1200px; height:630px;background:#101113;color:#f3f2ee;padding:72px;overflow:hidden;position:relative}
- main{position:relative;z-index:1;width:530px}h1{font-size:79px;letter-spacing:-.055em;line-height:1.1;margin-bottom:28px}p{font-size:26px;font-weight:540;max-width:450px;line-height:1.5;text-wrap:balance}
- .robot{position:absolute;width:720px;right:-30px;top:23px;mask-image:linear-gradient(90deg,transparent,black 15%,black 90%,transparent)}
- .tag{font-size:24px;color:#ff804c;letter-spacing:.1em;margin:110px 0 16px}
- .url{position:absolute;bottom:58px;left:72px;color:#afb1b7;font-size:20px}</style>
- <body><img class="robot" src="${origin}/images/overview.webp"><main><img width="59" src="${origin}/favicon.svg">
- <div class="tag">${t(p.name.zh, p.name.en)}</div><h1>${p.name[l]}</h1><p>${t('Speech AI, robotics, factory simulation and virtual worlds', '國立臺灣科技大學<br>智慧製造科技研究所')}</p></main>
+ body{width:1200px; height:630px;background:#071220 url("${origin}/images/taipei.webp") center / cover no-repeat;color:#fffaf1;padding:68px;overflow:hidden;position:relative}
+ body:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,13,24,.82) 10%,rgba(4,13,24,.76) 37%,transparent 58%),linear-gradient(0deg,rgba(4,13,24,.75),transparent 30%)}
+ main{position:relative;width:540px}h1{font-size:80px;font-weight:650;letter-spacing:-.055em;word-spacing:.065em;line-height:1.1;margin-bottom:28px}p{font-size:25px;font-weight:530;max-width:410px;line-height:1.5;text-wrap:balance}
+ .tag{font-size:22px;color:#ffb388;letter-spacing:.08em;margin:89px 0 16px}
+ .url{position:absolute;bottom:58px;left:68px;color:#d4dbe4;font-size:20px}</style>
+ <body><main><img width="56" src="${origin}/favicon.svg">
+ <div class="tag">${t(p.name.zh, p.name.en)}</div><h1>${p.name[l]}</h1><p>${t('Speech AI, robotics, factory simulation and virtual worlds', '語音 AI、機器人、工廠模擬與虛擬世界')}</p></main>
  <span class="url">${p.site.replace('https://', '')}</span></body></html>`
 }
 try {
   const page = await chrome.newPage({ viewport: { width: 1200, height: 630 } })
   await page.goto(origin + '/robots.txt')
   for (const l of ['en', 'zh'] as Lang[]) {
-    const path = pdf(l)
-    await page.setContent(cv(l))
-    await page.evaluate(() => document.fonts.ready)
-    const bottom = await page.locator('main').evaluate((el) => el.getBoundingClientRect().bottom)
-    if (bottom > 1091) throw new Error('CV exceeds print area: ' + bottom)
-    console.log('Content ends at', bottom, 'of 1122 px')
-    mkdirSync('dist/documents', { recursive: true })
-    await page.pdf({ path: 'public' + path, preferCSSPageSize: true, printBackground: true, tagged: true })
-    copyFileSync('public' + path, 'dist' + path)
+    if (!process.argv.includes('--social-only')) {
+      const path = pdf(l)
+      await page.setContent(cv(l))
+      await page.evaluate(() => document.fonts.ready)
+      const bottom = await page.locator('main').evaluate((el) => el.getBoundingClientRect().bottom)
+      if (bottom > 1091) throw new Error('CV exceeds print area: ' + bottom)
+      console.log('Content ends at', bottom, 'of 1122 px')
+      mkdirSync('dist/documents', { recursive: true })
+      await page.pdf({ path: 'public' + path, preferCSSPageSize: true, printBackground: true, tagged: true })
+      copyFileSync('public' + path, 'dist' + path)
+    }
     await page.setContent(social(l))
     await page.evaluate(() => document.fonts.ready)
     const og = '/images/social-' + l + '.jpg'

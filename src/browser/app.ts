@@ -2,8 +2,12 @@ import './extras'
 import { switchLang } from '../html'
 import { attachDemo } from './demos'
 import { gallery } from './gallery'
+import { studioWindow } from './window'
 const desk = document.querySelector<HTMLElement>('[data-gallery]')
-if (desk) gallery(desk)
+if (desk) {
+  gallery(desk)
+  studioWindow()
+}
 const demo = document.querySelector<HTMLElement>('[data-demo]')
 if (demo) attachDemo(demo, document.documentElement.lang === 'en' ? 'en' : 'zh')
 const t = switchLang(document.documentElement.lang === 'en' ? 'en' : 'zh')

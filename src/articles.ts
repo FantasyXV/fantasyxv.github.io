@@ -1,4 +1,4 @@
-import { photo } from './extras'
+import { medal, photo } from './extras'
 import { profile, type Lang } from '../content/profile'
 import { projects, work, type Project } from '../content/projects'
 import { references } from '../content/recognition'
@@ -28,9 +28,9 @@ function evidence(l: Lang, project: Project) {
  <p>${t('Higher scores mean closer matches. These are the groups reported in our 2025 project study. The table does not specify the recording count for each group.', '分數越高，表示辨識結果越接近原句。分組和數值取自 2025 年專題報告，表中未列各組錄音筆數。')}</p>
  <div class="text-links">${outside(references.report, t('Project report (PDF)', '專題報告（PDF）'))}${outside(references.patent, t('Patent I928950', '專利 I928950'))}</div></div>
  </div>
- <div class="story"><h2>${t('Taking it to Geneva', '帶著作品到日內瓦')}</h2>
+ <div class="story proof">${medal(l)}<div><h2>${t('Taking it to Geneva', '帶著作品到日內瓦')}</h2>
  <div><p>${t('I presented the system in English to international judges. Our team received a gold medal and the Award for Outstanding Innovation. New Taipei City later recognized me individually for the team’s gold medal.', '我在日內瓦以英文向國際評審介紹系統，團隊獲得金牌與香港特別獎。回臺後，我也因這面金牌獲新北市政府頒發個人獎狀。')}</p>
- <div class="text-links"><a href="${root(l)}#recognition">${t('Exhibition photo and honors', '展覽照片與獲獎紀錄')} ${icon('arrow')}</a></div></div></div>`
+ <div class="text-links"><a href="${root(l)}#recognition">${t('Exhibition photos and honors', '展覽照片與獲獎紀錄')} ${icon('arrow')}</a></div></div></div></div>`
   if (project.demo === 'line')
     return `<figure class="recording"><video controls playsinline poster="/images/shift.jpg" preload="metadata" width="1440" height="900" aria-label="${t('Digital Twin Factory shift recording', '數位分身工廠班次操作影片')}" src="/media/shift.mp4">
    <track kind="captions" src="/media/shift-en.vtt" srclang="en" label="English" ${t('default', '')}>
@@ -41,9 +41,9 @@ function evidence(l: Lang, project: Project) {
 export function article(l: Lang, p: Project) {
   const t = switchLang(l)
   return `<article class="article wrap">
- ${back(l)}<header class="paper-head"><span class="mono">${p.area[l]}</span><h1>${p.title[l]}</h1>
+ ${back(l)}<div class="case-intro"><header class="paper-head"><span class="mono">${p.area[l]}</span><h1>${p.title[l]}</h1>
  <p class="lead">${p.intro[l]}</p><div class="byline"><span>${p.role[l]}</span><span>${p.tools}</span>${p.demo ? `<a class="jump" href="#demo">${t('Try the demo', '互動示範')} ${icon('down')}</a>` : ''}</div></header>
- <div class="banner"><img src="/images/${p.art}.webp" alt="" width="1400" height="720"></div>
+ <div class="banner" style="view-transition-name:art-${p.slug}"><img src="/images/${p.art}.webp" alt="" width="1774" height="887" fetchpriority="high"></div></div>
  ${p.story
    .map(
      (s, i) => `${i === 1 && p.demo ? lab(l, p.demo) : ''}

@@ -2,7 +2,7 @@ import { bi } from '../profile'
 import type { Project } from './index'
 export const speech: Project = {
   slug: 'chinese-pronunciation-master',
-  art: 'speech',
+  art: 'voice-room',
   demo: 'tones',
   title: bi('Chinese Pronunciation Master', '中文語音大師'),
   area: bi('Speech AI · Geneva gold medal', '語音 AI · 日內瓦金牌'),
