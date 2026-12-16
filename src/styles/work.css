@@ -246,6 +246,9 @@
   inset: 0;
   background: linear-gradient(to bottom, var(--wash), var(--tint) 63%, var(--console-deep));
 }
+.plate-art:has(.bench-sampler .waiting-for-art:not([hidden])) .plate-photo:after {
+  opacity: 0.22;
+}
 .bench-sampler {
   pointer-events: none;
   grid-area: 1/1;
@@ -431,7 +434,8 @@
 }
 .rows .plate .read-case,
 .rows .plate .plate-photo:after,
-.rows .plate-art :not(.plate-photo, .plate-photo img),
+.rows .plate-art > :not(.plate-photo),
+.rows .plate-art .monitor,
 .rows .plate p {
   display: none;
 }
@@ -630,8 +634,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .edition .plate-photo img {
-    transition: transform var(--fade) var(--ease);
+  .plate-photo img {
+    transition:
+      opacity var(--smooth),
+      transform var(--fade) var(--ease);
   }
   .edition .plate-photo:hover img {
     transform: scale(1.03);

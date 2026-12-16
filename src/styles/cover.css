@@ -23,6 +23,17 @@
   pointer-events: none;
   overflow: hidden;
 }
+.underprint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+img.waiting-for-art {
+  opacity: 0;
+}
 .cover-art img {
   height: 100%;
   width: 100%;
@@ -183,6 +194,8 @@
   align-items: center;
 }
 .next-picture {
+  position: relative;
+  isolation: isolate;
   display: block;
   aspect-ratio: 1.65;
   overflow: hidden;
@@ -208,7 +221,7 @@
   stroke-width: 1;
   transition: transform var(--smooth) var(--ease);
 }
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .next:hover .next-picture img {
     transform: scale(1.055);
   }

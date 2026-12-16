@@ -1,3 +1,4 @@
+import { coverDrawing } from '../prints'
 import { work, type Project } from '../../content/projects'
 import type { Lang } from '../../content/profile'
 import { icon, root, switchLang, url } from '../html'
@@ -16,7 +17,7 @@ export function cover(l: Lang, p: Project) {
   const [go, read] = actions[p.demo]
   const film = p.demo === 'line'
   return `<div class="cover cover-${p.demo}">
-  <div class="cover-art" style="view-transition-name:art-${p.slug}"><img alt="" src="/images/${p.art}.webp" width="1774" height="887" fetchpriority="high"></div>
+  <div class="cover-art" style="view-transition-name:art-${p.slug}">${coverDrawing(p.art)}<img alt="" src="/images/${p.art}.webp" width="1774" height="887" fetchpriority="high"></div>
   <div class="wrap cover-copy">
     ${back(l)}
     <header class="opening">
@@ -45,7 +46,7 @@ export function next(l: Lang, slug: string) {
   const p = work[(work.findIndex((p) => p.slug === slug) + 1) % work.length]
   return `<div class="wrap next-wrap">
   <a class="next" href="${url(l, p.slug)}">
-   <span class="next-picture"><img src="/images/${p.art}.webp" width="1774" height="887" loading="lazy" alt=""></span>
+   <span class="next-picture">${coverDrawing(p.art)}<img src="/images/${p.art}.webp" width="1774" height="887" loading="lazy" alt=""></span>
    <div><span class="field">${t('Next project', '下一個作品')}</span><h2>${p.title[l]}</h2></div>
    ${icon('arrow')}
   </a>

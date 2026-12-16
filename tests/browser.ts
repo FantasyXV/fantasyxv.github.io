@@ -459,6 +459,7 @@ try {
   watch(phone)
   const artRequests: string[] = []
   phone.on('request', (r) => artRequests.push(new URL(r.url()).pathname))
+  await phone.route('**/images/placement.webp', (r) => r.abort())
   await phone.route('**/images/taipei.webp', (r) => r.abort())
   await phone.goto(url)
   await phone.locator('.plate-art.in-view').first().waitFor()
@@ -474,6 +475,14 @@ try {
     .first()
     .evaluate((img: HTMLImageElement) => img.decode())
   assert.ok(artRequests.includes('/images/lantern-town.webp'))
+  const scene = phone.locator('.edition').first()
+  await scene.scrollIntoViewIfNeeded()
+  await scene.locator('.underprint:visible').waitFor()
+  await phone.waitForFunction(() => {
+    const img = document.querySelector<HTMLImageElement>('.edition img')!
+    return img.complete && !img.naturalWidth && getComputedStyle(img).opacity === '0'
+  })
+  await phone.unroute('**/images/placement.webp')
   await phone.unroute('**/images/taipei.webp')
   await phone.reload()
   await phone.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))

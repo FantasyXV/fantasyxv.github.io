@@ -9,6 +9,12 @@ import { switchLang } from '../html'
 import { attachDemo, connectFilm } from './demos'
 import { gallery } from './gallery'
 import { studioWindow } from './window'
+// Keep the ink drawing visible while a large cover downloads, or if it fails.
+for (const image of document.querySelectorAll<HTMLImageElement>('.underprint + img, .bench-sampler img')) {
+  if (image.naturalWidth) continue
+  image.classList.add('waiting-for-art')
+  image.onload = () => image.classList.remove('waiting-for-art')
+}
 const desk = document.querySelector<HTMLElement>('[data-gallery]')
 if (desk) {
   gallery(desk)

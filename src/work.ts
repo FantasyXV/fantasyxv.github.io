@@ -2,6 +2,7 @@ import { work } from '../content/projects'
 import { tones } from '../content/demos'
 import type { Lang } from '../content/profile'
 import { icon, switchLang, url } from './html'
+import { coverDrawing } from './prints'
 import { playFilm, reel } from './reel'
 import { tonePath } from './models'
 
@@ -74,7 +75,7 @@ function plate(l: Lang, p: (typeof work)[number], i: number) {
   return `<article class="plate ${feature ? 'feature' : 'edition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}">
     <div class="plate-art">
       <a class="plate-photo" href="${href}" aria-label="${p.title[l]}" style="view-transition-name:art-${p.slug}">
-        <img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy" fetchpriority="low">${speech ? monitor() : ''}
+        ${coverDrawing(p.art)}<img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy" fetchpriority="low">${speech ? monitor() : ''}
       </a>
       ${speech ? toneSampler(l) : factory ? benchSampler(l) : ''}
     </div>
