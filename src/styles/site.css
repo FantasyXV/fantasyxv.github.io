@@ -468,7 +468,6 @@ nav a,
 footer {
   border-top: var(--outline);
 }
-.awards p,
 .school p {
   font-size: var(--sm);
   color: var(--ink-3);
@@ -517,45 +516,13 @@ details[open] summary > .icon {
 .split h2 + p {
   margin-top: var(--s6);
 }
-.geneva > div {
-  aspect-ratio: 1.43;
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--frame);
-}
-.geneva img {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 136%;
-  max-width: none;
-  transform: translate(-50%, -50%) rotate(90deg) translateX(-5%);
-}
-.geneva figcaption,
 figure:not(.machine) figcaption {
   padding-top: var(--s3);
 }
-.awards {
-  list-style: none;
-  padding: 0;
-}
-.awards li {
-  display: grid;
-  gap: var(--s7);
-  grid-template-columns: auto 1fr;
-  padding-block: var(--s5);
-  border-bottom: var(--outline);
-  align-items: baseline;
-}
-.awards li:first-child {
-  padding-top: 0;
-}
-.awards h3,
 .school h3 {
   font-size: var(--lead);
   letter-spacing: -0.02em;
 }
-.awards p,
 .school p {
   margin-top: var(--s1);
 }
@@ -794,9 +761,6 @@ footer {
   footer {
     grid-template-columns: 1fr;
     gap: var(--s8);
-  }
-  .awards li {
-    gap: var(--s4);
   }
   .puzzle {
     justify-self: start;

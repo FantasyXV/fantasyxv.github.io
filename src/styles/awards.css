@@ -1,0 +1,271 @@
+/* The paintings set the location. Only the two exhibition photos are prints. */
+.recognition {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: var(--spread);
+}
+.lake {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: var(--lake);
+}
+.lake img,
+.lake:after {
+  width: 100%;
+  height: 100%;
+}
+.lake img {
+  object-fit: cover;
+  object-position: 69% 62%;
+}
+.lake:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--paper), transparent 30%),
+    linear-gradient(90deg, var(--tint), var(--wash) 45%, transparent 66%);
+}
+.honors-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: start;
+  min-height: calc(var(--lake) * 0.7);
+  gap: var(--s5);
+  padding-block: var(--spread) var(--s6);
+}
+.honors-head h2 {
+  font-size: var(--feature);
+}
+.honors-head p {
+  max-width: min(39ch, 44vw);
+  line-height: var(--hero-line);
+  font-size: var(--lead);
+  font-weight: var(--medium);
+  color: var(--ink);
+  letter-spacing: var(--gentle);
+}
+.honors-head .mono,
+.honors-head a,
+.awards .mono {
+  color: var(--lamp);
+}
+.honors-head a {
+  text-decoration: underline;
+  text-decoration-thickness: var(--hair);
+  text-underline-offset: var(--s1);
+}
+.honors-head a:hover {
+  color: var(--lit);
+}
+.honors-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--column);
+}
+.photos {
+  display: grid;
+  align-items: start;
+  margin-top: var(--s8);
+}
+.photos :is(.gold-photo, .geneva) {
+  grid-area: 1/1;
+  background: var(--sheet);
+  padding: var(--photo-border);
+  box-shadow: var(--print-shadow);
+  transition: transform var(--sweep) var(--lift);
+}
+.photos .gold-photo {
+  width: 65%;
+  transform: rotate(-4deg);
+}
+.photos .geneva {
+  margin-top: 48%;
+  width: 50%;
+  justify-self: end;
+  transform: rotate(4deg);
+}
+.photos :is(.photo, img) {
+  border-radius: 0;
+}
+.photos .photo {
+  aspect-ratio: 3/4;
+  overflow: hidden;
+}
+.photos .expo img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 133.13%;
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.photos .gold .expand span {
+  left: var(--s3);
+  right: auto;
+}
+.photos figcaption {
+  display: none;
+}
+.photos .expand:focus-visible {
+  outline-offset: calc(-1 * var(--s1));
+  outline-color: var(--burnish);
+}
+.photos .expand span {
+  border-radius: var(--circle);
+  border: var(--halo);
+}
+.awards {
+  margin-top: calc(var(--lake) * 0.28);
+  padding: 0;
+  list-style: none;
+}
+.awards li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--s6);
+  padding-block: var(--s5);
+}
+.awards li + li {
+  border-top: var(--outline);
+}
+.awards .mono {
+  letter-spacing: var(--gentle);
+  font-size: var(--sm);
+}
+.awards .same-year {
+  opacity: 0;
+}
+.awards h3 {
+  font: var(--book-weight) var(--award-type)/var(--printed) var(--book);
+  letter-spacing: var(--book-heading);
+}
+.awards .icon {
+  width: var(--s4);
+  height: var(--s4);
+  vertical-align: baseline;
+  color: var(--lamp);
+  transition: transform var(--smooth) var(--ease);
+}
+.awards p {
+  margin-top: var(--s2);
+  font-size: var(--sm);
+  color: var(--ink-2);
+  line-height: var(--hero-line);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .honors-grid:has(.awards li:first-child:is(:hover, :focus-within)) .gold-photo,
+  .photos .gold-photo:is(:hover, :focus-within) {
+    transform: rotate(-1deg) translate(-3%, -3%);
+  }
+  .honors-grid:has(.awards li:nth-child(2):is(:hover, :focus-within)) .geneva,
+  .photos .geneva:is(:hover, :focus-within) {
+    transform: rotate(1deg) translate(3%, -2%);
+  }
+}
+@media (max-width: 1150px) {
+  .honors-grid {
+    gap: var(--span);
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+  .honors-head {
+    gap: var(--s4);
+  }
+  .awards li {
+    padding-block: var(--s4);
+    gap: var(--s4);
+  }
+  .photos .gold-photo {
+    width: 69%;
+  }
+  .photos .geneva {
+    width: 54%;
+    margin-top: 51%;
+  }
+}
+@media (max-width: 960px) {
+  .honors-grid {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+  .photos .gold-photo {
+    width: 84%;
+  }
+  .photos .geneva {
+    width: 74%;
+    margin-top: 79%;
+  }
+  .awards h3 {
+    font-size: var(--title);
+  }
+  .awards li {
+    gap: var(--s3);
+  }
+}
+@media (max-width: 760px) {
+  .recognition {
+    --lake: clamp(15rem, 55vw, 23.5rem);
+  }
+  .lake img {
+    object-position: 73% 58%;
+  }
+  .lake:after {
+    background: linear-gradient(to top, var(--paper), transparent 35%);
+  }
+  .honors-head {
+    padding-top: calc(var(--lake) * 0.935);
+    padding-bottom: 0;
+    gap: var(--s4);
+  }
+  .honors-head p {
+    max-width: var(--caption);
+    font-size: var(--body);
+  }
+  .honors-head h2 {
+    font-size: var(--feature);
+  }
+  .honors-grid {
+    display: block;
+  }
+  .photos {
+    display: flex;
+    margin-block: var(--s7) var(--s6);
+    gap: var(--s3);
+    justify-content: center;
+  }
+  .photos .gold-photo,
+  .photos .geneva {
+    width: 46%;
+    margin: 0;
+  }
+  .photos .geneva {
+    margin-top: 8%;
+  }
+  .photos .expand span {
+    width: var(--s7);
+    height: var(--s7);
+    right: var(--s2);
+    bottom: var(--s2);
+  }
+  .photos .gold .expand span {
+    left: var(--s2);
+  }
+  .awards {
+    margin-top: 0;
+  }
+  .awards h3 {
+    font-size: var(--award-type);
+    text-wrap: initial;
+  }
+  .awards li {
+    gap: var(--s4);
+    padding-block: var(--s5);
+  }
+  .awards p {
+    margin-top: var(--s1);
+  }
+}

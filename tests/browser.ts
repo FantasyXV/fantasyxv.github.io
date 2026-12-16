@@ -76,6 +76,29 @@ async function layout(p: Page, l: Lang) {
             })
             .map((el) => el.getAttribute('aria-label') || el.textContent),
         )
+        const visibleMedal = await p.locator('.photos .gold img').evaluate((img) => {
+          img.scrollIntoView({ block: 'center', behavior: 'instant' })
+          const r = img.getBoundingClientRect()
+          const matrix = new DOMMatrix(getComputedStyle(img.closest('figure')!).transform)
+          const w = img.clientWidth,
+            h = img.clientHeight
+          // Check the whole medal against the foreground print and its open control.
+          for (let i = 0; i < 24; i++) {
+            const a = (i * Math.PI) / 12
+            const point = matrix.transformPoint(
+              new DOMPoint(w * (0.3795 + 0.095 * Math.cos(a)), -0.0742 * h + 0.095 * w * Math.sin(a)),
+            )
+            if (
+              !document
+                .elementFromPoint(r.x + r.width / 2 + point.x, r.y + r.height / 2 + point.y)
+                ?.closest('.gold')
+            )
+              return false
+          }
+          return true
+        })
+        if (!visibleMedal) errors.push(path + ' @' + width + ' medal covered')
+        await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
         if (blocked.length) errors.push(path + ' @' + width + ' unreachable ' + blocked.join(','))
       }
       if (width === 390 || width === 1440) await audit(p, path + ':' + width)

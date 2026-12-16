@@ -82,16 +82,21 @@ export function home(l: Lang) {
  </div>${collectionStage(l)}${piano(l)}
  ${gallery(l)}
  ${sketchbook(l)}
- <section class="recognition wrap" id="recognition">
-   <div class="honors-head"><h2>${t('Recognition', '獲獎與肯定')}</h2>
-    <p>${t('I led the three-student team behind', '我帶領三人團隊開發')} <a href="${url(l, work[0].slug)}">${work[0].title[l]}</a>${t(' and presented our work to the judges in Geneva.', '，並在日內瓦向評審介紹我們的研究。')}</p></div>
-   <div class="honors-grid"><div class="photos">
+ <section class="recognition" id="recognition">
+   <div class="lake"><img width="2172" height="724" loading="lazy" src="/images/lake-geneva.webp" alt=""></div>
+   <div class="honors-head wrap"><span class="mono">${t('Geneva, Switzerland · March 2026', '瑞士日內瓦 · 2026 年 3 月')}</span>
+    <h2>${t('Recognition', '獲獎與肯定')}</h2>
+    <p>${t('I led our three-person team and presented ', '我帶領三人團隊開發')}<a href="${url(l, work[0].slug)}">${work[0].title[l]}</a>${t(' to the judges in Geneva.', '，並在日內瓦向評審介紹我們的研究。')}</p></div>
+   <div class="honors-grid wrap"><div class="photos">
     ${medal(l)}
     <figure class="geneva">${photo('exhibit', 'expo', l)}
       <figcaption>${t('Innovation award', '傑出創新獎')}</figcaption></figure></div>
    <ol class="awards">${awards
      .map(
-       (a) => `<li><span class="mono">${a.date}</span>
+       (
+         a,
+         i,
+       ) => `<li><span class="mono ${i > 0 && awards[i - 1].date === a.date ? 'same-year' : ''}">${a.date}</span>
     <div><h3>${a.href ? outside(a.href, a.title[l]) : a.title[l]}</h3><p>${a.note[l]}</p></div></li>`,
      )
      .join('')}</ol></div>

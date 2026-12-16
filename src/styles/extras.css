@@ -4,6 +4,16 @@
 .photo img {
   border-radius: var(--radius);
 }
+.gold {
+  overflow: hidden;
+  background: var(--surface);
+}
+.gold img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+}
 .expand span {
   width: var(--hit);
   height: var(--hit);
