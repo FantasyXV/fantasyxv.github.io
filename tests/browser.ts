@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
+import { tryReel } from './reel-browser'
 import { tryPiano, tryTouchPiano } from './piano-browser'
 import { tryGallery, tryPosters } from './gallery-browser'
 import { tryGo } from './go-browser'
@@ -208,6 +209,7 @@ async function interactions(p: Page, l: Lang) {
   await p.waitForURL('**/#contact')
   await p.locator('a.back').click()
   assert.ok(p.url().endsWith('#top'))
+  await tryReel(p, l, url, audit)
   const dl = p.waitForEvent('download')
   await p.locator('.hero-links a[download]').click()
   const file = await dl
@@ -465,6 +467,7 @@ try {
   assert.ok(artRequests.includes('/images/medal-preview.jpg'))
   assert.ok(!artRequests.includes('/images/geneva-gold.jpg'))
   assert.ok(!artRequests.includes('/images/lantern-town.webp'))
+  assert.ok(!artRequests.some((path) => path.startsWith('/media/studio')))
   await phone.locator('.edition').last().scrollIntoViewIfNeeded()
   await phone
     .locator('.edition:last-child img:visible')

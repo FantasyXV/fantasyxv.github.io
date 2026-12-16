@@ -1,0 +1,297 @@
+/* The little pile of stills unfolds into seven stable project links. */
+.work-tools,
+.run-reel,
+.reel-top,
+.reel-top span,
+.filmstrip a,
+.filmstrip span {
+  display: flex;
+  align-items: center;
+}
+.work-tools {
+  gap: var(--pad);
+}
+.run-reel {
+  gap: var(--s2);
+  min-height: var(--disc);
+  padding-right: var(--pad);
+  position: relative;
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  white-space: nowrap;
+}
+.run-reel:after {
+  content: '';
+  position: absolute;
+  right: 0;
+  height: var(--s6);
+  border-right: var(--outline);
+}
+.run-reel > span:last-child {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  font-weight: var(--medium);
+}
+.frames {
+  position: relative;
+  display: block;
+  width: 6.125rem;
+  height: var(--hit);
+  margin-right: var(--s2);
+}
+.frames i,
+.filmstrip i {
+  display: block;
+  aspect-ratio: 16/9;
+  border-radius: var(--radius);
+  background: var(--surface) url('/media/chapters.jpg') var(--exposure) center / 700% 100% no-repeat;
+}
+.frames i {
+  height: 100%;
+  position: absolute;
+  top: 0;
+  border: var(--hair) solid var(--paper);
+  box-shadow: var(--lace);
+}
+.frames i:first-child {
+  --exposure: 0%;
+  transform: rotate(-9deg);
+}
+.frames i:nth-child(2) {
+  --exposure: calc(500%/6);
+  left: var(--s2);
+  transform: rotate(-2deg);
+}
+.frames i:last-child {
+  --exposure: calc(400%/6);
+  right: 0;
+  transform: rotate(5deg);
+  display: grid;
+  place-items: center;
+}
+.frames .icon {
+  background: var(--glass);
+  color: var(--lit);
+  width: var(--s7);
+  height: var(--s7);
+  padding: var(--s2);
+  border-radius: var(--circle);
+  border: var(--halo);
+}
+.run-reel:is(:hover, :focus-visible) .icon {
+  color: var(--on-accent);
+  background: var(--lamp);
+}
+.reel {
+  width: min(70rem, max(37rem, calc((94dvh - 14rem) * 16 / 9)));
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+.reel-top {
+  padding: var(--s2) var(--s3) var(--s2) var(--s5);
+  gap: var(--s5);
+}
+.reel-top .book {
+  font-size: var(--title);
+}
+.reel-top span + span {
+  font-size: var(--sm);
+  color: var(--ink-3);
+  gap: var(--s2);
+}
+.reel .dismiss {
+  position: static;
+  outline-offset: 0;
+  margin-left: auto;
+  background: none;
+  border: none;
+  flex-shrink: 0;
+}
+.reel .screen {
+  background: var(--midnight);
+}
+.reel video {
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+.reel video:focus-visible {
+  outline-offset: calc(-1 * var(--ring));
+}
+.reel .screen p {
+  padding: var(--s7);
+  color: var(--warning);
+}
+.filmstrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: var(--s5);
+  gap: var(--s3);
+}
+.filmstrip a {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s2);
+  font-size: var(--sm);
+  font-weight: var(--medium);
+  line-height: var(--snug);
+  color: var(--ink-2);
+}
+.filmstrip i {
+  width: 100%;
+  outline: var(--thin);
+  opacity: 0.84;
+}
+.filmstrip span {
+  gap: var(--s1);
+}
+.filmstrip .icon {
+  width: var(--s3);
+  height: var(--s3);
+}
+.filmstrip a[aria-current],
+.filmstrip a:is(:hover, :focus-visible) {
+  color: var(--active);
+}
+.filmstrip [aria-current] i,
+.filmstrip a:is(:hover, :focus-visible) i {
+  outline: var(--ring) solid var(--active);
+  opacity: 1;
+}
+@media (max-width: 940px) {
+  .view-toggle button {
+    padding: 0;
+  }
+  .view-toggle span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 760px) {
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .work-tools {
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--s1);
+  }
+  .run-reel {
+    padding: 0;
+  }
+  .run-reel:after {
+    display: none;
+  }
+}
+@media (max-width: 385px) {
+  .frames {
+    height: var(--s7);
+    width: 4.25rem;
+    margin-right: var(--s1);
+  }
+  .frames .icon {
+    width: var(--s6);
+    height: var(--s6);
+    padding: var(--s1);
+  }
+}
+@media (max-width: 920px), (max-height: 750px) {
+  .filmstrip {
+    padding: var(--s4);
+    gap: var(--s2);
+  }
+  .filmstrip a {
+    font-size: var(--xs);
+  }
+}
+@media (max-width: 760px), (max-height: 635px) {
+  .reel {
+    width: min(var(--narrow), max(19rem, calc((94dvh - 18rem) * 16 / 9)));
+  }
+  .filmstrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s4);
+    row-gap: var(--s1);
+  }
+  .filmstrip a {
+    flex-direction: row;
+    align-items: center;
+    min-height: var(--hit);
+    font-size: var(--sm);
+  }
+  .filmstrip i {
+    width: 30%;
+    flex-shrink: 0;
+  }
+  .filmstrip .icon {
+    margin-left: auto;
+  }
+  .filmstrip span {
+    flex: 1;
+  }
+  .reel-top {
+    gap: var(--s2);
+    padding-inline: var(--s4) var(--s2);
+  }
+  .reel-top span + span {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .filmstrip {
+    padding: var(--s3);
+  }
+  .filmstrip a {
+    font-size: var(--xs);
+  }
+}
+@media (max-width: 369px) {
+  .filmstrip .icon {
+    display: none;
+  }
+}
+/* Landscape phones get a vertical sequence next to the film. */
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 635px) {
+  .reel[open] {
+    width: calc((94dvh - 4.125rem) * 16 / 9 + 11.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11.5rem;
+    grid-template-rows: auto 1fr;
+  }
+  .reel-top {
+    padding-block: var(--s1);
+  }
+  .reel .screen {
+    display: grid;
+    align-items: center;
+    min-width: 0;
+  }
+  .filmstrip {
+    grid-area: 1 / 2 / 3 / 3;
+    border-left: var(--outline);
+    grid-template-columns: 100%;
+    gap: 0;
+    padding: var(--s2) var(--s3);
+  }
+  .filmstrip a {
+    min-height: min(var(--hit), 12dvh);
+    font-size: var(--xs);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .frames i,
+  .filmstrip i {
+    transition:
+      transform var(--smooth) var(--ease),
+      opacity var(--quick);
+  }
+  .run-reel:hover i:first-child {
+    transform: translate(-18%, -10%) rotate(-15deg);
+  }
+  .run-reel:hover i:last-child {
+    transform: translate(4%, 8%) rotate(7deg);
+  }
+  .filmstrip a:hover i {
+    transform: translateY(calc(-1 * var(--s1)));
+  }
+}

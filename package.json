@@ -11,6 +11,7 @@
     "start": "npm run build && npm run preview",
     "test": "tsx tests/check.ts",
     "browser": "tsx tests/browser.ts",
+    "film": "tsx scripts/reel/index.ts",
     "art": "tsx scripts/art.ts",
     "fonts": "tsx scripts/fonts.ts",
     "cv": "tsx scripts/cv.ts"

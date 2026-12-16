@@ -556,15 +556,8 @@
   .section-head h2 {
     font-size: var(--section);
   }
-  .view-toggle button {
-    padding: 0;
-  }
   .view-toggle {
     gap: 0;
-  }
-  .view-toggle span {
-    position: absolute;
-    clip-path: inset(50%);
   }
   .plate,
   .feature.factory-plate {

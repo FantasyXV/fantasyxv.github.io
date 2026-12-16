@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { profile, type Lang } from '../content/profile'
 import { page, root } from '../src/html'
 import { junction } from '../src/sketchbook/junction'
+import { captions } from '../src/reel'
 import { home } from '../src/home'
 import { article, researchPage } from '../src/articles'
 import { research } from '../content/research'
@@ -39,6 +40,7 @@ const css = [
   'line',
   'timing',
   'work',
+  'reel',
   'voice',
   'plan',
   'town',
@@ -83,6 +85,7 @@ const version = createHash('sha256')
   .digest('hex')
   .slice(0, 10)
 for (const l of ['en', 'zh'] as Lang[]) {
+  write('media/studio-' + l + '.vtt', captions(l))
   function add(path: string, title: string, desc: string, markup: string) {
     const location = root(l) + path
     links.push(profile.site + location)

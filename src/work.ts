@@ -2,6 +2,7 @@ import { work } from '../content/projects'
 import { tones } from '../content/demos'
 import type { Lang } from '../content/profile'
 import { icon, switchLang, url } from './html'
+import { playFilm, reel } from './reel'
 import { tonePath } from './models'
 
 function monitor() {
@@ -94,10 +95,11 @@ export function gallery(l: Lang) {
   return `<section class="projects paper" id="projects">
     <div class="wrap">
       <div class="section-head"><h2>${t('Selected work', '精選作品')}</h2>
+        <div class="work-tools">${playFilm(l)}
         <div class="view-toggle" role="group" aria-label="${t('Projects view', '作品檢視')}" hidden>
           <button data-view="grid" aria-pressed="true">${icon('pages')}<span>${t('Gallery', '圖輯')}</span></button>
           <button data-view="list" aria-pressed="false">${icon('list')}<span>${t('Index', '索引')}</span></button>
-        </div>
+        </div></div>
       </div>
       <div class="collection">
       ${work
@@ -110,5 +112,5 @@ export function gallery(l: Lang) {
         .join('')}</div>
       </div>
     </div>
-  </section>`
+  </section>${reel(l)}`
 }

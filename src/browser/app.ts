@@ -3,6 +3,7 @@ import { contact } from './contact'
 import { connectStudies } from '../sketchbook/controller'
 import { setupGo } from '../go/controller'
 import { setupRobot } from './motion'
+import { setupReel } from './reel'
 import { previews } from './previews'
 import { switchLang } from '../html'
 import { attachDemo, connectFilm } from './demos'
@@ -14,6 +15,7 @@ if (desk) {
   studioWindow()
   const l = document.documentElement.lang === 'en' ? 'en' : 'zh'
   previews(l)
+  setupReel()
   connectStudies(document.querySelector<HTMLElement>('.archive')!, l)
 }
 const demo = document.querySelector<HTMLElement>('[data-demo]')
