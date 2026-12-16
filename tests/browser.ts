@@ -14,7 +14,7 @@ import { tryPlan } from './plan-browser'
 import { tryEditor, tryShift } from './line-browser'
 import { work } from '../content/projects'
 import { pdf, url as route, root } from '../src/html'
-import type { Lang } from '../content/profile'
+import { profile, type Lang } from '../content/profile'
 
 const { server, url } = await preview()
 const chrome = await browser()
@@ -139,6 +139,41 @@ async function interactions(p: Page, l: Lang) {
     assert.ok(p.url().endsWith(to))
   }
   await p.locator('.header-contact').click()
+  assert.ok(p.url().endsWith('#contact'))
+  await p.locator('time[data-taipei]:visible').waitFor()
+  assert.match(await p.locator('time[data-taipei]').innerText(), /^\d{2}:\d{2}$/)
+  // Stub clipboard access so this check cannot overwrite a developer's clipboard.
+  await p.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        async writeText(value: string) {
+          if (document.body.dataset.denyCopy) throw new DOMException('Denied', 'NotAllowedError')
+          document.body.dataset.copied = value
+        },
+      },
+    })
+  })
+  for (const [i, address] of [profile.primary, profile.academic].entries()) {
+    const box = p.locator('.mailbox').nth(i)
+    assert.equal(await box.locator('a').getAttribute('href'), 'mailto:' + address)
+    await box.locator('button').click()
+    await box.locator('.copied').waitFor()
+    assert.equal(await p.locator('body').getAttribute('data-copied'), address)
+    assert.ok(await box.locator('[role=status]').innerText())
+  }
+  await p.evaluate(() => {
+    document.body.dataset.denyCopy = '1'
+  })
+  await p.locator('.mailbox button').first().click()
+  await p.waitForFunction((address) => window.getSelection()?.toString() === address, profile.primary)
+  assert.equal(
+    await p.locator('.copy-report').first().innerText(),
+    l === 'en' ? 'Copy manually' : '請手動複製',
+  )
+  await p.locator('.concert-link').click()
+  await p.locator('dialog.piano:visible').waitFor()
+  await p.keyboard.press('Escape')
   assert.ok(p.url().endsWith('#contact'))
   await p.locator('a.back').click()
   assert.ok(p.url().endsWith('#top'))
@@ -342,6 +377,8 @@ try {
   const basic = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } })
   await basic.goto(url)
   assert.ok(await basic.locator('nav').isVisible())
+  assert.equal(await basic.locator('footer [hidden]:visible').count(), 0)
+  assert.equal(await basic.locator('footer a[href^="mailto:"]:visible').count(), 2)
   assert.equal(await basic.locator('.project').count(), work.length)
   await basic.locator('label[for=show-routes]').click()
   assert.ok(await basic.locator('.route-map').isVisible())

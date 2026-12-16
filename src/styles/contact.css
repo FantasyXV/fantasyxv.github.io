@@ -1,0 +1,286 @@
+/* The same city as the opening desk, after sunset. */
+footer {
+  background: var(--midnight);
+}
+.skyline {
+  position: relative;
+  isolation: isolate;
+}
+.closing-art,
+.closing-art:after,
+.closing-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.closing-art {
+  z-index: -1;
+  max-width: var(--pan);
+  margin-inline: auto;
+}
+.closing-art img {
+  object-fit: cover;
+  object-position: 76% top;
+}
+.closing-art:after {
+  content: '';
+  background:
+    linear-gradient(to top, var(--midnight), var(--scrim) 17%, transparent 41%),
+    linear-gradient(90deg, var(--midnight), var(--tint) 26%, transparent 56%);
+}
+.case .skyline:after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--s7);
+  z-index: -1;
+  background: linear-gradient(180deg, var(--paper), transparent);
+}
+.invitation {
+  position: relative;
+  min-height: var(--closing);
+  padding-block: var(--spread);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.letterhead,
+.letterhead time,
+.mailbox > div,
+.mailbox button,
+.concert-link {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.letterhead {
+  font-size: var(--sm);
+  font-weight: var(--medium);
+}
+.letterhead time {
+  color: var(--lamp);
+  gap: var(--s2);
+  font-variant-numeric: tabular-nums;
+}
+.letterhead svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+  width: var(--symbol);
+  height: var(--symbol);
+}
+.invitation h2 {
+  font-size: var(--feature);
+  margin-block: var(--s5) var(--s7);
+}
+.mailbox + .mailbox {
+  margin-top: var(--s4);
+}
+.mailbox > span {
+  color: var(--ink-2);
+  font-size: var(--sm);
+  line-height: var(--snug);
+  font-weight: var(--medium);
+}
+.mailbox {
+  max-width: 100%;
+}
+.mailbox button {
+  flex-shrink: 0;
+}
+.mailbox > div {
+  position: relative;
+  gap: var(--s1);
+}
+.mailbox a {
+  display: inline-flex;
+  min-height: var(--hit);
+  align-items: center;
+  font-size: var(--mail);
+  overflow-wrap: anywhere;
+  letter-spacing: var(--gentle);
+  font-weight: var(--medium);
+  line-height: var(--snug);
+}
+.mailbox button {
+  color: var(--lamp);
+  min-height: var(--hit);
+  width: var(--hit);
+  justify-content: center;
+}
+.mailbox button .icon {
+  stroke-width: var(--stroke);
+}
+.mailbox .copied,
+.mailbox a:hover {
+  color: var(--lamp);
+}
+.mailbox a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: var(--hair);
+  text-underline-offset: var(--s1);
+}
+.mailbox button:not(.copied) .icon + .icon,
+.mailbox button.copied .icon:first-child {
+  display: none;
+}
+.copy-report:not(:empty) {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--s1) var(--s3);
+  border-radius: var(--radius);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.concert-link {
+  position: absolute;
+  right: 0;
+  bottom: var(--s8);
+  gap: var(--s4);
+  line-height: var(--snug);
+  font-weight: var(--medium);
+  font-size: var(--sm);
+  color: var(--lamp);
+}
+.concert-link strong {
+  display: block;
+  color: var(--ink);
+  font-size: var(--lead);
+  font-family: var(--book);
+  font-weight: var(--medium);
+}
+.concert-link:is(:hover, :focus-visible) {
+  color: var(--lamp);
+}
+.concert-link .icon {
+  width: var(--s4);
+  margin-left: var(--s1);
+  transition: transform var(--smooth) var(--ease);
+}
+.mini-piano {
+  display: flex;
+  width: var(--upright);
+  gap: var(--hair);
+  height: var(--hit);
+  border-top: var(--ring) solid var(--felt);
+  background: var(--well);
+}
+.mini-piano i {
+  position: relative;
+  flex: 1;
+  border-radius: 0 0 var(--hair) var(--hair);
+  background: var(--ink);
+  border-bottom: var(--ring) solid var(--edge);
+}
+.mini-piano i:not(:nth-child(3)):not(:nth-child(7)):not(:nth-child(8)):after {
+  content: '';
+  position: absolute;
+  right: -42%;
+  width: 78%;
+  height: 63%;
+  z-index: 1;
+  background: var(--key-dark);
+  border-bottom: var(--ring) solid var(--well);
+}
+.concert-link:is(:hover, :focus-visible) .icon {
+  transform: translateX(var(--s1));
+}
+.concert-link:is(:hover, :focus-visible) .mini-piano i:is(:first-child, :nth-child(3), :nth-child(5)) {
+  background: var(--active);
+  transform: translateY(var(--ring));
+  border-color: var(--accent);
+}
+.base {
+  border-top: var(--thin);
+  padding-block: var(--s6);
+  flex-wrap: wrap;
+}
+.base > span {
+  margin-right: auto;
+}
+.back {
+  justify-content: center;
+}
+@media (min-width: 1792px) {
+  .closing-art {
+    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  }
+}
+@media (max-width: 1060px) {
+  .closing-art:after {
+    background:
+      linear-gradient(to top, var(--midnight), var(--scrim) 17%, transparent 41%),
+      linear-gradient(90deg, var(--midnight), var(--scrim) 37%, transparent 68%);
+  }
+  .concert-link {
+    bottom: var(--s7);
+  }
+  .concert-link strong {
+    font-size: var(--title);
+  }
+}
+@media (max-width: 760px) {
+  .invitation {
+    padding-block: var(--s8);
+    min-height: 0;
+    --mail: clamp(1rem, 4.8vw, 1.375rem);
+  }
+  .closing-art {
+    height: clamp(15rem, 60vw, 21rem);
+  }
+  .closing-art img {
+    object-position: 80% top;
+  }
+  .closing-art:after {
+    background:
+      linear-gradient(to top, var(--midnight), transparent 58%),
+      linear-gradient(90deg, var(--scrim), transparent 65%);
+  }
+  .letterhead {
+    gap: var(--s2);
+    align-items: flex-start;
+    flex-direction: column-reverse;
+  }
+  .invitation h2 {
+    margin-block: clamp(7rem, 25vw, 10rem) var(--s6);
+    font-size: var(--feature);
+  }
+  .mailbox + .mailbox {
+    margin-top: var(--s2);
+  }
+  .mailbox button {
+    margin-right: calc(-1 * var(--s2));
+  }
+  .concert-link {
+    position: relative;
+    bottom: auto;
+    margin-top: var(--s8);
+    align-self: flex-start;
+  }
+  .base {
+    gap: var(--s3);
+    justify-content: space-between;
+    padding-block: var(--s5);
+  }
+  .base > span {
+    width: 100%;
+  }
+}
+@media (max-width: 359px) {
+  .base {
+    font-size: var(--sm);
+    gap: var(--s2);
+  }
+  .base a {
+    gap: var(--s1);
+  }
+  .mailbox > div {
+    gap: 0;
+  }
+}

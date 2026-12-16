@@ -1,6 +1,8 @@
 import { profile, type Lang } from '../content/profile'
 
 const paths = {
+  copy: 'M9 8h11v13H9zM15 5V3H4v13h2',
+  check: 'M4 12l5 5L20 6',
   moon: 'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
   sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
   cube: 'm12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10',
@@ -79,15 +81,43 @@ export function header(l: Lang, path: string) {
     </div>
   </header>`
 }
+function addresses(l: Lang) {
+  const t = switchLang(l)
+  return [
+    [t('Primary email', '常用信箱'), profile.primary],
+    [t('Academic email', '學術信箱'), profile.academic],
+  ]
+    .map(
+      ([label, address]) => `<div class="mailbox">
+      <span>${label}</span>
+      <div><a href="mailto:${address}" aria-label="${t('Email ', '寫信至 ')}${address}">${address}</a>
+      <button data-copy aria-label="${t('Copy ', '複製 ')}${address}" title="${t('Copy address', '複製信箱')}" hidden>${icon('copy')}${icon('check')}</button>
+      <span class="copy-report" role="status"></span></div>
+    </div>`,
+    )
+    .join('')
+}
+
 export function footer(l: Lang) {
   const t = switchLang(l)
-  return `<footer class="wrap" id="contact">
-  <div class="invitation"><h2>${profile.invitation[l]}</h2><a class="contact-link" href="mailto:${profile.primary}">${profile.primary} ${icon('external')}</a></div>
-  <div class="academic"><span>${t('Academic email', '學術信箱')}</span><a href="mailto:${profile.academic}">${profile.academic}</a></div>
-  <div class="base"><span>© ${new Date().getUTCFullYear()} ${profile.name[l]}</span>${outside(profile.github, 'GitHub')}
-  <a href="${pdf(l)}" download>${t('Download CV', '下載履歷')} ${icon('download')}</a>
-  <a class="back" href="#top" aria-label="${t('Back to top', '回到頂端')}">${icon('up')}</a></div>
- </footer>`
+  return `<footer id="contact">
+    <div class="skyline">
+      <div class="closing-art"><img loading="lazy" width="2172" height="724" src="/images/taipei-nocturne.webp" alt=""></div>
+      <div class="invitation wrap">
+       <div class="letterhead"><time data-taipei hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12V7"/><path d="M12 12V4.8"/></svg><span></span></time>${profile.city[l]}</div>
+       <h2>${profile.invitation[l]}</h2>
+       ${addresses(l)}
+       <a class="concert-link" href="${root(l)}#piano" hidden>
+        <span class="mini-piano" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8].map(() => '<i></i>').join('')}</span>
+        <span><strong>${t('Taipei in Four Tones', '臺北四聲')}</strong>
+        ${t('Play the piano', '彈鋼琴')} ${icon('arrow')}</span>
+       </a>
+      </div>
+    </div>
+    <div class="base wrap"><span>© ${new Date().getUTCFullYear()} ${profile.name[l]}</span>${outside(profile.github, 'GitHub')}
+    <a href="${pdf(l)}" download>${t('Download CV', '下載履歷')} ${icon('download')}</a>
+    <a class="back" href="#top" aria-label="${t('Back to top', '回到頁首')}">${t('Top', '頁首')} ${icon('up')}</a></div>
+  </footer>`
 }
 export function page(l: Lang, path: string, title: string, summary: string, body: string, version: string) {
   const t = switchLang(l)

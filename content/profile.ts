@@ -25,7 +25,7 @@ export const profile = {
     '圍棋業餘五段 · 英國皇家音樂學院聯合委員會鋼琴八級',
   ),
   english: bi('TOEIC 945/990', '多益 945/990'),
-  invitation: bi('Working on a related problem?', '也在研究類似的問題嗎？'),
+  invitation: bi('Get in touch', '聯絡我'),
   tools: 'Python, C/C++, TypeScript, SQL, PyTorch, FastAPI, Unity, Git',
 }
 export const education = [

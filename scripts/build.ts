@@ -48,6 +48,7 @@ const css = [
   'awards',
   'about',
   'piano',
+  'contact',
 ]
   .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
   .join('\n')

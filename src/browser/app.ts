@@ -1,4 +1,5 @@
 import './extras'
+import { contact } from './contact'
 import { connectStudies } from '../sketchbook/controller'
 import { setupGo } from '../go/controller'
 import { setupRobot } from './motion'
@@ -20,6 +21,7 @@ if (demo) attachDemo(demo, document.documentElement.lang === 'en' ? 'en' : 'zh')
 const film = document.querySelector<HTMLElement>('#film')
 if (film) connectFilm(film)
 const t = switchLang(document.documentElement.lang === 'en' ? 'en' : 'zh')
+contact(t)
 const voiceLab = document.querySelector<HTMLElement>('.voice-lab')
 if (voiceLab) {
   void import('../voice/controller')

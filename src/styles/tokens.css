@@ -168,9 +168,10 @@
   --book-weight: 445;
   --book-heading: -0.036em;
   --printed: 1.07;
-  --contact: clamp(1.65rem, 3.4vw, 3.25rem);
+  --closing: clamp(26rem, 35vw, 40rem);
   --story: clamp(1rem, 1.29vw, 1.125rem);
-  --mail: clamp(1.125rem, 6.1vw, 2rem);
+  --mail: clamp(1.125rem, 1.8vw, 1.65rem);
+  --upright: 4.7rem;
   --small-lab: clamp(2.25rem, 9vw, 3.5rem);
   --headline: clamp(2.25rem, 4.5vw, 5.5rem);
   --note: clamp(1rem, 1.43vw, 1.4rem);

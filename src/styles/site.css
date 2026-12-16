@@ -177,7 +177,6 @@ nav a,
 .view-toggle button,
 .text-links,
 .text-links a,
-.contact-link,
 .base,
 .base a,
 .menu {
@@ -209,8 +208,7 @@ nav a,
 .language,
 .header-contact,
 .text-links a,
-.base a,
-.academic a {
+.base a {
   min-height: var(--hit);
   gap: var(--s2);
 }
@@ -462,9 +460,6 @@ nav a,
 .reset .icon {
   width: var(--s4);
 }
-footer {
-  border-top: var(--outline);
-}
 .school p {
   font-size: var(--sm);
   color: var(--ink-3);
@@ -524,57 +519,6 @@ figure:not(.machine) figcaption {
   gap: var(--s6);
   font-size: var(--sm);
   font-weight: var(--bold);
-}
-footer {
-  padding-top: var(--space);
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  align-items: end;
-  gap: var(--s9);
-}
-.invitation h2 {
-  font-size: var(--lead);
-  color: var(--ink-2);
-  margin-bottom: var(--s3);
-  letter-spacing: normal;
-}
-.contact-link {
-  min-height: var(--hit);
-  gap: var(--s3);
-  font-size: var(--contact);
-  font-weight: var(--medium);
-  letter-spacing: var(--heading);
-  line-height: var(--tight);
-  width: fit-content;
-}
-.contact-link .icon {
-  width: 0.82em;
-  height: 0.82em;
-  color: var(--accent);
-}
-.academic {
-  justify-self: end;
-  font-size: var(--sm);
-}
-.academic span {
-  color: var(--ink-3);
-}
-.academic a {
-  display: flex;
-  align-items: center;
-}
-.base {
-  grid-column: 1/-1;
-  border-top: var(--outline);
-  padding-block: var(--s6);
-  flex-wrap: wrap;
-}
-.base > span {
-  margin-right: auto;
-}
-.back {
-  justify-content: center;
-  width: var(--hit);
 }
 @media (min-width: 761px) and (max-width: 1060px) {
   :root {
@@ -662,25 +606,6 @@ footer {
   }
   .machine-controls {
     margin-top: 0;
-  }
-
-  footer {
-    grid-template-columns: 1fr;
-    gap: var(--s8);
-  }
-  .academic {
-    justify-self: start;
-  }
-  .contact-link {
-    font-size: var(--mail);
-    gap: var(--s2);
-  }
-  .base {
-    gap: var(--s3);
-    justify-content: space-between;
-  }
-  .base > span {
-    width: 100%;
   }
 }
 @media (max-width: 385px), (min-width: 761px) and (max-width: 840px) {
