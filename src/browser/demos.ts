@@ -1,5 +1,5 @@
 import { perspectives } from '../../content/demos'
-import { floorPlan, simulate, judge } from '../models'
+import { simulate, judge } from '../models'
 import { switchLang } from '../html'
 import type { Lang } from '../../content/profile'
 export function attachDemo(el: HTMLElement, l: Lang) {
@@ -64,33 +64,6 @@ export function attachDemo(el: HTMLElement, l: Lang) {
         )
       }
       range.oninput = check.onchange = update
-      update()
-      break
-    }
-    case 'plan': {
-      const update = () => {
-        const width = range.valueAsNumber
-        const { banks, count, pass } = floorPlan(width)
-        status!.textContent = width.toFixed(1) + ' m'
-        const lane = read('[data-lane]')
-        lane.setAttribute('x', String(300 - width * 24))
-        lane.setAttribute('width', String(width * 48))
-        const blocks = []
-        for (const side of [-1, 1])
-          for (let i = 0; i < banks; i++)
-            for (let j = 0; j < 3; j++) {
-              const x = 300 + side * (width * 24 + 48 + i * 96)
-              blocks.push(
-                `<g transform="translate(${x},${65 + j * 90})"><rect x="-47" y="-39" width="94" height="78" rx="4" fill="#294356" stroke="#a5c5db" stroke-width="2"/><rect x="-37" y="-28" width="50" height="56" fill="none" stroke="#8faabb"/><path d="M20 -19h18m-18 9h18m-18 9h18m-18 9h18m-18 9h18" stroke="#a5c5db" stroke-width="3"/></g>`,
-              )
-            }
-        read('[data-machines]').innerHTML = blocks.join('')
-        read('[data-plan]').textContent = t(
-          `${count} machines · ${pass ? 'Aisle meets minimum' : 'Aisle too narrow'}`,
-          `${count} 台機器 · ${pass ? '通道達到設定下限' : '通道過窄'}`,
-        )
-      }
-      range.oninput = update
       update()
       break
     }

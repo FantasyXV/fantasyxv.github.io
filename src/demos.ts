@@ -33,18 +33,6 @@ export function lab(l: Lang, kind: string) {
     <label>${t('Assembly time per part', '單件組裝時間')}<output></output><input type="range" min="3" max="15" value="11"></label>
     <label class="check"><input type="checkbox">${t('Stop assembly for 20 seconds', '讓組裝站停機 20 秒')}</label>
     <div class="readout" role="status" data-finished></div>`
-  } else if (kind === 'plan') {
-    heading = t('Make room for an aisle', '留一條通道')
-    description = t(
-      'Try a 12 m wide room with 2 m machines on either side. Each column holds three machines. This example sets a minimum aisle width of 1.8 m.',
-      '一間 12 公尺寬的示範廠房，通道兩側擺放 2 公尺寬的機台，每列放三台。此範例設定通道至少要留 1.8 公尺。',
-    )
-    body = `<svg viewBox="0 0 600 310" class="floorplan" aria-hidden="true">${grid}
-    <rect x="12" y="15" width="576" height="280" fill="none" stroke="#ddd" stroke-width="2"/>
-    <rect data-lane y="16" height="278" class="zone"/><path d="M300 35V275" stroke="#ddd" stroke-width="2" stroke-dasharray="9 8"/>
-    <g data-machines></g></svg>
-    <label>${t('Aisle width', '通道寬度')}<output></output><input type="range" min="1" max="6" step=".1" value="3"></label>
-    <div class="readout" role="status" data-plan></div>`
   } else if (kind === 'memory') {
     heading = t('Who remembers the basket?', '誰還記得那只籃子？')
     description = t(

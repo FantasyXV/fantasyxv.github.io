@@ -25,6 +25,20 @@ if (voiceLab) {
       )
     })
 }
+const planEditor = document.querySelector<HTMLElement>('.plan-lab')
+if (planEditor) {
+  void import('../plan/controller')
+    .then(({ startDrawing }) =>
+      startDrawing(planEditor, document.documentElement.lang === 'en' ? 'en' : 'zh'),
+    )
+    .catch((error) => {
+      console.warn('Layout editor unavailable', error)
+      planEditor.querySelector('.lab-credit')!.textContent = t(
+        'The drawing editor could not load. Reload to retry.',
+        '圖面編輯器載入失敗，請重新整理頁面。',
+      )
+    })
+}
 const lineEditor = document.querySelector<HTMLElement>('.line-lab')
 if (lineEditor) {
   void import('../line/controller')

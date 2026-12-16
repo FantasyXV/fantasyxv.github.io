@@ -4,6 +4,7 @@ import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
 import { tryDrawing, tryMicrophone } from './voice-browser'
+import { tryPlan } from './plan-browser'
 import { tryEditor } from './line-browser'
 import { work } from '../content/projects'
 import { pdf, url as route, root } from '../src/html'
@@ -280,6 +281,7 @@ async function interactions(p: Page, l: Lang) {
   assert.equal(await p.locator('[data-machines] g').count(), 6)
   await p.locator('[type=range]').press('Home')
   assert.equal(await p.locator('[data-machines] g').count(), 12)
+  await tryPlan(p)
   await go(5)
   for (const i of [1, 2, 0]) {
     const before = await p.locator('blockquote').textContent()
@@ -319,6 +321,13 @@ try {
   await phone.locator('.run:enabled').waitFor()
   await phone.goto(url + '/zh/projects/digital-twin-factory/#demo')
   await tryEditor(phone)
+  await phone.goto(url + '/zh/projects/factory-layout/#demo')
+  await phone.locator('[data-machine="1"]').tap()
+  assert.equal(await phone.locator('#station').inputValue(), '1')
+  await phone.locator('[data-plan-view=solid]').tap()
+  await phone.locator('.floor-view').waitFor()
+  await phone.locator('[data-rotate-piece]').tap()
+  assert.match(await phone.locator('[data-coordinates]').innerText(), /90°/)
   await phone.close()
   const fallback = await chrome.newPage({ reducedMotion: 'reduce' })
   watch(fallback)
@@ -332,6 +341,8 @@ try {
   await fallback.locator('.machine img[src$="placed.webp"]').waitFor()
   await fallback.goto(url + '/projects/digital-twin-factory/#demo')
   await tryEditor(fallback, false)
+  await fallback.goto(url + '/projects/factory-layout/#demo')
+  await tryPlan(fallback, false)
   await fallback.close()
   const live = await chrome.newPage({ viewport: { width: 1280, height: 920 } })
   watch(live)

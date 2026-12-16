@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import './line'
 import './voice'
+import './plan'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { profile } from '../content/profile'

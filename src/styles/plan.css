@@ -1,0 +1,553 @@
+/* Projection and plan share one sheet. The inspector stays in place through
+   a camera change, a transport test or a change in machine count. */
+.plan-lab {
+  padding-block: var(--margin) var(--spread);
+  border-top: var(--outline);
+}
+.plan-heading {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  align-items: center;
+  margin-bottom: var(--s7);
+}
+.plan-heading h2 {
+  font-size: var(--contact);
+}
+.plan-heading p {
+  font-size: var(--story);
+  max-width: var(--narrow);
+}
+.draft {
+  font-size: var(--sm);
+  font-weight: var(--medium);
+  font-variant-numeric: tabular-nums;
+  background: var(--blueprint);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-width);
+}
+.draft:has(.draft-side[hidden]) {
+  grid-template-columns: 1fr;
+}
+.draft-tools,
+.projection,
+.history-tools,
+.camera-buttons,
+.draft button,
+.draft-test,
+.draft-selection > div,
+.draft-check > div {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.draft button,
+.draft select {
+  font: inherit;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  justify-content: center;
+  border-radius: var(--radius);
+  font-weight: var(--bold);
+}
+.draft button:disabled {
+  opacity: 0.42;
+}
+.draft-tools {
+  grid-column: 1/-1;
+  background: var(--console);
+  min-height: var(--cad-bar);
+  padding-inline: var(--sheet-gap);
+  border-bottom: var(--rail-line);
+}
+.draft-tools .projection,
+.history-tools {
+  gap: 0;
+}
+.projection button {
+  min-height: var(--cad-bar);
+  color: var(--ink-3);
+  padding-inline: var(--s4);
+  border-bottom: var(--ring) solid transparent;
+  border-radius: 0;
+}
+.projection [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.projection button[aria-busy] {
+  cursor: progress;
+}
+.history-tools {
+  margin-left: auto;
+}
+.draft button[data-dxf] {
+  padding-inline: var(--s4);
+  border: var(--border);
+  margin-left: var(--s3);
+}
+.draft button[data-dxf]:hover {
+  border-color: currentColor;
+}
+.draft-display {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.blueprint {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: 1.49;
+  user-select: none;
+}
+.blueprint:focus-visible {
+  outline-offset: calc(-1 * var(--ring));
+}
+.blueprint canvas,
+.floor-sheet {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.floor-view {
+  background:
+    var(--worklight),
+    var(--fine-dot) 0 0 / var(--s4) var(--s4),
+    var(--console-deep);
+  cursor: grab;
+  touch-action: none;
+}
+.locator {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: var(--s1) var(--s2);
+  background: var(--cad-dark);
+  border: var(--hair) solid var(--cad-focus);
+  color: var(--lit);
+  font-weight: var(--bold);
+  font-size: var(--xs);
+  border-radius: var(--radius);
+  line-height: var(--snug);
+  pointer-events: none;
+}
+.floor-view:active {
+  cursor: grabbing;
+}
+.camera-buttons {
+  position: absolute;
+  bottom: var(--s3);
+  left: var(--s4);
+  gap: var(--s1);
+}
+.camera-buttons button {
+  background: var(--scrim);
+  border: var(--thin);
+}
+.floor-sheet {
+  color: var(--cad-chalk);
+  fill: none;
+  touch-action: pan-y;
+}
+.floor-sheet text {
+  font: var(--medium) var(--measure-text)/var(--tight) var(--text);
+  fill: currentColor;
+  text-anchor: middle;
+  letter-spacing: var(--gentle);
+}
+#small-grid path {
+  stroke: var(--blueprint-grid);
+  stroke-width: 1.25;
+}
+#metre-grid path {
+  stroke: var(--drawing-line);
+  stroke-width: 1.6;
+}
+#aisle-hatch path {
+  stroke: var(--cad-lane);
+  opacity: 0.25;
+  stroke-width: 1.5;
+}
+.floor-sheet [data-lane] {
+  fill: var(--cad-lane);
+  opacity: 0.13;
+}
+.floor-sheet [data-reserve] {
+  color: var(--cad-edge);
+}
+.blocked [data-reserve] {
+  color: var(--cad-issue);
+}
+.blocked [data-lane] {
+  fill: var(--cad-issue);
+  opacity: 0.25;
+}
+.dimensions path,
+.dimensions use,
+.lane-wall,
+.lane-axis,
+.lane-chevron {
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.dimensions path,
+.dimensions use {
+  stroke-width: 1.85;
+}
+.dimensions rect {
+  fill: var(--blueprint);
+}
+.lane-axis {
+  stroke-width: 1.5;
+  stroke-dasharray: 18 14;
+}
+.lane-chevron {
+  stroke-width: 5;
+}
+.walls {
+  stroke: var(--cad-chalk);
+  stroke-width: 4;
+}
+.piece {
+  color: var(--machine-face);
+  cursor: grab;
+  touch-action: none;
+}
+.tool-housing {
+  stroke: currentColor;
+  stroke-width: 3;
+  fill: var(--housing, var(--blueprint-surface));
+}
+.tool-shadow {
+  fill: var(--cad-dark);
+  opacity: 0.6;
+}
+#bench-shape path,
+#bench-shape circle {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+#bench-shape .tool-front {
+  stroke-width: 8;
+}
+.tool-vents {
+  opacity: 0.9;
+}
+.floor-sheet .piece text {
+  font-size: var(--marker-text);
+  font-weight: var(--bold);
+  pointer-events: none;
+}
+.nameplate {
+  fill: var(--cad-dark);
+}
+.floor-sheet .piece.picked text {
+  fill: var(--lit);
+  color: var(--lit);
+}
+.piece:hover {
+  color: var(--lit);
+}
+.piece:active {
+  cursor: grabbing;
+}
+.piece.picked {
+  --housing: var(--cad-focus);
+  color: var(--cad-dark);
+}
+#handles path {
+  stroke: var(--cad-focus);
+  stroke-width: 5;
+}
+.piece.clash {
+  --housing: var(--lane-danger);
+  color: var(--cad-issue);
+}
+.cart-symbol {
+  fill: var(--cad-edge);
+  stroke: var(--cad-dark);
+  stroke-width: 4;
+  pointer-events: none;
+}
+.cart-top {
+  fill: var(--cad-dark);
+}
+.cart-front {
+  stroke: var(--cad-chalk);
+  stroke-width: 7;
+  fill: none;
+}
+.wheels {
+  stroke-width: 13;
+}
+.draft-test {
+  min-height: var(--cad-bar);
+  gap: var(--s5);
+  padding: var(--s3) var(--sheet-gap);
+  background: var(--console);
+}
+.draft-test button {
+  padding-inline: var(--s5);
+  background: var(--accent);
+  color: var(--on-accent);
+  flex-shrink: 0;
+}
+.draft-test button:not(:disabled):hover {
+  background: var(--active);
+  color: var(--on-accent);
+}
+.draft-test p {
+  max-width: none;
+  line-height: var(--snug);
+}
+.issues .draft-test p {
+  color: var(--lamp);
+}
+.draft-side {
+  padding: var(--sheet-gap);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.plan-lab .lab-credit {
+  max-width: var(--measure);
+}
+.draft-side > * + * {
+  margin-top: var(--s5);
+  padding-top: var(--s5);
+  border-top: var(--outline);
+}
+.draft-request label {
+  font: var(--book-weight) var(--plan-quote)/var(--snug) var(--book);
+  letter-spacing: var(--book-heading);
+  display: block;
+}
+.draft-request output {
+  color: var(--accent);
+  white-space: nowrap;
+  font-weight: var(--bold);
+}
+.draft-request input {
+  width: 100%;
+  accent-color: var(--accent);
+  height: var(--hit);
+  margin: 0;
+  cursor: ew-resize;
+}
+.draft-side p {
+  font-size: var(--sm);
+  color: var(--ink-2);
+}
+.draft-selection label {
+  font-weight: var(--bold);
+}
+.draft-selection select {
+  background: transparent;
+  border: var(--border);
+  color: inherit;
+  padding-inline: var(--s2);
+  cursor: pointer;
+}
+.draft-selection [data-rotate-piece] {
+  margin-left: auto;
+  padding-inline: var(--s2);
+}
+.draft [data-coordinates] {
+  margin-block: var(--s3);
+  white-space: pre-wrap;
+  word-spacing: var(--s1);
+  color: var(--ink-2);
+  font-size: var(--sm);
+}
+.draft-selection .nudge {
+  gap: var(--s1);
+}
+.nudge button {
+  border: var(--border);
+  flex: 1;
+}
+.nudge button:hover {
+  border-color: var(--accent);
+}
+.change-count {
+  margin-top: var(--s2);
+}
+.change-count button {
+  flex: 1;
+}
+.draft-check > div {
+  justify-content: space-between;
+  margin-bottom: var(--s4);
+}
+[data-check] {
+  color: var(--cyan-ink);
+}
+.issues [data-check] {
+  color: var(--accent);
+}
+.draft button[data-repair] {
+  padding-inline: var(--s3);
+  background: var(--ink);
+  color: var(--paper);
+  width: 100%;
+}
+.draft button[data-repair]:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+@media (max-width: 1140px) {
+  .draft {
+    --side-width: 18.5rem;
+  }
+  .draft-side > * + * {
+    margin-top: var(--s4);
+    padding-top: var(--s4);
+  }
+  .draft-selection [data-rotate-piece] {
+    gap: var(--s1);
+    padding-inline: var(--s1);
+  }
+  .draft [data-coordinates] {
+    word-spacing: normal;
+  }
+}
+@media (max-width: 940px) {
+  .draft {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .blueprint {
+    flex: initial;
+  }
+  .draft-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s4) var(--s7);
+  }
+  .draft-selection {
+    grid-area: 1/2/3/3;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .draft-check {
+    margin-top: 0;
+  }
+  .plan-heading {
+    grid-template-columns: 0.8fr 1fr;
+  }
+  .draft-request label {
+    font-size: var(--title);
+  }
+}
+@media (max-width: 760px) {
+  .plan-lab {
+    --cad-bar: var(--step);
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .plan-heading,
+  .plan-lab .lab-credit {
+    margin-inline: var(--gutter);
+  }
+  .plan-heading {
+    grid-template-columns: 1fr;
+    gap: var(--s3);
+    margin-bottom: var(--s5);
+  }
+  .plan-heading h2 {
+    font-size: var(--subhead);
+  }
+  .draft-tools {
+    padding-inline: var(--s3);
+    gap: var(--s1);
+  }
+  .draft-tools .projection button {
+    padding-inline: var(--s3);
+  }
+  .draft-tools button[data-dxf] {
+    margin-left: 0;
+    padding-inline: var(--s2);
+  }
+  .draft-test {
+    padding: var(--s3) var(--gutter);
+    gap: var(--s3);
+  }
+  .draft-test button {
+    padding-inline: var(--s3);
+  }
+  .draft-side {
+    padding: var(--s5) var(--gutter);
+    gap: var(--s4);
+  }
+  .draft-selection > div {
+    gap: var(--s1);
+  }
+  .camera-buttons {
+    bottom: var(--s1);
+    left: var(--s1);
+  }
+}
+@media (max-width: 640px) {
+  .draft-side {
+    display: block;
+  }
+  .draft-request label {
+    font-size: var(--title);
+  }
+  .draft-selection {
+    margin-top: var(--s4);
+    padding-top: var(--s4);
+    border-top: var(--outline);
+  }
+  .draft-selection > div {
+    gap: var(--s3);
+  }
+  .draft-selection [data-rotate-piece] {
+    gap: var(--s2);
+    padding-inline: var(--s2);
+  }
+  .draft-check {
+    margin-top: var(--s2);
+  }
+  .draft-check > div {
+    margin-bottom: var(--s3);
+  }
+  .blueprint {
+    aspect-ratio: 1.36;
+  }
+  .draft-test p {
+    font-size: var(--sm);
+  }
+}
+@media (max-width: 485px) {
+  .draft-tools {
+    padding-inline: var(--s1);
+  }
+  .draft-tools .projection button {
+    padding-inline: var(--s2);
+    gap: var(--s1);
+  }
+  .draft-tools button[data-dxf] {
+    border: none;
+    padding-inline: var(--s1);
+    gap: var(--s1);
+  }
+  [data-dxf] span {
+    font-size: var(--xs);
+  }
+  .draft-tools .icon {
+    width: var(--s4);
+  }
+}
+@media (max-width: 380px) {
+  .draft-tools .projection button {
+    padding-inline: var(--s1);
+  }
+  [data-dxf] span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .draft-tools .projection button:first-child .icon {
+    display: none;
+  }
+}
