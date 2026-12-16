@@ -9,6 +9,7 @@ import { credentials, arm } from './home'
 import { lab } from './demos'
 import { decoder } from './voice/decoder'
 import { voiceLab } from './voice/markup'
+import { willowTown } from './town/markup'
 import { planEditor } from './plan/markup'
 import { lineEditor } from './line/markup'
 
@@ -48,10 +49,10 @@ export function article(l: Lang, p: Project) {
  ${back(l)}<div class="case-intro"><header class="paper-head"><span class="mono">${p.area[l]}</span><h1>${p.title[l]}</h1>
  <p class="lead">${p.intro[l]}</p><div class="byline"><span>${p.role[l]}</span><span>${p.tools}</span>${p.demo ? `<a class="jump" href="#demo">${t('Try the demo', '互動示範')} ${icon('down')}</a>` : ''}</div></header>
  <div class="banner" style="view-transition-name:art-${p.slug}"><img src="/images/${p.art}.webp" alt="" width="1774" height="887" fetchpriority="high"></div></div>
- ${p.demo === 'line' ? lineEditor(l) : p.demo === 'tones' ? voiceLab(l) : p.demo === 'plan' ? planEditor(l) : ''}
+ ${p.demo === 'line' ? lineEditor(l) : p.demo === 'tones' ? voiceLab(l) : p.demo === 'plan' ? planEditor(l) : p.demo === 'memory' ? willowTown(l) : ''}
  ${p.story
    .map(
-     (s, i) => `${i === 1 && p.demo && (p.demo === 'line' || p.demo === 'memory') ? lab(l, p.demo) : ''}
+     (s, i) => `${i === 1 && p.demo === 'line' ? lab(l, p.demo) : ''}
  <section class="story"><h2>${s.heading[l]}</h2><p>${s.text[l]}</p></section>${i === 1 && p.demo === 'tones' ? decoder(l) : ''}`,
    )
    .join('')}

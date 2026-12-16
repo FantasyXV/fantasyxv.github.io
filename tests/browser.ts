@@ -4,6 +4,7 @@ import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
 import { tryDrawing, tryMicrophone } from './voice-browser'
+import { tryTown } from './town-browser'
 import { tryPlan } from './plan-browser'
 import { tryEditor } from './line-browser'
 import { work } from '../content/projects'
@@ -288,6 +289,7 @@ async function interactions(p: Page, l: Lang) {
     await p.locator('[data-person]').nth(i).click()
     assert.notEqual(before, await p.locator('blockquote').textContent())
   }
+  await tryTown(p, l)
   console.log(l, 'interactions, navigation, video captions and CV checked.')
 }
 try {
@@ -328,6 +330,9 @@ try {
   await phone.locator('.floor-view').waitFor()
   await phone.locator('[data-rotate-piece]').tap()
   assert.match(await phone.locator('[data-coordinates]').innerText(), /90°/)
+  await phone.goto(url + '/projects/ai-town/#demo')
+  await phone.locator('[data-walk="1"]').tap()
+  assert.equal(await phone.locator('[data-person="1"]').getAttribute('aria-pressed'), 'true')
   await phone.close()
   const fallback = await chrome.newPage({ reducedMotion: 'reduce' })
   watch(fallback)
@@ -343,6 +348,8 @@ try {
   await tryEditor(fallback, false)
   await fallback.goto(url + '/projects/factory-layout/#demo')
   await tryPlan(fallback, false)
+  await fallback.goto(url + '/projects/ai-town/#demo')
+  await tryTown(fallback, 'en', false)
   await fallback.close()
   const live = await chrome.newPage({ viewport: { width: 1280, height: 920 } })
   watch(live)

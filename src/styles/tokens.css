@@ -76,6 +76,11 @@
   --cad-lane: #5bd5c9;
   --cad-issue: #ff9681;
   --lane-danger: #702f29;
+  --journal-width: clamp(20.5rem, 29.5vw, 26.125rem);
+  --novella: clamp(1.5rem, 2.06vw, 2.1rem);
+  --face: 2.4rem;
+  --pace: 790ms;
+  --journal-body: 11rem;
   --side-width: clamp(19rem, 27vw, 23rem);
   --cad-bar: 3.875rem;
   --measure-text: 38px;

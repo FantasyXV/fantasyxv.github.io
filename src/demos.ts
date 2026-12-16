@@ -1,4 +1,3 @@
-import { perspectives } from '../content/demos'
 import type { Lang } from '../content/profile'
 import { switchLang } from './html'
 
@@ -33,14 +32,6 @@ export function lab(l: Lang, kind: string) {
     <label>${t('Assembly time per part', '單件組裝時間')}<output></output><input type="range" min="3" max="15" value="11"></label>
     <label class="check"><input type="checkbox">${t('Stop assembly for 20 seconds', '讓組裝站停機 20 秒')}</label>
     <div class="readout" role="status" data-finished></div>`
-  } else if (kind === 'memory') {
-    heading = t('Who remembers the basket?', '誰還記得那只籃子？')
-    description = t(
-      'Switch between three residents after a visit to the bakery. This is a scripted example of who keeps a memory and how it could change a plan.',
-      '切換三位居民的視角，看看麵包店前發生的事，如何改變隔天的行程。這段記憶示範使用預先撰寫的情境。',
-    )
-    body = `<div class="choices">${perspectives.map((p, i) => `<button data-person="${i}" aria-pressed="${i === 0}">${p.name[l]}</button>`).join('')}</div>
-    <div class="memory" aria-live="polite"><p class="mono">${t('Firsthand memory', '親身經歷')}</p><blockquote></blockquote><p class="mono">${t('Next decision', '接下來的決定')}</p><p data-choice></p></div>`
   } else return ''
   return `<section id="${kind === 'line' ? 'timeline' : 'demo'}" class="lab" data-demo="${kind}" hidden><div class="instructions">
    <h2>${heading}</h2><p>${description}</p></div><div class="instrument">${body}</div></section>`

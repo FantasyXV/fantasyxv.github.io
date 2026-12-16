@@ -25,6 +25,18 @@ if (voiceLab) {
       )
     })
 }
+const town = document.querySelector<HTMLElement>('.town-lab')
+if (town) {
+  void import('../town/controller')
+    .then(({ startTown }) => startTown(town, document.documentElement.lang === 'en' ? 'en' : 'zh'))
+    .catch((error) => {
+      console.warn('Willow Town could not load', error)
+      town.querySelector('.lab-credit')!.textContent = t(
+        'The story could not load. Reload this page to try again.',
+        '小鎮故事載入失敗，請重新整理頁面。',
+      )
+    })
+}
 const planEditor = document.querySelector<HTMLElement>('.plan-lab')
 if (planEditor) {
   void import('../plan/controller')

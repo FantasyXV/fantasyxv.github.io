@@ -1,0 +1,473 @@
+/* A moving street and one open journal. */
+.town-lab {
+  padding-block: var(--margin) var(--spread);
+  border-top: var(--outline);
+}
+.town-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  align-items: center;
+  margin-bottom: var(--s7);
+}
+.town-head h2 {
+  font-size: var(--contact);
+}
+.town-head p {
+  font-size: var(--story);
+  max-width: var(--narrow);
+}
+.town-lab .lab-credit {
+  max-width: var(--measure);
+}
+.willow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--journal-width);
+  grid-template-rows: max-content 1fr;
+  background: var(--console);
+  font-weight: var(--medium);
+  font-size: var(--sm);
+}
+.willow:has(.quay[hidden]) {
+  grid-template-columns: 1fr;
+}
+.willow button {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  font-weight: var(--bold);
+}
+.quay {
+  position: relative;
+  aspect-ratio: 480/270;
+  align-self: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--midnight);
+}
+.quay canvas {
+  width: 100%;
+  image-rendering: pixelated;
+}
+.willow .villager {
+  position: absolute;
+  width: 9.4%;
+  aspect-ratio: 26/37;
+  min-width: var(--hit);
+  transform: translate(-50%, -100%);
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.villager .figure {
+  display: block;
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+}
+.villager .figure:before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  bottom: -3%;
+  height: 10%;
+  background: var(--tint);
+  opacity: 0.55;
+  border-radius: var(--circle);
+}
+.villager svg {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+.villager.backwards svg {
+  transform: scaleX(-1);
+}
+.villager:not(.carrying) .basket {
+  display: none;
+}
+.villager:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--s6);
+  height: var(--s4);
+  background: var(--beacon);
+  clip-path: polygon(0 0, 100% 0, 50% 95%);
+  transform: translate(-50%, -120%);
+  opacity: 0;
+}
+.villager[aria-pressed='true']:before,
+.villager:is(:focus-visible, :hover):before {
+  opacity: 1;
+}
+.villager:is(:focus-visible, :hover) svg {
+  filter: drop-shadow(0 0 var(--s1) var(--lamp));
+}
+.town-motion {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: var(--s4);
+  right: var(--s4);
+  background: var(--scrim);
+  border: var(--halo);
+  border-radius: var(--circle);
+  color: var(--lit);
+}
+.town-motion:hover {
+  background: var(--midnight);
+}
+.daybook {
+  display: flex;
+  flex-direction: column;
+  padding: var(--line-space);
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.willow:has(.quay[hidden]) .daybook {
+  grid-column: 1;
+}
+.day-tabs,
+.entries,
+.town-actions,
+.fork,
+.options,
+.town-actions button {
+  display: flex;
+  align-items: center;
+}
+.day-tabs {
+  border-bottom: var(--outline);
+  gap: var(--s1);
+}
+.day-tabs button {
+  font-variant-numeric: tabular-nums;
+  flex: 1;
+  padding-bottom: var(--s1);
+  border-bottom: var(--ring) solid transparent;
+  color: var(--ink-3);
+}
+.day-tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.entries {
+  margin-block: var(--s5) var(--s6);
+  gap: var(--s2);
+}
+.entries button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  flex: 1;
+  border: var(--hair) solid transparent;
+  padding-block: var(--s2);
+  border-radius: var(--radius);
+}
+.entries svg {
+  width: var(--face);
+  aspect-ratio: 22/21;
+}
+.entries button:hover {
+  background: var(--surface);
+}
+.entries button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.leaf {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--s4);
+  min-height: var(--journal-body);
+}
+.leaf .mono {
+  color: var(--accent);
+  font-weight: var(--bold);
+}
+.leaf blockquote {
+  font: var(--book-weight) var(--novella)/var(--snug) var(--book);
+  letter-spacing: var(--gentle);
+  text-wrap: pretty;
+}
+.leaf .footnote {
+  margin-top: auto;
+  padding-top: var(--s4);
+  border-top: var(--outline);
+  width: 100%;
+}
+.leaf .footnote p {
+  margin-top: var(--s1);
+}
+.town-actions {
+  background: var(--console);
+  padding: var(--s4) var(--line-space);
+  justify-content: space-between;
+  gap: var(--s4);
+  align-self: stretch;
+}
+.fork {
+  gap: var(--s3) var(--s5);
+  flex-wrap: wrap;
+}
+.options {
+  gap: var(--s2);
+}
+.town-actions button {
+  justify-content: center;
+  padding-inline: var(--s4);
+  border-radius: var(--radius);
+  border: var(--border);
+  gap: var(--s3);
+}
+.options button[aria-pressed='true'] {
+  color: var(--lamp);
+  border-color: var(--accent);
+  background: var(--console-light);
+}
+.town-actions [data-tomorrow] {
+  flex-shrink: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.town-actions [data-tomorrow]:hover {
+  background: var(--active);
+  color: var(--on-accent);
+  border-color: var(--active);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .villager.walking .figure {
+    animation: footfalls 190ms steps(2, end) 4;
+  }
+  .villager.walking .left-step,
+  .villager.walking .right-step {
+    animation: stride 380ms steps(4, end) 2;
+  }
+  .villager.walking .right-step {
+    animation-direction: reverse;
+  }
+  @keyframes footfalls {
+    50% {
+      transform: translateY(-4%);
+    }
+  }
+  @keyframes stride {
+    0% {
+      transform: translateX(-2px);
+    }
+    25% {
+      transform: translateY(-1px);
+    }
+    50% {
+      transform: translateX(2px);
+    }
+    75% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateX(-2px);
+    }
+  }
+  .town-lab:not(.quiet) .villager {
+    transition:
+      top var(--pace) linear,
+      left var(--pace) ease-in-out;
+  }
+  .town-lab:not(.quiet) .villager[aria-pressed='true']:before {
+    animation: tickle var(--pulse) ease-in-out infinite;
+  }
+  .town-lab:not(.quiet) .villager .pix-head {
+    animation: thinking var(--pulse) steps(1, end) infinite;
+  }
+  .town-lab:not(.quiet) .villager[data-walk='1'] .pix-head {
+    animation-delay: -1s;
+  }
+  .town-lab:not(.quiet) .villager[data-walk='2'] .pix-head {
+    animation-delay: -0.5s;
+  }
+  @keyframes tickle {
+    50% {
+      transform: translate(-50%, -145%);
+    }
+  }
+  @keyframes thinking {
+    61% {
+      transform: translateY(1px);
+    }
+  }
+}
+@media (max-width: 1210px) {
+  .daybook {
+    padding: var(--s4) var(--s5);
+  }
+  .entries {
+    margin-block: var(--s2) var(--s3);
+  }
+  .leaf {
+    gap: var(--s2);
+  }
+  .town-actions {
+    padding: var(--s4);
+  }
+  .town-actions button {
+    padding-inline: var(--s3);
+  }
+}
+@media (max-width: 1000px) {
+  .willow {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  .daybook {
+    grid-column: 1;
+    grid-row: auto;
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: start;
+    gap: var(--s4) var(--s7);
+    padding: var(--s6);
+  }
+  .entries {
+    margin: 0;
+  }
+  .leaf {
+    grid-area: 1/2/3/3;
+  }
+  .town-actions {
+    grid-row: 2;
+  }
+}
+@media (max-width: 760px) {
+  .town-lab {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .town-head,
+  .town-lab .lab-credit {
+    margin-inline: var(--gutter);
+  }
+  .town-head {
+    grid-template-columns: 1fr;
+    gap: var(--s3);
+    margin-bottom: var(--s5);
+  }
+  .town-head h2 {
+    font-size: var(--subhead);
+  }
+  .town-motion {
+    top: var(--s2);
+    right: var(--s2);
+  }
+  .daybook {
+    display: block;
+    padding: var(--s4) var(--gutter) var(--s6);
+  }
+  .entries {
+    margin-block: var(--s3) var(--s5);
+  }
+  .entries button {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--s2);
+    padding: var(--s1);
+  }
+  .entries svg {
+    width: var(--s7);
+  }
+  .leaf {
+    min-height: 0;
+  }
+  .town-actions {
+    padding: var(--s4) var(--gutter);
+    gap: var(--s3);
+  }
+  .town-actions button {
+    gap: var(--s2);
+  }
+}
+@media (max-width: 555px) {
+  .villager:before {
+    width: var(--s4);
+    height: var(--s3);
+  }
+  .town-actions {
+    display: grid;
+    grid-template-columns: 1fr min-content;
+  }
+  .fork {
+    display: contents;
+  }
+  .options {
+    gap: var(--s1);
+  }
+  #plan-question {
+    grid-column: 1/-1;
+  }
+  .town-actions button {
+    padding-inline: var(--s3);
+    min-width: var(--s11);
+  }
+  .options button {
+    flex: 1;
+  }
+  .town-actions [data-tomorrow] {
+    min-width: fit-content;
+    white-space: nowrap;
+  }
+  .fork:has(.options[hidden]) + button {
+    grid-column: 1/-1;
+    width: fit-content;
+  }
+  .options button {
+    padding-inline: var(--s2);
+  }
+}
+@media (max-width: 440px) {
+  .town-actions {
+    column-gap: var(--s2);
+  }
+  .town-actions [data-tomorrow] {
+    padding-inline: var(--s2);
+  }
+  .daybook {
+    padding-top: var(--s2);
+  }
+  .entries button {
+    gap: var(--s1);
+  }
+  .entries svg {
+    width: var(--s6);
+  }
+  .options button {
+    line-height: var(--snug);
+  }
+  .town-actions [data-tomorrow] svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .town-actions {
+    grid-template-columns: 1fr;
+  }
+  .town-actions [data-tomorrow] svg {
+    display: block;
+  }
+  .entries button {
+    gap: var(--s1);
+    font-size: var(--xs);
+  }
+  .options button {
+    min-height: var(--hit);
+  }
+  .fork:has(.options[hidden]) + button {
+    width: 100%;
+  }
+}

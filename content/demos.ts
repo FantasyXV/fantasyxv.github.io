@@ -29,29 +29,6 @@ export const tones = [
     hz: [255, 174, 98],
   },
 ]
-export const perspectives = [
-  {
-    name: bi('Baker', '麵包師傅'),
-    initial: 'B',
-    memory: bi('I asked my neighbor to bring the basket back tomorrow.', '我請鄰居明天把籃子帶回來。'),
-    action: bi('Leave space for the basket on the counter.', '明天在櫃檯留個位置給籃子。'),
-  },
-  {
-    name: bi('Neighbor', '鄰居'),
-    initial: 'N',
-    memory: bi('I borrowed a basket and promised to return it.', '我向麵包師傅借了籃子，答應明天還。'),
-    action: bi('Stop at the bakery before going to the market.', '去市場前先繞到麵包店。'),
-  },
-  {
-    name: bi('Passerby', '路人'),
-    initial: 'P',
-    memory: bi('I walked past the bakery on my way to the fountain.', '我去噴水池時經過麵包店。'),
-    action: bi(
-      'Continue to the fountain. No basket errand was added.',
-      '繼續前往噴水池，行程裡沒有還籃子這件事。',
-    ),
-  },
-]
 export const comparison = [
   { region: bi('China', '中國'), values: [0.9, 0.57, 0.56] },
   { region: bi('Africa', '非洲'), values: [0.79, 0.4, 0.42] },

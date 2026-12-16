@@ -229,23 +229,6 @@ th:nth-child(2) {
   width: 100%;
   height: auto;
 }
-.choices {
-  display: flex;
-  gap: var(--s2);
-}
-.choices button {
-  flex: 1;
-  min-height: var(--action);
-  border-radius: var(--radius);
-  border: var(--border);
-  font-size: var(--sm);
-  font-weight: var(--medium);
-}
-.choices button[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--raised);
-}
 .readout,
 .verdict {
   display: flex;
@@ -336,16 +319,6 @@ th:nth-child(2) {
   text-align: right;
   font-family: var(--mono);
 }
-.memory {
-  padding: var(--s6) var(--s2);
-}
-.memory .mono {
-  margin-block: var(--s6) var(--s2);
-}
-.memory blockquote {
-  font-size: var(--lead);
-  line-height: var(--reading);
-}
 @media (max-width: 1000px) {
   .case-intro {
     grid-template-columns: 1fr;
@@ -423,9 +396,6 @@ th:nth-child(2) {
   }
   .instrument {
     padding: var(--s4);
-  }
-  .choices button {
-    min-height: var(--hit);
   }
   .readout,
   .verdict {

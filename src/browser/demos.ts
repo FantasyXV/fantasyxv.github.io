@@ -1,4 +1,3 @@
-import { perspectives } from '../../content/demos'
 import { simulate, judge } from '../models'
 import { switchLang } from '../html'
 import type { Lang } from '../../content/profile'
@@ -7,15 +6,6 @@ export function attachDemo(el: HTMLElement, l: Lang) {
   const read = (s: string) => el.querySelector<HTMLElement>(s)!
   const range = el.querySelector<HTMLInputElement>('[type=range]')!
   const status = el.querySelector('output')
-  const select = (key: string, apply: (i: number) => void, first = 0) => {
-    const buttons = el.querySelectorAll<HTMLButtonElement>(key)
-    for (const [i, b] of buttons.entries())
-      b.onclick = () => {
-        buttons.forEach((other, j) => other.setAttribute('aria-pressed', String(j === i)))
-        apply(i)
-      }
-    apply(first)
-  }
   switch (el.dataset.demo) {
     case 'robot': {
       const svg = el.querySelector<SVGSVGElement>('.target')!
@@ -67,11 +57,6 @@ export function attachDemo(el: HTMLElement, l: Lang) {
       update()
       break
     }
-    case 'memory':
-      select('[data-person]', (i) => {
-        read('blockquote').textContent = '“' + perspectives[i].memory[l] + '”'
-        read('[data-choice]').textContent = perspectives[i].action[l]
-      })
   }
   el.hidden = false
 }
