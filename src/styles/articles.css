@@ -10,36 +10,6 @@
 .paper-head {
   padding-block: var(--s9) var(--s10);
 }
-.case-intro {
-  display: grid;
-  grid-template-columns: 1fr 1.12fr;
-  gap: var(--s9);
-  margin-block: var(--s8) var(--s10);
-  align-items: center;
-}
-.case-intro .paper-head {
-  padding: 0;
-}
-.case-intro h1 {
-  font-size: var(--headline);
-  text-wrap: pretty;
-}
-.case-intro .byline {
-  display: grid;
-  gap: var(--s1);
-}
-.case-intro .jump {
-  background: var(--accent);
-  color: var(--on-accent);
-  padding-inline: var(--s5);
-  margin: var(--s5) 0 0;
-  width: fit-content;
-  border-radius: var(--pill);
-}
-.case-intro .jump:hover {
-  color: var(--on-accent);
-  background: var(--active);
-}
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -60,25 +30,6 @@
   max-width: 56ch;
   letter-spacing: -0.012em;
   line-height: var(--reading);
-}
-.byline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s3) var(--s8);
-  margin-top: var(--s7);
-  font-size: var(--sm);
-  color: var(--ink-3);
-}
-.banner {
-  width: 100%;
-  aspect-ratio: 1.45;
-  border-radius: var(--frame);
-  overflow: hidden;
-}
-.banner img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .story,
 .lab {
@@ -113,21 +64,6 @@
 .article .lead,
 .instructions p {
   color: var(--ink-2);
-}
-.next {
-  display: block;
-  border-top: var(--outline);
-  padding-block: var(--space);
-}
-.next h2 {
-  display: flex;
-  gap: var(--s4);
-  align-items: center;
-  margin-top: var(--s3);
-}
-.next h2 svg {
-  width: 1em;
-  height: 1em;
 }
 .text-links {
   flex-wrap: wrap;
@@ -297,22 +233,6 @@ th:nth-child(2) {
   font-family: var(--mono);
 }
 @media (max-width: 1000px) {
-  .case-intro {
-    grid-template-columns: 1fr;
-    gap: var(--s7);
-    margin-block: var(--s7);
-  }
-  .case-intro .byline {
-    display: flex;
-    gap: var(--s3) var(--s6);
-    align-items: center;
-  }
-  .case-intro .jump {
-    margin: 0 0 0 auto;
-  }
-  .banner {
-    aspect-ratio: var(--sky);
-  }
   .lab {
     grid-template-columns: 1fr;
     gap: var(--s6);
@@ -329,23 +249,6 @@ th:nth-child(2) {
   }
 }
 @media (max-width: 760px) {
-  .case-intro {
-    margin-block: var(--s6);
-  }
-  .case-intro .byline {
-    align-items: start;
-    gap: var(--s1);
-    margin-top: var(--s5);
-  }
-  .case-intro .jump {
-    margin: var(--s4) 0 0;
-  }
-  .case-intro .lead {
-    margin-top: var(--s4);
-  }
-  .banner {
-    aspect-ratio: 1.64;
-  }
   .back-projects {
     margin-top: var(--s5);
   }

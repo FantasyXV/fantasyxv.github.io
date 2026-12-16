@@ -129,16 +129,6 @@ dialog::backdrop {
 .route-map dd {
   font-family: var(--mono);
 }
-.byline {
-  align-items: center;
-}
-.byline .jump {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: var(--hit);
-  font-weight: var(--bold);
-}
 @media (max-width: 1100px) {
   .photo.hardware {
     width: 100%;
@@ -152,9 +142,5 @@ dialog::backdrop {
 @media (max-width: 760px) {
   .photo.hardware {
     margin-bottom: 0;
-  }
-  .byline {
-    align-items: start;
-    flex-direction: column;
   }
 }

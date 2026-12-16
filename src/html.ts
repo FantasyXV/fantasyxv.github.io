@@ -122,7 +122,7 @@ export function page(l: Lang, path: string, title: string, summary: string, body
 ${path ? '' : '<link rel="preload" as="image" href="/images/taipei.webp" fetchpriority="high">'}
 <link rel="stylesheet" href="/site.css?v=${version}">
 ${path ? '' : '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}
-<noscript><style>.puzzle,.menu,.byline .jump{display:none}.viewport{cursor:default}@media(max-width:760px){.top{height:auto;flex-wrap:wrap;padding-block:var(--s3)}nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;padding:0;gap:var(--s1);background:none;flex-wrap:wrap}}</style></noscript>
+<noscript><style>.puzzle,.menu,.opening-links .jump{display:none}.viewport{cursor:default}@media(max-width:760px){.top{height:auto;flex-wrap:wrap;padding-block:var(--s3)}nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;padding:0;gap:var(--s1);background:none;flex-wrap:wrap}}</style></noscript>
 <script type="module" src="/app.js?v=${version}"></script>
 </head><body class="${path ? 'case' : 'home'}">${header(l, path)}<main id="main">${body}</main>${footer(l)}</body></html>`
 }

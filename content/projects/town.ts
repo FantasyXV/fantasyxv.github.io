@@ -14,7 +14,10 @@ export const town: Project = {
     'A town where a conversation at the bakery can outlast a save and reload.',
     '麵包店前的對話，過了好多天還有人記得。',
   ),
-  role: bi('World simulation and agent memory', '世界模擬與代理人記憶'),
+  role: bi(
+    'I designed the residents’ routines and individual memory archives.',
+    '我設計了居民的日常行程和個人記憶檔案。',
+  ),
   intro: bi(
     'Two neighbors talk at the bakery. A third walks past. Twelve days later, who should remember what was said?',
     '兩位鄰居在麵包店聊天，第三個人從門口經過。十二天後，誰應該記得那段對話？',

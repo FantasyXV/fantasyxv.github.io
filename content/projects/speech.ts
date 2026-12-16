@@ -22,7 +22,10 @@ export const speech: Project = {
     'Say “I love Taiwan” with one tone wrong. A good transcriber might still print the right sentence. A good tutor needs to hear the mistake.',
     '「我愛臺灣」有一個字的聲調念錯了，語音輸入還是可能打出正確的句子。對學中文的人來說，被自動修掉的地方正是最需要看見的。',
   ),
-  role: bi('Team lead · Three students at NTPU', '國立臺北大學 · 三人專題組長'),
+  role: bi(
+    'I led a team of three at NTPU and built the pinyin decoder.',
+    '我在臺北大學帶領三人專題小組，負責設計拼音解碼器。',
+  ),
   tools: 'Python · PyTorch · Wav2Vec2 · CTC · CNN',
   cv: bi(
     'I led a three-person team, designed the pinyin decoder and trained speech and tone models. I recruited 30 non-native speakers and collected about 2,000 recordings.',

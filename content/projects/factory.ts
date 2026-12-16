@@ -18,7 +18,10 @@ export const factory: Project = {
     'Run a shift, change one decision and see which orders make the truck.',
     '從一張工單追到出貨，看看改一個決定會差多少。',
   ),
-  role: bi('Simulation and interactive software', '模擬系統與互動介面開發'),
+  role: bi(
+    'I built the simulator and the editor for testing production decisions.',
+    '我開發工廠模擬系統和產線編輯器，讓使用者能實際比較不同決策。',
+  ),
   intro: bi(
     'At the end of the shift, four orders are packed and still sitting on the floor. The machines finished their work. The truck has already left.',
     '班次結束，四張工單都包裝好了，貨卻還在廠內。機台準時完工，貨車已經開走了。',

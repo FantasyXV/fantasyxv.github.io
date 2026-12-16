@@ -17,7 +17,10 @@ export const layout: Project = {
     'From a written request to an editable, checkable floor plan.',
     '把一句需求變成可調整、可驗證的配置圖。',
   ),
-  role: bi('Layout generation and validation prototype', '配置生成與驗證原型'),
+  role: bi(
+    'I built the layout generator, geometry checks and CAD export.',
+    '我開發自動配置、幾何檢核與 CAD 匯出功能。',
+  ),
   intro: bi(
     '“Leave enough room for a cart” sounds simple. A drawing needs a width, a route and a way to check the gap after someone moves a machine.',
     '「留一條搬運車能過的路」聽起來很簡單。畫在圖面上，得先知道車走哪裡、通道多寬，還得確定移動機台後依然能通行。',

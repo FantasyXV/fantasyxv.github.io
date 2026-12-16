@@ -14,7 +14,7 @@ export interface Project {
   role: Text
   preview?: { intro: Text; action: Text; field?: Text }
   story: { heading: Text; text: Text }[]
-  demo?: 'tones' | 'line' | 'plan' | 'memory'
+  demo: 'tones' | 'line' | 'plan' | 'memory'
   tools: string
   cv: Text
 }

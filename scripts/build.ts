@@ -36,6 +36,7 @@ const css = [
   'plan',
   'town',
   'reach',
+  'cover',
 ]
   .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
   .join('\n')

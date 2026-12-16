@@ -14,14 +14,7 @@ import { willowTown } from './town/markup'
 import { planEditor } from './plan/markup'
 import { lineEditor } from './line/markup'
 
-function back(l: Lang) {
-  return `<a class="back-projects" href="${root(l)}#projects">${icon('left')} ${switchLang(l)('All projects', '所有作品')}</a>`
-}
-function next(l: Lang, slug: string) {
-  const p = work[(work.findIndex((p) => p.slug === slug) + 1) % work.length]
-  return `<a class="next" href="${url(l, p.slug)}"><span class="mono">${switchLang(l)('Next project', '下一個作品')}</span>
-   <h2>${p.title[l]} ${icon('arrow')}</h2></a>`
-}
+import { back, next, cover } from './cases/cover'
 function evidence(l: Lang, project: Project) {
   const t = switchLang(l)
   if (project.demo === 'tones')
@@ -38,30 +31,26 @@ function evidence(l: Lang, project: Project) {
  <div><p>${t('I presented the system in English to international judges. Our team received a gold medal and the Award for Outstanding Innovation. New Taipei City later recognized me individually for the team’s gold medal.', '我在日內瓦以英文向國際評審介紹系統，團隊獲得金牌與香港特別獎。回臺後，我也因這面金牌獲新北市政府頒發個人獎狀。')}</p>
  <div class="text-links"><a href="${root(l)}#recognition">${t('Exhibition photos and honors', '展覽照片與獲獎紀錄')} ${icon('arrow')}</a></div></div></div></div>`
   if (project.demo === 'line')
-    return `<figure class="recording"><video controls playsinline poster="/images/shift.jpg" preload="metadata" width="1440" height="900" aria-label="${t('Digital Twin Factory shift recording', '數位分身工廠班次操作影片')}" src="/media/shift.mp4">
+    return `<figure class="recording" id="film"><video controls playsinline poster="/images/shift.jpg" preload="metadata" width="1440" height="900" aria-label="${t('Digital Twin Factory shift recording', '數位分身工廠班次操作影片')}" src="/media/shift.mp4">
    <track kind="captions" src="/media/shift-en.vtt" srclang="en" label="English" ${t('default', '')}>
    <track kind="captions" src="/media/shift-zh.vtt" srclang="zh-Hant" label="繁體中文" ${t('', 'default')}>
    </video><figcaption>${t('Screen recording of Digital Twin Factory · Fictional order book · Silent, with captions', '數位分身工廠實機錄影 · 模擬工單 · 無聲，附雙語字幕')}</figcaption></figure>`
   return ''
 }
 export function article(l: Lang, p: Project) {
-  const t = switchLang(l)
-  return `<article class="article wrap">
- ${back(l)}<div class="case-intro"><header class="paper-head"><span class="mono">${p.area[l]}</span><h1>${p.title[l]}</h1>
- <p class="lead">${p.intro[l]}</p><div class="byline"><span>${p.role[l]}</span><span>${p.tools}</span>${p.demo ? `<a class="jump" href="#demo">${t('Try the demo', '互動示範')} ${icon('down')}</a>` : ''}</div></header>
- <div class="banner" style="view-transition-name:art-${p.slug}"><img src="/images/${p.art}.webp" alt="" width="1774" height="887" fetchpriority="high"></div></div>
+  return `<article class="article">${cover(l, p)}<div class="wrap">
  ${p.demo === 'line' ? lineEditor(l) : p.demo === 'tones' ? voiceLab(l) : p.demo === 'plan' ? planEditor(l) : p.demo === 'memory' ? willowTown(l) : ''}
- ${p.story
+ <div id="making">${p.story
    .map(
      (s, i) => `${i === 1 && p.demo === 'line' ? timeline(l) : ''}
  <section class="story"><h2>${s.heading[l]}</h2><p>${s.text[l]}</p></section>${i === 1 && p.demo === 'tones' ? decoder(l) : ''}`,
    )
    .join('')}
- ${evidence(l, p)}${next(l, p.slug)}</article>`
+ ${evidence(l, p)}</div></div>${next(l, p.slug)}</article>`
 }
 export function researchPage(l: Lang) {
   const t = switchLang(l)
-  return `<article class="wrap article">
+  return `<article class="article"><div class="wrap">
  ${back(l)}<div class="research-hero"><header class="paper-head"><span class="mono">${profile.name[l]} · ${profile.universityShort[l]}</span>
  <h1>${research.title[l]}</h1><p class="lead">${research.overview[l]}</p>
  <div class="text-links"><a href="mailto:${profile.academic}">${icon('mail')} ${profile.academic}</a>
@@ -81,5 +70,5 @@ export function researchPage(l: Lang) {
    .join('')}
  </div></section>
  <section class="story"><h2>${t('Education', '學歷')}</h2><div>${credentials(l)}</div></section>
- ${next(l, 'research')}</article>`
+ </div>${next(l, 'research')}</article>`
 }
