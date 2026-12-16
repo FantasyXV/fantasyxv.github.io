@@ -29,6 +29,7 @@ write('images/junction.svg', junction())
 const css = [
   'tokens',
   'site',
+  'navigation',
   'articles',
   'extras',
   'window',

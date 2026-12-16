@@ -70,6 +70,8 @@ export async function tryPiano(p: Page, url: string) {
   assert.equal(await play.getAttribute('aria-pressed'), 'false')
   assert.deepEqual(await midi(p), take)
   await p.keyboard.press('Escape')
+  await p.waitForURL(url + '/')
+  await p.locator('dialog.piano').waitFor({ state: 'hidden' })
 
   await p.route('**/media/keys/*.mp3', (route) => route.abort())
   await p.goto(url + '/zh/#piano')

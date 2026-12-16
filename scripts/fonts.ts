@@ -51,7 +51,8 @@ try {
       while (walk.nextNode()) {
         const node = walk.currentNode
         const style = getComputedStyle(node.parentElement!)
-        if (style.fontFamily.startsWith('Newsreader')) words += node.textContent
+        if (style.fontFamily.startsWith('Newsreader') || node.parentElement!.matches('nav > a'))
+          words += node.textContent
       }
       return words
     })

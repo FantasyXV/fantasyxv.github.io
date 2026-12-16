@@ -18,7 +18,7 @@ function collectionStage(l: Lang) {
     ['robot', t('Robotics', '機器人'), t('Pick & place', '抓取並放置'), work[2].slug, 'joint'],
     ['town', t('AI Town', '小鎮'), t('Meet neighbors', '鄰居見面'), work[4].slug, 'houses'],
   ] as const
-  return `<dialog class="workshop" aria-label="${t('Interactive collection of my projects', '互動作品集')}">
+  return `<dialog id="studio" class="workshop" aria-label="${t('Interactive collection of my projects', '互動作品集')}">
    <button class="dismiss" aria-label="${t('Close', '關閉')}">${icon('close')}</button>
    <figure class="desk workbench" aria-label="${t('3D models', '3D 模型')}">
     <div class="bench-stories">

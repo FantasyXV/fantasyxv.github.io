@@ -35,15 +35,6 @@ export function studioWindow() {
     light.setAttribute('aria-label', name)
     light.querySelector('span')!.textContent = name
   }
-  for (const dialog of document.querySelectorAll<HTMLDialogElement>('.workshop, .piano')) {
-    dialog.querySelector<HTMLButtonElement>('.dismiss')!.onclick = () => dialog.close()
-    dialog.addEventListener('click', (e) => {
-      if (e.target !== dialog) return
-      const rect = dialog.getBoundingClientRect()
-      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)
-        dialog.close()
-    })
-  }
   setupPiano(
     document.querySelector<HTMLDialogElement>('.piano')!,
     document.documentElement.lang === 'en' ? 'en' : 'zh',

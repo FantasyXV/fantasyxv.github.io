@@ -1,0 +1,106 @@
+/* On a phone the menu is a strip of the four places in this site. Load its
+   illustrations only while it is open, and reuse the artwork in the chapters. */
+@media (max-width: 760px) {
+  html:has(.top.open) {
+    overflow: hidden;
+  }
+  .top.open::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--scrim);
+    backdrop-filter: var(--frosted);
+  }
+  .top.open nav {
+    --strip-height: clamp(4.25rem, 12.5dvh, 7.5rem);
+    --index-type: clamp(1.875rem, 8.7vw, 2.75rem);
+    display: grid;
+    gap: 0;
+    inset-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    background: var(--paper);
+    max-height: calc(100dvh - var(--bar));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-block: var(--outline);
+  }
+  .top.open nav > a {
+    isolation: isolate;
+    position: relative;
+    min-height: var(--strip-height);
+    padding-top: var(--s2);
+    margin-right: calc(var(--gutter) * -1);
+    border-bottom: var(--outline);
+    font: var(--book-weight) var(--index-type)/var(--printed) var(--book);
+    letter-spacing: var(--book-heading);
+  }
+  :lang(zh-Hant) .top.open nav > a {
+    padding-top: 0;
+  }
+  .top.open nav > a::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: min(70vw, 26rem);
+    background-size: cover;
+    mask-image: linear-gradient(90deg, transparent 9%, var(--frost) 31%, var(--paper) 73%);
+    animation: unfold-photo var(--sweep) var(--ease) both;
+  }
+  .top.open nav > a:nth-child(1)::after {
+    background-image: url('/images/voice-room.webp');
+    background-position: 22% 47%;
+  }
+  .top.open nav > a:nth-child(2)::after {
+    background-image: url('/images/placement.webp');
+    background-position: 60% 70%;
+    animation-delay: 50ms;
+  }
+  .top.open nav > a:nth-child(3)::after {
+    background-image: url('/images/lake-geneva.webp');
+    background-position: 76% 48%;
+    animation-delay: 100ms;
+  }
+  .top.open nav > a:nth-child(4)::after {
+    background-image: url('/images/go-table.webp');
+    background-position: 36% 53%;
+    animation-delay: 150ms;
+  }
+  .top.open .nav-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    padding: var(--s4) 0 max(var(--s4), env(safe-area-inset-bottom));
+    color: var(--ink-2);
+  }
+  .nav-tools .icon {
+    width: var(--s4);
+    height: var(--s4);
+  }
+  .top.open nav > a:focus-visible {
+    outline-offset: calc(var(--ring) * -1);
+  }
+  .nav-tools a {
+    min-width: var(--hit);
+  }
+  .nav-tools a:last-child {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 358px) {
+  .top.open .nav-tools {
+    font-size: var(--xs);
+  }
+}
+@keyframes unfold-photo {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 0 60%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}

@@ -1,3 +1,4 @@
+import { sceneLink } from '../browser/scene-link'
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
 import { type Note, durationOf, measures, midiFile, nocturne, noteName } from './score'
@@ -330,11 +331,6 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
     if (ctx && ctx.state !== 'closed') void ctx.close().catch(error)
     ctx = undefined
     strike = undefined
-    if (location.hash === '#piano') {
-      history.replaceState(null, '', '#about')
-      document.querySelector<HTMLElement>('#about')!.scrollIntoView({ behavior: 'instant' })
-      document.querySelector<HTMLElement>('.play-piano')!.focus({ preventScroll: true })
-    }
   }
   function open() {
     if (dialog.open) return
@@ -355,18 +351,16 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
         samples = undefined
       })
   }
-  for (const btn of document.querySelectorAll<HTMLElement>('.piano-pin,.play-piano,.concert-link')) {
+  const enter = sceneLink(dialog, ['#piano'], open, '#about', '.play-piano')
+  for (const btn of document.querySelectorAll<HTMLElement>(
+    '.piano-pin,.play-piano,.concert-link,.nav-piano',
+  )) {
     btn.hidden = false
     btn.onclick = (e) => {
       if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
         e.preventDefault()
-        open()
+        enter('#piano')
       }
     }
   }
-  function deepLink() {
-    if (location.hash === '#piano') open()
-  }
-  window.addEventListener('hashchange', deepLink)
-  deepLink()
 }

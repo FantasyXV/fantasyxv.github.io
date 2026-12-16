@@ -87,10 +87,19 @@ if (lineEditor) {
 const menu = document.querySelector<HTMLButtonElement>('.menu')!
 const header = document.querySelector('.top')!
 function nav(open: boolean) {
+  if (open) header.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   menu.setAttribute('aria-expanded', String(open))
   header.classList.toggle('open', open)
 }
-menu.onclick = () => nav(menu.getAttribute('aria-expanded') !== 'true')
+menu.onclick = (event) => {
+  const open = menu.getAttribute('aria-expanded') !== 'true'
+  nav(open)
+  if (open && event.detail === 0) header.querySelector<HTMLElement>('nav a')!.focus({ preventScroll: true })
+}
+matchMedia('(max-width: 760px)').addEventListener('change', () => nav(false))
+document.addEventListener('focusin', (e) => {
+  if (header.classList.contains('open') && !header.contains(e.target as Node)) nav(false)
+})
 document.addEventListener('click', (e) => {
   if (!menu.contains(e.target as Node)) nav(false)
 })

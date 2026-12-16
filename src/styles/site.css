@@ -268,6 +268,9 @@ nav a,
   width: var(--s4);
   height: var(--s4);
 }
+.nav-tools {
+  display: none;
+}
 .menu {
   display: none;
   justify-content: center;
@@ -596,13 +599,6 @@ figure:not(.machine) figcaption {
     position: absolute;
     top: 100%;
     inset-inline: 0;
-    padding: var(--s4);
-    background: var(--surface);
-    border-radius: var(--radius);
-  }
-  .top.open nav {
-    display: grid;
-    gap: var(--s2);
   }
   .hero > .wrap {
     padding-block: var(--s2) var(--s8);

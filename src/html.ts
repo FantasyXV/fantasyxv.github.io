@@ -80,6 +80,11 @@ export function header(l: Lang, path: string) {
       <a href="${home}research/" ${path === 'research/' ? 'aria-current="page"' : ''}>${t('Research', '研究')}</a>
       <a href="${home}#recognition">${t('Recognition', '獲獎')}</a>
       <a href="${home}#about">${t('About', '關於我')}</a>
+      <div class="nav-tools">
+        <a href="${home}#studio" class="nav-models">${icon('cube')}${t('3D studio', '3D 工作室')}</a>
+        <a href="${home}#piano" class="nav-piano">${icon('music')}${t('Play piano', '彈鋼琴')}</a>
+        <a href="${pdf(l)}" download aria-label="${t('Download CV', '下載履歷')}">${icon('download')}${t('CV', '履歷')}</a>
+      </div>
     </nav>
     <div class="actions">
       <a class="language" href="${root(other) + path}" hreflang="${t('zh-Hant', 'en')}" lang="${t('zh-Hant', 'en')}">${icon('globe')}${t('繁中', 'EN')}</a>

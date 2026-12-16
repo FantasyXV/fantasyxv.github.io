@@ -1,3 +1,4 @@
+import { sceneLink } from './scene-link'
 import type { exhibit, Exhibit } from './exhibit'
 import { icon, switchLang } from '../html'
 import { player } from '../voice/player'
@@ -159,6 +160,9 @@ export function gallery(stage: HTMLElement) {
   }
   words.forEach((word, i) => (word.onclick = () => speak(i)))
 
+  const routes = buttons.map((b) =>
+    b.dataset.piece === 'overview' ? '#studio' : '#studio-' + b.dataset.piece,
+  )
   async function choose(b: HTMLButtonElement, keyboard = false) {
     const token = ++serial
     drag = undefined
@@ -166,6 +170,8 @@ export function gallery(stage: HTMLElement) {
     voice.stop()
     selection = b
     active = b.dataset.piece as Exhibit
+    const route = routes[buttons.indexOf(b)]
+    if (location.hash !== route) history.replaceState(history.state, '', route)
     const all = active === 'overview'
     for (const story of desk.querySelectorAll<HTMLElement>('[data-story]')) {
       story.inert = story.dataset.story !== active
@@ -214,11 +220,23 @@ export function gallery(stage: HTMLElement) {
     )
   }
   buttons.forEach((b) => (b.onclick = (e) => void choose(b, e.detail === 0)))
-  for (const pin of document.querySelectorAll<HTMLButtonElement>('[data-studio]')) {
-    pin.onclick = () => {
-      dialog.showModal()
+  const enter = sceneLink(
+    dialog,
+    routes,
+    (hash) => {
+      if (!dialog.open) dialog.showModal()
       stage.style.cursor = 'progress'
-      void choose(buttons.find((b) => b.dataset.piece === pin.dataset.studio)!)
+      void choose(buttons[routes.indexOf(hash)])
+    },
+    '#top',
+    '[data-studio=overview]',
+  )
+  for (const pin of document.querySelectorAll<HTMLElement>('[data-studio],.nav-models')) {
+    pin.onclick = (e) => {
+      if (pin instanceof HTMLAnchorElement && (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)) return
+      e.preventDefault()
+      const i = buttons.findIndex((b) => b.dataset.piece === (pin.dataset.studio ?? 'overview'))
+      enter(routes[i])
     }
   }
   dialog.addEventListener('close', () => {
