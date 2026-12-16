@@ -336,7 +336,6 @@ export function startDrawing(el: HTMLElement, l: Lang) {
     find('.blueprint').focus({ preventScroll: true })
     find('.draft').scrollIntoView({ block: 'start' })
   })
-  for (const group of el.querySelectorAll<HTMLElement>('.draft-tools,.draft-side,.draft-test'))
-    group.hidden = false
+  for (const group of el.querySelectorAll<HTMLElement>('[inert]')) group.inert = false
   refresh()
 }

@@ -209,6 +209,9 @@
   stroke: var(--cad-chalk);
   stroke-width: 4;
 }
+.draft:has(.draft-tools[inert]) .floor-sheet {
+  pointer-events: none;
+}
 .piece {
   color: var(--machine-face);
   cursor: grab;

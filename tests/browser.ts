@@ -552,8 +552,28 @@ try {
   await tryEditor(phone)
   await phone.locator('.chapters button').last().tap()
   await phone.locator('.chapters button:last-child[aria-current]').waitFor()
-  await phone.goto(url + '/zh/projects/factory-layout/#demo')
+  // Simulate a slow module. The static machine shouldn't offer dragging or
+  // move on the page when the inspector comes to life.
+  let release!: () => void
+  const pending = new Promise<void>((ready) => {
+    release = ready
+  })
+  const controllers = '**/controller-*.js'
+  await phone.route(controllers, async (route) => {
+    await pending
+    await route.continue()
+  })
+  await phone.goto(url + '/zh/projects/factory-layout/#demo', { waitUntil: 'commit' })
+  const sheet = phone.locator('.floor-sheet')
+  await sheet.waitFor()
+  await phone.evaluate(() => document.fonts.ready)
+  assert.equal(await sheet.evaluate((el) => getComputedStyle(el).pointerEvents), 'none')
+  const sheetTop = () => sheet.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+  const before = await sheetTop()
+  release()
   await phone.locator('[data-machine="1"]').tap()
+  await phone.unroute(controllers)
+  assert.ok(Math.abs(before - (await sheetTop())) < 1)
   assert.equal(await phone.locator('#station').inputValue(), '1')
   await phone.locator('[data-plan-view=solid]').tap()
   await phone.locator('.floor-view').waitFor()

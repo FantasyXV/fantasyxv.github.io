@@ -56,6 +56,9 @@
   touch-action: none;
   cursor: grab;
 }
+.bench:has(.bench-toolbar[inert]) .target {
+  pointer-events: none;
+}
 .bench-scene .target:active {
   cursor: grabbing;
 }
@@ -106,6 +109,7 @@
   align-items: center;
 }
 .bench-toolbar {
+  min-height: calc(var(--step) + var(--hair));
   justify-content: space-between;
   padding-inline: var(--line-space);
   border-bottom: var(--rail-line);

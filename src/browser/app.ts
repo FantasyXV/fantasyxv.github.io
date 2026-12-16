@@ -48,6 +48,7 @@ if (bench) {
     .then(({ startBench }) => startBench(bench, document.documentElement.lang === 'en' ? 'en' : 'zh'))
     .catch((error) => {
       console.warn('Placement experiment unavailable', error)
+      for (const node of bench.querySelectorAll<HTMLElement>('[inert]')) node.hidden = true
       bench.querySelector('[data-render-status]')!.textContent = t(
         'The placement experiment could not load. Reload to try again.',
         '放置實驗載入失敗，請重新整理頁面。',
@@ -74,6 +75,7 @@ if (planEditor) {
     )
     .catch((error) => {
       console.warn('Layout editor unavailable', error)
+      for (const node of planEditor.querySelectorAll<HTMLElement>('[inert]')) node.hidden = true
       planEditor.querySelector('.lab-credit')!.textContent = t(
         'The drawing editor could not load. Reload to retry.',
         '圖面編輯器載入失敗，請重新整理頁面。',

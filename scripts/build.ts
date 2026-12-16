@@ -60,7 +60,8 @@ const css = [
   .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
   .join('\n')
 write('site.css', (await transform(css, { loader: 'css', minify: true })).code)
-await build({
+const { metafile } = await build({
+  metafile: true,
   entryPoints: { app: 'src/browser/app.ts' },
   bundle: true,
   outdir: 'dist',
@@ -70,6 +71,24 @@ await build({
   target: 'es2020',
   legalComments: 'linked',
 })
+// One page has at most one demo. Fetch its controls with the markup, without
+// pulling in the other projects, WebGL or audio before they are requested.
+const controllers = { tones: 'voice', line: 'line', plan: 'plan', memory: 'town' }
+function preload(controller?: string) {
+  const files = new Set(['dist/app.js'])
+  if (controller) {
+    const entry = Object.keys(metafile.outputs).find(
+      (key) => metafile.outputs[key].entryPoint === 'src/' + controller + '/controller.ts',
+    )
+    if (!entry) throw new Error('Missing demo module for ' + controller)
+    files.add(entry)
+  }
+  for (const file of files) {
+    for (const dep of metafile.outputs[file].imports) if (dep.kind === 'import-statement') files.add(dep.path)
+  }
+  files.delete('dist/app.js')
+  return [...files].map((name) => name.slice('dist'.length))
+}
 const opening = (
   await transform(readFileSync('src/browser/opening.ts', 'utf8'), {
     loader: 'ts',
@@ -86,14 +105,18 @@ const version = createHash('sha256')
   .slice(0, 10)
 for (const l of ['en', 'zh'] as Lang[]) {
   write('media/studio-' + l + '.vtt', captions(l))
-  function add(path: string, title: string, desc: string, markup: string) {
+  function add(path: string, title: string, desc: string, markup: string, controller?: string) {
     const location = root(l) + path
     links.push(profile.site + location)
-    write(location.slice(1) + 'index.html', page(l, path, title, desc, markup, version, opening))
+    write(
+      location.slice(1) + 'index.html',
+      page(l, path, title, desc, markup, version, opening, preload(controller)),
+    )
   }
   add('', '', profile.intro[l] + ' ' + profile.degree[l] + ' · ' + profile.university[l], home(l))
-  add('research/', research.title[l], research.overview[l], researchPage(l))
-  for (const p of projects) add('projects/' + p.slug + '/', p.title[l], p.short[l], article(l, p))
+  add('research/', research.title[l], research.overview[l], researchPage(l), 'reach')
+  for (const p of projects)
+    add('projects/' + p.slug + '/', p.title[l], p.short[l], article(l, p), p.demo && controllers[p.demo])
 }
 write(
   'sitemap.xml',

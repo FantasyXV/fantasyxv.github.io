@@ -15,7 +15,7 @@ export function planEditor(l: Lang) {
       <p>${t('A cart needs a straight path 1.8 m wide. Drag a machine into the aisle and send the cart through.', '搬運車需要一條 1.8 公尺寬的直線通道。把一台機器移進通道，再讓搬運車跑一趟。')}</p>
     </div>
     <div class="draft">
-      <div class="draft-tools" hidden>
+      <div class="draft-tools" inert>
         <div class="projection" role="group" aria-label="${t('Camera', '視角')}">
           <button data-plan-view="flat" aria-pressed="true">${icon('plan')}<span>${t('Plan', '平面')}</span></button>
           <button data-plan-view="solid" aria-pressed="false">${icon('cube')}<span>3D</span></button>
@@ -37,12 +37,12 @@ export function planEditor(l: Lang) {
             ${tool(t('Rotate view right', '視角向右轉'), 'orbit-right', 'arrow')}
           </div>
         </div>
-        <div class="draft-test" hidden>
+        <div class="draft-test" inert>
           <button type="button" data-cart>${icon('play')} <span>${t('Run cart', '測試通行')}</span></button>
           <p data-plan role="status"></p>
         </div>
       </div>
-      <div class="draft-side paper" hidden>
+      <div class="draft-side paper" inert>
         <div class="draft-request">
           <label for="passage">${t('“Leave a center aisle of', '「中間留出')} <output for="passage">3.0 m</output>${t('.”', ' 的通道。」')}</label>
           <input id="passage" type="range" min="1" max="6" step="0.1" value="3" dir="ltr">

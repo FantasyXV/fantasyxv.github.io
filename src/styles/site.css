@@ -100,6 +100,19 @@ nav [aria-current] {
 [hidden] {
   display: none !important;
 }
+/* Draw the static plan and target in their final positions while the
+   controls load. The drawings remain readable if scripts are off. */
+#demo [inert] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  #demo [inert] {
+    display: none;
+  }
+  #demo .draft {
+    grid-template-columns: 1fr;
+  }
+}
 .skip {
   position: absolute;
   z-index: 9;

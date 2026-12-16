@@ -7,7 +7,7 @@ import './reach'
 import './sketchbook'
 import './go'
 import './piano'
-import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { bi, profile } from '../content/profile'
 import { article } from '../src/articles'
@@ -96,6 +96,14 @@ const previews = new Set<string>()
 let checked = 0
 for (const name of pages) {
   const html = readFileSync('dist/' + name, 'utf8')
+  const preloads = [...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1])
+  const editor = /class="(voice-lab|line-lab|inspection|plan-lab|town-lab)"/.test(html)
+  assert.equal(preloads.filter((file) => file.startsWith('/controller-')).length, Number(editor), name)
+  assert.equal(preloads.length, new Set(preloads).size)
+  assert.ok(
+    preloads.every((file) => statSync('dist' + file).size < 50000),
+    name,
+  )
   assert.equal(html.match(/<h1>/g)?.length, 1, name)
   assert.ok(html.includes('hreflang="zh-Hant"') && html.includes('rel="canonical"'), name)
   const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]

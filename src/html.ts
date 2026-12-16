@@ -140,6 +140,7 @@ export function page(
   body: string,
   version: string,
   opening: string,
+  modules: string[],
 ) {
   const t = switchLang(l)
   const canonical = profile.site + root(l) + path
@@ -183,6 +184,7 @@ ${path ? '' : '<script>' + opening + '</script>'}
 <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 ${path ? '' : '<link rel="preload" as="image" href="/images/taipei.webp" fetchpriority="high">'}
 ${path ? '' : '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}
+${modules.map((file) => '<link rel="modulepreload" href="' + file + '">').join('')}
 <noscript><style>
 .menu,.opening-links .jump,.plate-actions .launch{display:none}
 .viewport{cursor:default}

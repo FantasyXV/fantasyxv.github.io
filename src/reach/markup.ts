@@ -53,7 +53,7 @@ export function testBench(l: Lang) {
         </g>
        </svg>
       </div>
-      <div class="bench-toolbar" hidden>
+      <div class="bench-toolbar" inert>
        <div class="camera-selector" role="group" aria-label="${t('Camera view', '觀看角度')}" hidden>${views.map((v, i) => `<button data-view-angle="${i}" aria-pressed="${i === 0}">${icon(i ? 'cube' : 'plan')}${v}</button>`).join('')}</div>
        <button data-recenter title="${reset}" aria-label="${reset}">${icon('reset')}</button>
       </div>
@@ -63,9 +63,9 @@ export function testBench(l: Lang) {
        <p data-measure>${t('4 mm over the line', '超出邊界 4 mm')}</p>
        ${rules.map((rule, i) => `<div><span>${rule}</span><b class="${i ? '' : 'yes'}">${i ? t('No', '否') : t('Yes', '是')}</b></div>`).join('')}
       </div>
-      <div class="position" hidden>${axes.map(([key, label, limit, value]) => `<label for="move-${key}">${label} <output for="move-${key}"></output><input id="move-${key}" data-axis="${key}" type="range" min="${-limit}" max="${limit}" value="${value}"></label>`).join('')}</div>
+      <div class="position" inert>${axes.map(([key, label, limit, value]) => `<label for="move-${key}">${label} <output for="move-${key}"></output><input id="move-${key}" data-axis="${key}" type="range" min="${-limit}" max="${limit}" value="${value}"></label>`).join('')}</div>
     </div>
-    <div class="trial-band" hidden>
+    <div class="trial-band" inert>
      <div>
       <strong>${t('Where would each rule stop?', '兩種規則會在哪裡停下？')}</strong>
       <p data-trial-note role="status"></p>

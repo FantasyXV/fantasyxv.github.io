@@ -223,8 +223,7 @@ export function startBench(el: HTMLElement, l: Lang) {
     { rootMargin: '280px' },
   )
   observer.observe(svg)
-  for (const node of el.querySelectorAll<HTMLElement>('.bench-toolbar,.position,.trial-band'))
-    node.hidden = false
+  for (const node of el.querySelectorAll<HTMLElement>('[inert]')) node.inert = false
   cancel()
   update(place)
 }

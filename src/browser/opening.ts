@@ -8,27 +8,35 @@ document.addEventListener(
   'readystatechange',
   () => {
     const day = document.querySelector<HTMLImageElement>('.day-art')!
+    let started = false
     function reveal() {
       if (!day.naturalWidth) day.hidden = true
       root.classList.remove('dawn')
+      gallery()
     }
     if (day.complete) reveal()
-    else day.onload = day.onerror = reveal
+    else {
+      day.onload = day.onerror = reveal
+      // Give the opening spread the connection until a visitor moves past it.
+      if (location.hash || scrollY) gallery()
+      else window.addEventListener('scroll', gallery, { once: true })
+    }
 
-    // Ask for the next cover in advance. A tall browser's native
-    // lazy-load margin can otherwise fetch the entire gallery immediately.
-    if (!window.IntersectionObserver) return
-    const photos = new IntersectionObserver(
-      (entries, observer) => {
-        for (const { isIntersecting, target } of entries) {
-          if (!isIntersecting) continue
-          target.classList.add('in-view')
-          observer.unobserve(target)
-        }
-      },
-      { rootMargin: '480px 0px' },
-    )
-    for (const art of document.querySelectorAll('.plate-art')) photos.observe(art)
+    function gallery() {
+      if (started || !window.IntersectionObserver) return
+      started = true
+      const photos = new IntersectionObserver(
+        (entries, observer) => {
+          for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue
+            target.classList.add('in-view')
+            observer.unobserve(target)
+          }
+        },
+        { rootMargin: '480px 0px' },
+      )
+      for (const art of document.querySelectorAll('.plate-art')) photos.observe(art)
+    }
   },
   { once: true },
 )
