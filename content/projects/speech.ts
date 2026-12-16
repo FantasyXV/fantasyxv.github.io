@@ -28,8 +28,8 @@ export const speech: Project = {
   ),
   tools: 'Python · PyTorch · Wav2Vec2 · CTC · CNN',
   cv: bi(
-    'I led a three-person team, designed the pinyin decoder and trained speech and tone models. I recruited 30 non-native speakers and collected about 2,000 recordings.',
-    '擔任三人專題組長，設計拼音解碼演算法，訓練語音和聲調模型。邀請 30 位中文非母語者參與，收集約 2,000 筆錄音。',
+    'Led a team of three. Designed a beam search decoder for pinyin, trained speech and tone models, and collected about 2,000 recordings from 30 non-native Mandarin speakers.',
+    '擔任三人專題組長，以束搜尋設計拼音解碼器，訓練語音和聲調模型。邀請 30 位中文非母語者參與，收集約 2,000 筆錄音。',
   ),
   story: [
     {

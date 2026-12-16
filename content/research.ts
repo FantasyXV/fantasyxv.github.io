@@ -7,6 +7,10 @@ export const research = {
     'I study how vision-language models judge when a robot has finished a task in simulation. One extra move can knock a correctly placed block out of position.',
     '我研究視覺語言模型如何判斷模擬環境中的機器人是否完成任務。積木已經放好了，手臂再多動一下，反而可能把它推歪。',
   ),
+  cv: bi(
+    'Evaluate and fine-tune vision-language models for robot manipulation. Compare their stopping decisions with the state of a simulated scene and track the effect on the next action.',
+    '評估與微調視覺語言模型，研究機器人何時該停手。比對模型判斷與模擬場景的實際狀態，追蹤過早或過晚停手對下一步動作的影響。',
+  ),
   focus: bi(
     'The center of a block can cross the line while half the block is still outside. If a robot moves on at that instant, its next action starts from a different place than we intended.',
     '積木的中心剛碰到邊界時，還有一半在外面。機器人如果在這時候判斷任務完成，下一個動作的起點就已經偏了。',

@@ -68,6 +68,8 @@ for (const dir of ['content', 'src']) {
   for (const path of readdirSync(dir, { recursive: true, encoding: 'utf8' }))
     if (path.endsWith('.ts')) all += chinese(readFileSync(join(dir, path), 'utf8'))
 }
+// Printed headings in the CV use the same Ming type as the site.
+titles += chinese(readFileSync('scripts/cv.ts', 'utf8'))
 make(sans, 'tc-sans-small', '繁中' + abc + abc.toUpperCase())
 make(serif, 'tc-serif-small', shared + abc + abc.toUpperCase())
 make(serif, 'tc-headings', titles)

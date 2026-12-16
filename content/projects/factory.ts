@@ -28,8 +28,8 @@ export const factory: Project = {
   ),
   tools: 'Python · SimPy · JavaScript · 3D',
   cv: bi(
-    'I built a factory simulator with traceable orders and replayable decisions. In a fictional 72-order shift, an earlier parts delivery raised on-time completions from 52 to 66.',
-    '開發可追蹤工單、重播決策的工廠模擬系統。在 72 張工單的虛擬班次中，提早到料使準時完工數由 52 張提高至 66 張。',
+    'Built a factory simulator that can replay a shift. In a 72-order test run, moving one delivery earlier raised the forecast for on-time completions from 52 orders to 66.',
+    '開發可追蹤工單、重播決策的工廠模擬系統。在 72 張工單的虛擬班次中，提早到料使預估準時完工數由 52 張提高至 66 張。',
   ),
   story: [
     {

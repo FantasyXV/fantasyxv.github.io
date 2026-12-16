@@ -27,8 +27,8 @@ export const layout: Project = {
   ),
   tools: 'Python · LLM · DXF · JSON',
   cv: bi(
-    'I connected natural-language requests to layout parameters, deterministic geometry checks, manual editing and CAD export.',
-    '將自然語言需求轉為配置參數，串接幾何規則檢核、手動編輯和 CAD 匯出。',
+    'Developed a CAD editor that turns written requirements into machine layouts, checks aisle clearance after edits and exports DXF drawings.',
+    '將文字需求轉為機台配置圖，支援手動編輯、走道淨寬檢查與 DXF 匯出。',
   ),
   story: [
     {

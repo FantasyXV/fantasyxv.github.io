@@ -27,6 +27,7 @@ for (const [name, folder, file] of [
 copyFileSync('node_modules/three/LICENSE', 'dist/three-LICENSE.txt')
 write('images/junction.svg', junction())
 const css = [
+  'fonts',
   'tokens',
   'site',
   'navigation',

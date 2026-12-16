@@ -24,8 +24,8 @@ export const town: Project = {
   ),
   tools: 'Unity · C# · Python · LLM',
   cv: bi(
-    'I built a Unity town with autonomous routines, conversations and individual memory archives that survive restarts.',
-    '在 Unity 建立能自主安排行程、交談的居民，保留跨存檔的個人記憶。',
+    'Created a town in Unity where residents plan their days, talk to neighbors and recall conversations after the simulation restarts.',
+    '以 Unity 開發小鎮，讓居民自行安排作息、與鄰居交談，重新載入後仍保有各自的對話記憶。',
   ),
   story: [
     {
