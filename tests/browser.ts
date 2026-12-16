@@ -1,0 +1,276 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import type { Page } from 'playwright-core'
+import { browser } from '../scripts/chromium'
+import { preview } from '../scripts/preview.mjs'
+import { work } from '../content/projects'
+import { pdf, url as route, root } from '../src/html'
+import type { Lang } from '../content/profile'
+
+const { server, url } = await preview()
+const chrome = await browser()
+const errors: string[] = []
+const measure = process.env.MEASURE_JS ? readFileSync(process.env.MEASURE_JS, 'utf8') : ''
+const paths = (l: Lang) => [root(l), ...work.map((p) => route(l, p.slug))]
+function watch(p: Page) {
+  p.setDefaultTimeout(8000)
+  p.on('pageerror', (e) => errors.push(e.message))
+  p.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.status() + ' ' + r.url())
+  })
+  p.on('request', (r) => {
+    if (!r.url().startsWith(url) && r.url().startsWith('http'))
+      errors.push('Unexpected external request ' + r.url())
+  })
+}
+async function audit(p: Page, where: string) {
+  if (measure) {
+    const m = JSON.parse((await p.evaluate(measure)) as string)
+    if (m.flags.length) errors.push(where + ' ' + JSON.stringify(m.flags))
+  }
+  await p.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+  const bad = await p.evaluate(async () => {
+    const data = await (window as any).axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    })
+    return data.violations.map((v: any) => [v.id, v.nodes.map((n: any) => n.target).slice(0, 3)])
+  })
+  if (bad.length) errors.push(where + ' ' + JSON.stringify(bad))
+}
+async function layout(p: Page, l: Lang) {
+  const widths = [320, 360, 390, 430, 760, 768, 820, 1024, 1080, 1280, 1440, 1920]
+  for (const path of paths(l)) {
+    await p.goto(url + path)
+    await p.evaluate(() => document.fonts.ready)
+    for (const width of widths) {
+      await p.setViewportSize({ width, height: width <= 760 ? 844 : 970 })
+      const spills = await p.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            'header,main,footer,section,h1,h2,h3,p,button,.lab,.goban,.desk,.project,table,.hero-links,.selector,summary,.byline,.lead',
+          ),
+        ]
+          .filter(
+            (e) =>
+              e.getBoundingClientRect().right > window.innerWidth + 1 ||
+              e.getBoundingClientRect().left < -1 ||
+              e.scrollWidth > e.clientWidth + 2,
+          )
+          .map((e) => e.tagName + '.' + e.className + ' ' + (e.scrollWidth - e.clientWidth)),
+      )
+      if (spills.length) errors.push(path + ' @' + width + ' overflow ' + spills.join(','))
+      if (width === 390 || width === 1440) await audit(p, path + ':' + width)
+    }
+    const dest = path.replace(/^\/(zh\/)?/, l === 'en' ? '/zh/' : '/')
+    await p.locator('.language').click()
+    assert.equal(p.url(), url + dest)
+    await p.locator('.language').click()
+    assert.equal(p.url(), url + path)
+    if (path !== root(l)) {
+      await p.locator('.next').click()
+      const list = paths(l).slice(1)
+      assert.equal(p.url(), url + list[(list.indexOf(path) + 1) % list.length])
+    }
+  }
+  console.log(l, paths(l).length, 'routes at', widths.length, 'widths and language matches checked.')
+}
+async function interactions(p: Page, l: Lang) {
+  await p.setViewportSize({ width: l === 'en' ? 1440 : 390, height: 900 })
+  const go = async (i: number) => {
+    await p.goto(url + paths(l)[i])
+  }
+  await go(0)
+  await p.keyboard.press('Tab')
+  assert.equal(await p.evaluate(() => document.activeElement?.className), 'skip')
+  await p.keyboard.press('Enter')
+  assert.ok(p.url().endsWith('#main'))
+  if (l === 'zh') {
+    await p.locator('.menu').click()
+    await p.keyboard.press('Escape')
+    assert.equal(await p.locator('.menu').getAttribute('aria-expanded'), 'false')
+  }
+  for (const to of ['#projects', '#recognition', '#about']) {
+    if (l === 'zh') await p.locator('.menu').click()
+    await p.locator('nav a[href$="' + to + '"]').click()
+    assert.ok(p.url().endsWith(to))
+  }
+  await p.locator('.header-contact').click()
+  assert.ok(p.url().endsWith('#contact'))
+  await p.locator('a.back').click()
+  assert.ok(p.url().endsWith('#top'))
+  const dl = p.waitForEvent('download')
+  await p.locator('.hero-links a[download]').click()
+  const file = await dl
+  assert.equal('/documents/' + file.suggestedFilename(), pdf(l))
+  const filename = await file.path()
+  assert.ok(readFileSync(filename).equals(readFileSync('public' + pdf(l))))
+  await p.locator('[data-view="list"]').click()
+  assert.equal(await p.locator('.collection.rows').count(), 1)
+  await p.locator('[data-view="grid"]').click()
+  assert.equal(await p.locator('.collection.rows').count(), 0)
+  for (const detail of await p.locator('.more summary').all()) {
+    await detail.click()
+    assert.equal(await p.locator('.more details[open]').count(), 1)
+    await detail.click()
+  }
+  await p.locator('details').last().locator('summary').click()
+  for (let i = 0; i < 10; i++) {
+    assert.equal(await p.locator('.route-map .selected').count(), 1)
+    assert.ok((await p.locator('.choose-route strong').innerText()).includes(i + 1 + ' / 10'))
+    await p.locator('[data-step="1"]').click()
+  }
+  await p.locator('[data-step="-1"]').click()
+  assert.ok((await p.locator('.choose-route strong').innerText()).includes('10 / 10'))
+  await p.locator('details').first().locator('summary').click()
+  for (const cls of ['.hardware', '.expo']) {
+    await p.locator(cls + ' .expand').click()
+    await p.locator('dialog img').waitFor()
+    assert.ok(await p.locator('dialog img').evaluate((img: HTMLImageElement) => img.naturalWidth > 0))
+    await p.keyboard.press('Escape')
+    assert.equal(await p.locator('dialog[open]').count(), 0)
+  }
+  await p.locator('[data-move=A5]').click()
+  assert.equal(await p.locator('.goban .wrong').count(), 1)
+  await p.locator('[data-move=D3]').click()
+  assert.equal(await p.locator('.stone.white').count(), 0)
+  await p.locator('[data-go-reset]').click()
+  assert.equal(await p.locator('.stone.white').count(), 2)
+  const current = await p.locator('[data-gallery]').boundingBox()
+  assert.ok(current)
+  for (const [id, x, y] of [
+    ['voice', 0.251, 0.281],
+    ['factory', 0.27, 0.707],
+    ['town', 0.669, 0.731],
+    ['robot', 0.742, 0.304],
+  ] as const) {
+    await p.locator('[data-gallery]').click({ position: { x: x * current.width, y: y * current.height } })
+    await p.locator('.exhibit-play:enabled').waitFor()
+    assert.equal(await p.locator('[data-piece][aria-pressed=true]').getAttribute('data-piece'), id)
+    await p.locator('.exhibit-rotate').click()
+    await p.locator('.exhibit-play').click()
+    await p.locator('.exhibit-play:enabled').waitFor()
+    assert.ok(await p.locator('.exhibit-link').getAttribute('href'))
+    await p.locator('[data-piece="overview"]').click()
+    await p.locator('[data-piece="overview"][aria-pressed=true]').waitFor()
+  }
+  for (let i = 0; i < work.length; i++) {
+    await p.locator('.project').nth(i).click()
+    assert.equal(p.url(), url + paths(l)[i + 1])
+    await go(0)
+  }
+  await go(1)
+  await p.locator('.jump').click()
+  assert.ok(p.url().endsWith('#demo'))
+  await p.locator('.report-image .expand').click()
+  await p.locator('dialog button').click()
+  for (let i = 0; i < 4; i++) {
+    await p.locator('[data-tone]').nth(i).click()
+    assert.equal(await p.locator('[data-han]').textContent(), ['媽', '麻', '馬', '罵'][i])
+    await p.locator('[data-sound]').click()
+  }
+  await go(2)
+  await p.locator('[type=checkbox]').check()
+  assert.equal(await p.locator('.chart b').last().textContent(), '7')
+  await p.locator('[type=range]').press('Home')
+  assert.ok(Number(await p.locator('.chart b').last().textContent()) > 7)
+  const video = p.locator('video')
+  const movie = await video.evaluate(async (el: HTMLVideoElement) => {
+    el.muted = true
+    await el.play()
+    await new Promise<void>((r) => {
+      el.onseeked = () => r()
+      el.currentTime = 10
+    })
+    el.pause()
+    return [
+      el.videoWidth,
+      el.textTracks.length,
+      el.textTracks[el.textTracks[0].mode === 'showing' ? 0 : 1].cues?.length,
+    ]
+  })
+  assert.deepEqual(movie, [1440, 2, 6])
+  await go(3)
+  await p.locator('.run').click()
+  await p.locator('.run:enabled').waitFor()
+  await p.locator('[data-arm] canvas:visible').waitFor()
+  await p.locator('.orbit').click()
+  await p.locator('.reset').click()
+  await p.locator('[type=range]').press('End')
+  assert.equal(await p.locator('.verdict .yes').count(), 0)
+  await p.locator('.target').click()
+  assert.equal(await p.locator('.verdict .yes').count(), 2)
+  await go(4)
+  await p.locator('[type=range]').press('End')
+  assert.equal(await p.locator('[data-machines] g').count(), 6)
+  await p.locator('[type=range]').press('Home')
+  assert.equal(await p.locator('[data-machines] g').count(), 12)
+  await go(5)
+  for (const i of [1, 2, 0]) {
+    const before = await p.locator('blockquote').textContent()
+    await p.locator('[data-person]').nth(i).click()
+    assert.notEqual(before, await p.locator('blockquote').textContent())
+  }
+  console.log(l, 'interactions, navigation, video captions and CV checked.')
+}
+try {
+  for (const l of ['en', 'zh'] as const) {
+    const p = await chrome.newPage({ reducedMotion: 'reduce' })
+    watch(p)
+    await layout(p, l)
+    await interactions(p, l)
+    await p.close()
+  }
+  const basic = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } })
+  await basic.goto(url)
+  assert.ok(await basic.locator('nav').isVisible())
+  assert.equal(await basic.locator('.project').count(), work.length)
+  await basic.close()
+  const phone = await chrome.newPage({
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 360, height: 800 },
+    reducedMotion: 'reduce',
+  })
+  watch(phone)
+  await phone.goto(url)
+  await phone.locator('[data-piece="robot"]').tap()
+  await phone.locator('.exhibit-play:enabled').tap()
+  await phone.locator('.exhibit-link').tap()
+  await phone.waitForURL(url + '/research/')
+  assert.equal(phone.url(), url + '/research/')
+  await phone.locator('.run').tap()
+  await phone.locator('.run:enabled').waitFor()
+  await phone.close()
+  const fallback = await chrome.newPage({ reducedMotion: 'reduce' })
+  watch(fallback)
+  await fallback.addInitScript('HTMLCanvasElement.prototype.getContext = () => null')
+  await fallback.goto(url)
+  await fallback.locator('[data-piece=voice]').click()
+  await fallback.locator('.desk img[src$="voice-studio.webp"]').waitFor()
+  assert.ok(await fallback.locator('.exhibit-link').isVisible())
+  await fallback.goto(url + '/research/')
+  await fallback.locator('.run').click()
+  await fallback.locator('.machine img[src$="placed.webp"]').waitFor()
+  await fallback.close()
+  const live = await chrome.newPage({ viewport: { width: 1280, height: 920 } })
+  watch(live)
+  await live.goto(url)
+  for (const id of ['voice', 'factory', 'town', 'robot']) {
+    await live.locator('[data-piece="' + id + '"]').click()
+    await live.locator('.exhibit-play:enabled').waitFor()
+    await live.locator('.exhibit-play').click()
+    await live.locator('.exhibit-play:enabled').waitFor()
+  }
+  await live.goto(url + '/research/')
+  await live.locator('.run').click()
+  await live.locator('.run:enabled').waitFor()
+  assert.match(await live.locator('[data-phase]').innerText(), /second/)
+  await live.locator('.run').click()
+  await live.locator('.reset').click()
+  assert.match(await live.locator('[data-phase]').innerText(), /start/)
+  assert.deepEqual([...new Set(errors)], [])
+  console.log('Animated and reduced motion, static fallback and axe accessibility tests passed.')
+} finally {
+  await chrome.close()
+  server.close()
+}

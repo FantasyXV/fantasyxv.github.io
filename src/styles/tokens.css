@@ -1,0 +1,99 @@
+/*
+ Subject and user — Lu's robotics bench for a professor checking his research and a recruiter trying his work.
+ Character — tactile like a gripper, precise like a pitch trace, playful enough to let a visitor operate both.
+ Type — Manrope for the name and text, IBM Plex Mono for instrument readings, local Traditional Chinese sans.
+ Colour — graphite anodized rails, ceramic-white shells, safety orange for controls and active marks.
+ Shape and depth — small machined radii, hairline seams. Only the 3D bench casts shadows.
+*/
+:root {
+  color-scheme: dark;
+  --paper: #101113;
+  --surface: #17191c;
+  --well: #0b0c0e;
+  --raised: #202226;
+  --ink: #f3f2ee;
+  --ink-2: #c5c6c9;
+  --ink-3: #a1a3aa;
+  --rule: #303236;
+  --edge: #6b6e75;
+  --accent: #ff804c;
+  --active: #ff9a71;
+  --on-accent: #18110e;
+  --text: Manrope, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+  --mono: 'IBM Plex Mono', 'PingFang TC', 'Microsoft JhengHei', monospace;
+  --xs: 0.75rem;
+  --sm: 0.875rem;
+  --body: 1rem;
+  --lead: clamp(1.125rem, 1.55vw, 1.375rem);
+  --title: clamp(1.35rem, 1.85vw, 1.75rem);
+  --section: clamp(2rem, 3.15vw, 3rem);
+  --display: clamp(2.65rem, 5.55vw, 5.25rem);
+  --name: clamp(2.8rem, 6.35vw, 6.25rem);
+  --tight: 1.08;
+  --snug: 1.3;
+  --reading: 1.6;
+  --track: -0.052em;
+  --heading: -0.038em;
+  --caps: 0.08em;
+  --normal: 460;
+  --medium: 550;
+  --bold: 650;
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.25rem;
+  --s6: 1.5rem;
+  --s7: 2rem;
+  --s8: 2.5rem;
+  --s9: 3rem;
+  --s10: 4rem;
+  --s11: 5rem;
+  --s12: 6rem;
+  --s13: 8rem;
+  --gutter: clamp(1.25rem, 6.9vw, 8rem);
+  --page: 81rem;
+  --measure: 65ch;
+  --space: clamp(4rem, 7.5vw, 8rem);
+  --gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  --radius: 7px;
+  --frame: 12px;
+  --circle: 50%;
+  --pill: 99rem;
+  --hair: 1px;
+  --ring: 2px;
+  --hit: 2.75rem;
+  --action: 3.125rem;
+  --brand: 2.65rem;
+  --bar: 5.625rem;
+  --symbol: 1.2rem;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --quick: 150ms;
+  --smooth: 280ms;
+  --sweep: 450ms;
+  --outline: var(--hair) solid var(--rule);
+  --border: var(--hair) solid var(--edge);
+  --art-ratio: 1.24;
+  --cover: 1.93;
+  --art-mask: radial-gradient(ellipse at 51% 49%, black 57%, transparent 78%);
+  --scene: clamp(31rem, 43vw, 42rem);
+  --shelf: clamp(14rem, 26vw, 24rem);
+  --board: 25rem;
+  --demo: 9rem;
+  --cv: 48rem;
+}
+@media (max-width: 760px) {
+  :root {
+    --bar: 4.5rem;
+    --gutter: clamp(1.125rem, 5.6vw, 2rem);
+    --name: clamp(2.6rem, 11.8vw, 4.5rem);
+    --lead: 1.125rem;
+    --scene: auto;
+    --brand: 2.25rem;
+  }
+}
+:lang(zh-Hant) {
+  --track: -0.025em;
+  --heading: -0.01em;
+  --reading: 1.78;
+}

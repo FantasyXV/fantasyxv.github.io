@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
+import { profile } from '../content/profile'
+import { projects, work } from '../content/projects'
+import { root, url, pdf } from '../src/html'
+import { judge, simulate, floorPlan, pitch } from '../src/models'
+import { trips } from '../content/route-map'
+import { tones } from '../content/demos'
+
+const files = readdirSync('dist', { recursive: true, encoding: 'utf8' })
+const pages = files.filter((f) => f.endsWith('.html'))
+assert.equal(pages.length, (projects.length + 2) * 2)
+for (const locale of ['en', 'zh'] as const) {
+  const html = readFileSync('dist' + root(locale) + 'index.html', 'utf8')
+  for (const term of [
+    profile.name.en,
+    profile.name.zh,
+    profile.university[locale],
+    profile.academic,
+    profile.primary,
+    profile.github,
+    locale === 'en' ? 'New Taipei City Government Commendation' : '新北市政府獎狀',
+    'I928950',
+    ...work.map((p) => url(locale, p.slug)),
+  ])
+    assert.ok(html.includes(term), term)
+  assert.match(readFileSync('dist' + pdf(locale), 'latin1').slice(0, 8), /^%PDF-1\./)
+}
+let checked = 0
+for (const name of pages) {
+  const html = readFileSync('dist/' + name, 'utf8')
+  assert.equal(html.match(/<h1>/g)?.length, 1, name)
+  assert.ok(html.includes('hreflang="zh-Hant"') && html.includes('rel="canonical"'), name)
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
+  assert.equal(ids.length, new Set(ids).size, name)
+  assert.doesNotMatch(html, /undefined|FIXME|localhost|127\.0\.0\.1|file:\/\/|[A-Z]:\\|\+886 |\b09\d{8}\b/i)
+  for (const [, attribute, value] of html.matchAll(/(href|src|data-href)="([^"]+)"/g)) {
+    if (value.startsWith('mailto:')) {
+      assert.ok([profile.primary, profile.academic].includes(value.slice(7)))
+      continue
+    }
+    const target = new URL(value, profile.site + '/' + name.replaceAll('\\', '/'))
+    assert.equal(target.protocol, 'https:')
+    if (target.origin !== profile.site) continue
+    const dest = resolve('dist', '.' + target.pathname + (target.pathname.endsWith('/') ? 'index.html' : ''))
+    assert.ok(
+      dest.startsWith(resolve('dist') + sep) && existsSync(dest),
+      name + ' ' + attribute + ' ' + value,
+    )
+    if (target.hash)
+      assert.ok(readFileSync(dest, 'utf8').includes('id="' + target.hash.slice(1) + '"'), value)
+    checked++
+  }
+}
+assert.equal(
+  trips.reduce((s, t) => s + t.points.split(' ').length - 2, 0),
+  100,
+)
+assert.ok(trips.every((t) => t.load <= 200))
+assert.deepEqual(judge(0), [true, true])
+assert.deepEqual(judge(14), [true, true])
+assert.deepEqual(judge(-28), [true, false])
+assert.deepEqual(judge(29), [false, false])
+assert.equal(floorPlan(1.7).pass, false)
+assert.deepEqual(floorPlan(1.8), { pass: true, banks: 2, count: 12 })
+assert.equal(floorPlan(4.1).count, 6)
+assert.deepEqual(simulate(11, false).completed, [20, 10, 9])
+assert.deepEqual(simulate(3, false).completed, [20, 19, 13])
+for (let sec = 3; sec <= 15; sec++) {
+  const base = simulate(sec, false),
+    paused = simulate(sec, true)
+  assert.ok(paused.completed[2] <= base.completed[2])
+  for (const [start, end] of paused.spans[1]) assert.ok(end <= 48 || start >= 68)
+  for (const run of [base, paused]) {
+    const [n, m, k] = run.completed
+    assert.ok(n >= m && m >= k)
+    for (const spans of run.spans)
+      for (const [i, [start, end]] of spans.entries()) {
+        assert.ok(start < end && end <= 120 && start >= (i === 0 ? 0 : spans[i - 1][1]))
+      }
+  }
+}
+for (const { hz } of tones)
+  assert.deepEqual(
+    [0, 0.5, 1].map((x) => pitch(hz, x)),
+    hz,
+  )
+console.log(
+  `${pages.length} pages, ${checked} internal references, profile, files and demo calculations passed.`,
+)

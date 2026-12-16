@@ -1,0 +1,58 @@
+import { mkdirSync, readFileSync, writeFileSync, copyFileSync, cpSync, rmSync } from 'node:fs'
+import { build, transform } from 'esbuild'
+import { dirname } from 'node:path'
+import { profile, type Lang } from '../content/profile'
+import { page, root } from '../src/html'
+import { home } from '../src/home'
+import { article, researchPage } from '../src/articles'
+import { research } from '../content/research'
+import { projects } from '../content/projects'
+
+function write(file: string, body: string) {
+  mkdirSync(dirname('dist/' + file), { recursive: true })
+  writeFileSync('dist/' + file, body)
+}
+rmSync('dist', { recursive: true, force: true })
+cpSync('public', 'dist', { recursive: true })
+mkdirSync('dist/fonts', { recursive: true })
+for (const [name, folder, file] of [
+  ['manrope', '@fontsource-variable/manrope', 'manrope-latin-wght-normal.woff2'],
+  ['mono', '@fontsource/ibm-plex-mono', 'ibm-plex-mono-latin-400-normal.woff2'],
+]) {
+  copyFileSync('node_modules/' + folder + '/files/' + file, 'dist/fonts/' + name + '.woff2')
+  copyFileSync('node_modules/' + folder + '/LICENSE', 'dist/fonts/' + name + '-LICENSE.txt')
+}
+copyFileSync('node_modules/three/LICENSE', 'dist/three-LICENSE.txt')
+const css = ['tokens', 'site', 'articles', 'extras']
+  .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
+  .join('\n')
+write('site.css', (await transform(css, { loader: 'css', minify: true })).code)
+await build({
+  entryPoints: { app: 'src/browser/app.ts' },
+  bundle: true,
+  outdir: 'dist',
+  splitting: true,
+  minify: true,
+  format: 'esm',
+  target: 'es2020',
+  legalComments: 'linked',
+})
+const links: string[] = []
+for (const l of ['en', 'zh'] as Lang[]) {
+  function add(path: string, title: string, desc: string, markup: string) {
+    const location = root(l) + path
+    links.push(profile.site + location)
+    write(location.slice(1) + 'index.html', page(l, path, title, desc, markup))
+  }
+  add('', '', profile.intro[l] + ' ' + profile.degree[l] + ' · ' + profile.university[l], home(l))
+  add('research/', research.title[l], research.overview[l], researchPage(l))
+  for (const p of projects) add('projects/' + p.slug + '/', p.title[l], p.short[l], article(l, p))
+}
+write(
+  'sitemap.xml',
+  '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    links.map((link) => '<url><loc>' + link + '</loc></url>').join('') +
+    '</urlset>',
+)
+write('robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + profile.site + '/sitemap.xml\n')
+console.log(links.length + ' static pages built.')

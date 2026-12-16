@@ -1,0 +1,105 @@
+import { profile, type Lang } from '../content/profile'
+
+const paths = {
+  arrow: 'M5 12h14m-6-6 6 6-6 6',
+  up: 'M12 19V5m-6 6 6-6 6 6',
+  down: 'M12 4v16m-7-7 7 7 7-7',
+  external: 'M5 19 19 5M6 5h13v13',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+  globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20',
+  cap: 'm2 9 10-5 10 5-10 5L2 9m4 2.5V17q6 4 12 0v-5.5m4-2.5v6',
+  menu: 'M3 8h18M3 16h18',
+  close: 'M5 5l14 14M19 5 5 19',
+  play: 'M7 4 20 12 7 20z',
+  pause: 'M8 5v14m8-14v14',
+  reset: 'M4 10a8 8 0 1 1 2 8M4 4v6h6',
+  orbit: 'M4 9c-5 4 0 8 8 8s13-4 8-8M9 14l3 3-3 3M7 6l5-3 5 3v6l-5 3-5-3zM7 6l5 3 5-3M12 9v6',
+  expand: 'M8 3H3v5m13-5h5v5m0 8v5h-5M8 21H3v-5',
+  plus: 'M4 12h16m-8-8v16',
+  grid: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
+  list: 'M3 5h18M3 12h18M3 19h18',
+  audio: 'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+  left: 'M19 12H5m6-6-6 6 6 6',
+}
+export function icon(id: keyof typeof paths) {
+  return `<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="${id === 'play' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
+}
+export const esc = (s: string) =>
+  s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+export const root = (l: Lang) => (l === 'zh' ? '/zh/' : '/')
+export const url = (l: Lang, slug: string) =>
+  root(l) + (slug === 'research' ? 'research/' : 'projects/' + slug + '/')
+export const pdf = (l: Lang) => '/documents/Kuan-Ting-Lu-CV' + (l === 'zh' ? '-zh' : '') + '.pdf'
+export const switchLang = (l: Lang) => (en: string, zh: string) => (l === 'en' ? en : zh)
+export const outside = (link: string, label: string) =>
+  `<a class="out" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${label} ${icon('external')}</a>`
+export function header(l: Lang, path: string) {
+  const t = switchLang(l),
+    home = root(l),
+    other = l === 'en' ? 'zh' : 'en'
+  return `<a class="skip" href="#main">${t('Skip to content', '跳至主要內容')}</a>
+  <header class="top wrap" id="top">
+    <a class="brand" href="${home}" aria-label="${profile.name[l]} · ${t('Home', '首頁')}"><img src="/favicon.svg" alt="" width="54" height="40"></a>
+    <nav id="nav" aria-label="${t('Main', '主選單')}">
+      <a href="${home}#projects">${t('Projects', '作品')}</a>
+      <a href="${home}research/" ${path === 'research/' ? 'aria-current="page"' : ''}>${t('Research', '研究')}</a>
+      <a href="${home}#recognition">${t('Recognition', '獲獎')}</a>
+      <a href="${home}#about">${t('About', '關於我')}</a>
+    </nav>
+    <div class="actions">
+      <a class="language" href="${root(other) + path}" hreflang="${t('zh-Hant', 'en')}" lang="${t('zh-Hant', 'en')}">${icon('globe')}${t('繁中', 'EN')}</a>
+      <a class="header-contact" href="#contact">${t('Contact', '聯絡')} ${icon('external')}</a>
+      <button type="button" class="menu" aria-label="${t('Menu', '導覽選單')}" aria-expanded="false" aria-controls="nav">${icon('menu')}${icon('close')}</button>
+    </div>
+  </header>`
+}
+export function footer(l: Lang) {
+  const t = switchLang(l)
+  return `<footer class="wrap" id="contact">
+  <div class="invitation"><h2>${profile.invitation[l]}</h2><a class="contact-link" href="mailto:${profile.primary}">${profile.primary} ${icon('external')}</a></div>
+  <div class="academic"><span>${t('Academic email', '學術信箱')}</span><a href="mailto:${profile.academic}">${profile.academic}</a></div>
+  <div class="base"><span>© ${new Date().getUTCFullYear()} ${profile.name[l]}</span>${outside(profile.github, 'GitHub')}
+  <a href="${pdf(l)}" download>${t('Download CV', '下載履歷')} ${icon('download')}</a>
+  <a class="back" href="#top" aria-label="${t('Back to top', '回到頂端')}">${icon('up')}</a></div>
+ </footer>`
+}
+export function page(l: Lang, path: string, title: string, summary: string, body: string) {
+  const t = switchLang(l)
+  const canonical = profile.site + root(l) + path
+  const documentTitle = title
+    ? title + ' — ' + profile.name[l]
+    : profile.name[l] + ' · ' + t('AI, Robotics & Intelligent Manufacturing', '人工智慧、機器人與智慧製造')
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: profile.name.en,
+    alternateName: profile.name.zh,
+    url: profile.site + '/',
+    email: profile.academic,
+    sameAs: [profile.github],
+    affiliation: { '@type': 'CollegeOrUniversity', name: profile.university.en },
+  }
+  return `<!doctype html>
+<html lang="${t('en', 'zh-Hant')}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(documentTitle)}</title>
+<meta name="description" content="${esc(summary)}">
+<meta name="theme-color" content="#101113">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="canonical" href="${canonical}">
+<link rel="alternate" hreflang="en" href="${profile.site}/${path}">
+<link rel="alternate" hreflang="zh-Hant" href="${profile.site}/zh/${path}">
+<link rel="alternate" hreflang="x-default" href="${profile.site}/${path}">
+<meta property="og:type" content="${path ? 'article' : 'website'}"><meta property="og:locale" content="${t('en_US', 'zh_TW')}">
+<meta property="og:title" content="${esc(documentTitle)}"><meta property="og:url" content="${canonical}">
+<meta property="og:description" content="${esc(summary)}"><meta property="og:image" content="${profile.site}/images/social-${l}.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+${path ? '' : '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}
+<noscript><style>.puzzle,.menu,.byline .jump{display:none}.viewport{cursor:default}@media(max-width:760px){.top{height:auto;flex-wrap:wrap;padding-block:var(--s3)}nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;padding:0;gap:var(--s1);background:none;flex-wrap:wrap}}</style></noscript>
+<script type="module" src="/app.js"></script>
+</head><body>${header(l, path)}<main id="main">${body}</main>${footer(l)}</body></html>`
+}
