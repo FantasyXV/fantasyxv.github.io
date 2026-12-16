@@ -20,10 +20,9 @@ function street(l: Lang) {
 }
 
 function camera(l: Lang) {
-  const t = switchLang(l),
-    p = experiments[1]
+  const t = switchLang(l)
   return `<div class="sketch-art wiring" data-detail="0">
-    ${photo(p.image, p.alt[l], 'hardware', l)}
+    ${photo('pi', 'hardware', l)}
     <div class="detail-view" aria-hidden="true">
      <div class="detail-lens"></div>
     </div>

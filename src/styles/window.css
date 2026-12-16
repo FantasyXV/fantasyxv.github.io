@@ -523,8 +523,7 @@
 .workshop .focus-tools {
   bottom: calc(var(--hit) + var(--s7));
 }
-.dismiss,
-.lightbox button {
+.dismiss {
   position: absolute;
   z-index: 2;
   right: var(--s4);
@@ -637,8 +636,7 @@
   .workshop .focus-tools {
     bottom: calc(var(--hit) + var(--s4));
   }
-  .dismiss,
-  .lightbox button {
+  .dismiss {
     top: var(--s2);
     right: var(--s2);
   }

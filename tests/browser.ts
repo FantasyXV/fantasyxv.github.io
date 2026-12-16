@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
+import { tryAlbum } from './photos-browser'
 import { tryStudies } from './sketchbook-browser'
 import { tryDrawing, tryMicrophone } from './voice-browser'
 import { tryBench, tryMotion } from './reach-browser'
@@ -166,8 +167,10 @@ async function interactions(p: Page, l: Lang) {
     )
     if (cls.includes('gold') || cls === '.honor')
       assert.match((await enlarged.getAttribute('src'))!, /geneva-gold\.jpg$/)
+    await tryAlbum(p)
     await p.keyboard.press('Escape')
     assert.equal(await p.locator('dialog[open]').count(), 0)
+    assert.ok(await p.locator(cls).evaluate((el) => el === document.activeElement))
   }
   await p.locator('.change-light').click()
   await p.locator('.night .night-art:visible').waitFor()
@@ -225,9 +228,10 @@ async function interactions(p: Page, l: Lang) {
   await p.locator('.jump').click()
   assert.ok(p.url().endsWith('#demo'))
   await p.locator('.report-image .expand').click()
-  await p.locator('.lightbox button').click()
+  await tryAlbum(p)
+  await p.locator('.lightbox [data-close]').click()
   await p.locator('.gold .expand').click()
-  await p.locator('.lightbox button').click()
+  await p.locator('.lightbox [data-close]').click()
   for (let i = 0; i < 4; i++) {
     await p.locator('[data-tone]').nth(i).click()
     assert.equal(await p.locator('[data-han]').textContent(), ['媽', '麻', '馬', '罵'][i])
@@ -321,6 +325,12 @@ try {
   })
   watch(phone)
   await phone.goto(url)
+  await phone.locator('.honor').tap()
+  await phone.locator('.album-frame').tap()
+  assert.equal(await phone.locator('[data-zoom]').getAttribute('aria-pressed'), 'true')
+  await phone.locator('[data-turn="1"]').tap()
+  assert.equal(await phone.locator('[data-zoom]').getAttribute('aria-pressed'), 'false')
+  await phone.locator('[data-close]').tap()
   await phone.locator('.street').tap({ position: { x: 8, y: 50 } })
   assert.notEqual(await phone.locator('[data-bus-width]').innerText(), '100%')
   await phone.locator('label[for=show-routes]').tap()

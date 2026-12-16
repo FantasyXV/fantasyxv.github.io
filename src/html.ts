@@ -22,6 +22,8 @@ const paths = {
   reset: 'M4 10a8 8 0 1 1 2 8M4 4v6h6',
   orbit: 'M4 9c-5 4 0 8 8 8s13-4 8-8M9 14l3 3-3 3M7 6l5-3 5 3v6l-5 3-5-3zM7 6l5 3 5-3M12 9v6',
   expand: 'M8 3H3v5m13-5h5v5m0 8v5h-5M8 21H3v-5',
+  zoom: 'M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M7 10.5h7m-3.5-3.5v7',
+  shrink: 'M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M7 10.5h7',
   plus: 'M4 12h16m-8-8v16',
   grid: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
   list: 'M3 5h18M3 12h18M3 19h18',

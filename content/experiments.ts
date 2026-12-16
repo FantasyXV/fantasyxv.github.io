@@ -15,11 +15,6 @@ export const experiments = [
     title: bi('PiGuardian', 'PiGuardian 智慧相機'),
     tab: bi('PiGuardian', '智慧相機'),
     field: bi('Edge AI', '邊緣運算'),
-    image: 'pi-guardian.jpg',
-    alt: bi(
-      'My Raspberry Pi 5 camera prototype, with the camera ribbon and two breadboards.',
-      '接上攝影機排線及兩塊麵包板的 Raspberry Pi 5 原型。',
-    ),
     text: bi(
       'I fine-tuned a YOLO detector to run on a Raspberry Pi 5. When someone entered the frame, an LED lit up on my desk and an email landed in my inbox.',
       '我微調 YOLO 模型，部署到 Raspberry Pi 5。當有人走進鏡頭，桌上的 LED 會亮起，信箱也會收到通知。',

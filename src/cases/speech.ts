@@ -36,7 +36,7 @@ export function speechEssay(l: Lang, p: Project) {
      <div class="study-words" lang="zh-Hant">
      ${['我', '愛', '臺', '灣'].map((han, i) => `<span>${han}<small>${['wǒ', 'ài', 'tái', 'wān'][i]}</small></span>`).join('')}
      </div>
-     ${photo('tone-study.jpg', t('The four mel spectrograms from our tone study for “I love Taiwan.”', '專題報告中「我愛臺灣」四個音節的梅爾頻譜。'), 'tone-photo', l)}
+     ${photo('study', 'tone-photo', l)}
      <figcaption><strong>${syllable.heading[l]}</strong> ${syllable.text[l]}</figcaption>
     </figure>
   </section>

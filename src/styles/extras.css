@@ -4,19 +4,13 @@
 .photo img {
   border-radius: var(--radius);
 }
-.expand span,
-.lightbox button {
+.expand span {
   width: var(--hit);
   height: var(--hit);
   display: grid;
   place-items: center;
-  color: var(--ink);
-  background: var(--paper);
   border: var(--border);
   border-radius: var(--radius);
-}
-.expand span,
-.lightbox button {
   position: absolute;
   bottom: var(--s3);
   right: var(--s3);
@@ -52,30 +46,124 @@ dialog::backdrop {
   background: var(--scrim);
   backdrop-filter: var(--frosted);
 }
-.lightbox button {
-  top: var(--s3);
-}
-.lightbox img {
-  max-width: 90vw;
-  width: auto;
-  max-height: 86dvh;
-  object-fit: contain;
-}
-.lightbox img[src$='tone-study.jpg'] {
-  width: min(90vw, var(--wide));
-}
-.expo-large {
-  width: min(90vw, 64dvh);
-  aspect-ratio: 655/872;
-  position: relative;
-}
-.expo-large img {
-  position: absolute;
-  width: 133.13%;
+/* The toolbar and caption never cover the photograph. The frame, not
+   the page, scrolls when magnified. */
+.lightbox {
+  border: 0;
+  background: transparent;
+  width: 100%;
   max-width: none;
-  height: auto;
+  height: 100dvh;
   max-height: none;
+  padding: max(var(--s2), env(safe-area-inset-top)) var(--pad) max(var(--s2), env(safe-area-inset-bottom));
+  color: var(--lit);
+}
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.lightbox::backdrop {
+  background: var(--tint);
+}
+.lightbox button {
+  display: grid;
+  place-items: center;
+  min-width: var(--hit);
+  height: var(--hit);
+  border-radius: var(--circle);
+  color: var(--lit);
+  border: var(--thin);
+  background: var(--well);
+}
+.lightbox button:is(:hover, :focus-visible) {
+  color: var(--lamp);
+  border-color: var(--lamp);
+}
+.lightbox button .icon {
+  width: var(--s6);
+  height: var(--s6);
+}
+.view-tools,
+.album-bar {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-inline: auto;
+  padding-block: var(--s3);
+}
+.view-tools {
+  max-width: var(--page);
+  font-size: var(--story);
+  font-weight: var(--bold);
+}
+#photo-title {
+  margin-right: auto;
+  line-height: var(--snug);
+}
+.album-bar {
+  max-width: var(--wide);
+  font-size: var(--sm);
+  font-weight: var(--medium);
+  text-align: center;
+}
+.album-bar [role='status'] {
+  flex: 1;
+  max-width: var(--measure);
+  line-height: var(--snug);
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+}
+.album-scroll {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.album-frame {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  margin: auto;
+  cursor: zoom-in;
+  user-select: none;
+  touch-action: pinch-zoom;
+}
+.magnified .album-frame {
+  cursor: grab;
+}
+.magnified .album-frame:active {
+  cursor: grabbing;
+}
+.album-frame img {
+  pointer-events: none;
+  position: absolute;
   top: 50%;
   left: 50%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+}
+.album-frame .portrait-turn {
   transform: translate(-50%, -50%) rotate(90deg);
+}
+@media (max-width: 485px), (max-height: 500px) {
+  .lightbox {
+    padding-inline: var(--s2);
+  }
+  .view-tools,
+  .album-bar {
+    padding: var(--s2);
+    gap: var(--s2);
+  }
+  .album-bar {
+    font-size: var(--sm);
+  }
+}
+@media (max-height: 480px) {
+  .view-tools,
+  .album-bar {
+    padding-block: var(--s1);
+  }
 }

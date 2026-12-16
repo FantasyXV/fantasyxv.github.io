@@ -1,32 +1,130 @@
 import { icon, switchLang } from '../html'
-const t = switchLang(document.documentElement.lang === 'en' ? 'en' : 'zh')
-const gallery = document.querySelectorAll<HTMLAnchorElement>('[data-photo]')
-if (gallery.length) {
+import { photos, type Photo } from '../../content/photos'
+
+const links = document.querySelectorAll<HTMLAnchorElement>('[data-photo]')
+if (links.length) {
+  const lang = document.documentElement.lang === 'en' ? 'en' : 'zh'
+  const t = switchLang(lang)
   const dialog = document.createElement('dialog')
   dialog.className = 'lightbox'
-  const close = document.createElement('button')
-  const view = document.createElement('div')
-  const img = document.createElement('img')
-  img.alt = ''
-  close.innerHTML = icon('close')
-  close.setAttribute('aria-label', t('Close', '關閉'))
-  view.append(img)
-  dialog.append(view, close)
+  dialog.setAttribute('aria-labelledby', 'photo-title')
+  dialog.innerHTML = `
+    <div class="view-tools">
+      <span id="photo-title"></span>
+      <button data-zoom aria-pressed="false" aria-label="${t('Zoom', '放大')}">${icon('zoom')}</button>
+      <button data-close autofocus aria-label="${t('Close', '關閉')}">${icon('close')}</button>
+    </div>
+    <div class="album-scroll" role="group" aria-label="${t('Photograph', '照片')}">
+      <div class="album-frame"><img draggable="false" alt=""></div>
+    </div>
+    <div class="album-bar">
+      <button data-turn="-1" aria-label="${t('Previous photo', '上一張')}">${icon('left')}</button>
+      <span role="status" aria-atomic="true"></span>
+      <button data-turn="1" aria-label="${t('Next photo', '下一張')}">${icon('arrow')}</button>
+    </div>`
   document.body.append(dialog)
-  close.onclick = () => dialog.close()
-  dialog.onclick = (e) => {
-    if (e.target === dialog) dialog.close()
+  const view = dialog.querySelector<HTMLElement>('.album-scroll')!
+  const frame = dialog.querySelector<HTMLElement>('.album-frame')!
+  const image = dialog.querySelector('img')!
+  const buttons = dialog.querySelectorAll<HTMLButtonElement>('[data-turn]')
+  const zoom = dialog.querySelector<HTMLButtonElement>('[data-zoom]')!
+  const status = dialog.querySelector<HTMLElement>('[role=status]')!
+  const album: Photo[] = ['medal', 'exhibit']
+  let current: Photo = 'medal',
+    closeUp = false
+
+  function fit(x = 0.5, y = 0.5) {
+    if (!dialog.open) return
+    const { rotate, width, height } = photos[current]
+    const w = rotate ? height : width,
+      h = rotate ? width : height
+    const normal = Math.min(view.clientWidth / w, view.clientHeight / h, current === 'study' ? 2 : 1.3)
+    const scale = normal * (closeUp ? 2.5 : 1)
+    frame.style.width = w * scale + 'px'
+    frame.style.height = h * scale + 'px'
+    image.style.width = width * scale + 'px'
+    image.style.height = height * scale + 'px'
+    image.classList.toggle('portrait-turn', rotate)
+    view.scrollLeft = x * w * scale - view.clientWidth / 2
+    view.scrollTop = y * h * scale - view.clientHeight / 2
   }
-  for (const b of gallery) {
-    b.onclick = (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  function magnify(zoomed: boolean, x = 0.5, y = 0.5) {
+    closeUp = zoomed
+    zoom.setAttribute('aria-pressed', String(closeUp))
+    zoom.title = closeUp ? t('Fit to window', '符合視窗大小') : t('Zoom in', '放大')
+    zoom.innerHTML = icon(closeUp ? 'shrink' : 'zoom')
+    view.classList.toggle('magnified', closeUp)
+    view.tabIndex = closeUp ? 0 : -1
+    fit(x, y)
+  }
+  function show(id: Photo) {
+    current = id
+    const { file, title, alt } = photos[id]
+    const n = album.indexOf(id)
+    dialog.querySelector('#photo-title')!.textContent = title[lang]
+    image.src = '/images/' + file
+    image.alt = alt[lang]
+    buttons.forEach((button) => (button.hidden = n === -1))
+    status.textContent = (n === -1 ? '' : n + 1 + ' / ' + album.length + '   ·   ') + alt[lang]
+    if (!dialog.open) dialog.showModal()
+    magnify(false)
+  }
+  function turn(delta: number) {
+    const index = album.indexOf(current)
+    if (index >= 0) show(album[(index + delta + album.length) % album.length])
+  }
+  for (const button of buttons) button.onclick = () => turn(Number(button.dataset.turn))
+  dialog.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => dialog.close()
+  zoom.onclick = () => magnify(!closeUp)
+  dialog.onkeydown = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === '+' || e.key === '=') magnify(true)
+    if (e.key === '-') magnify(false)
+    if (!closeUp && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       e.preventDefault()
-      const source = b.closest('.photo')?.querySelector('img') ?? b.querySelector('img')!
-      img.src = b.href
-      img.alt = source.alt || b.innerText
-      dialog.setAttribute('aria-label', img.alt)
-      view.className = b.parentElement!.classList.contains('expo') ? 'expo-large' : ''
-      dialog.showModal()
+      turn(e.key === 'ArrowRight' ? 1 : -1)
+    }
+  }
+  let start: { x: number; y: number; left: number; top: number } | null = null
+  frame.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) {
+      start = null
+      return
+    }
+    start = { x: e.clientX, y: e.clientY, left: view.scrollLeft, top: view.scrollTop }
+    frame.setPointerCapture(e.pointerId)
+  }
+  frame.onpointermove = (e) => {
+    if (!start || !closeUp || !frame.hasPointerCapture(e.pointerId)) return
+    view.scrollLeft = start.left + start.x - e.clientX
+    view.scrollTop = start.top + start.y - e.clientY
+  }
+  frame.onpointercancel = () => {
+    start = null
+  }
+  frame.onpointerup = (e) => {
+    if (!start || !frame.hasPointerCapture(e.pointerId)) return
+    const dx = e.clientX - start.x,
+      dy = e.clientY - start.y
+    start = null
+    if (!closeUp && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1)
+    else if (Math.hypot(dx, dy) < 6) {
+      const r = frame.getBoundingClientRect()
+      magnify(!closeUp, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)
+    }
+  }
+  view.onclick = (e) => {
+    if (e.target === view) dialog.close()
+  }
+  new ResizeObserver(() => fit()).observe(view)
+
+  for (const link of links) {
+    link.onclick = (e) => {
+      if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return
+      const id = link.dataset.photo as Photo
+      if (!(id in photos)) return
+      e.preventDefault()
+      show(id)
     }
   }
 }

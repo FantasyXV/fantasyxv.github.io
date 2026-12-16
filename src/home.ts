@@ -72,7 +72,7 @@ export function home(l: Lang) {
      </div>
      <div class="hero-links"><a class="btn primary" href="#projects">${t('Explore projects', '瀏覽作品')} ${icon('down')}</a>
        <a class="btn" href="${pdf(l)}" download>${icon('download')} ${t('Download CV', '下載履歷')}</a></div>
-     <a class="honor" data-photo href="/images/geneva-gold.jpg" aria-haspopup="dialog">
+     <a class="honor" data-photo="medal" href="/images/geneva-gold.jpg" aria-haspopup="dialog">
        <span class="medal-crop"><img alt="" width="1279" height="1706" src="/images/geneva-gold.jpg"></span>
        <span><strong>${t('Geneva Gold Medal · 2026', '日內瓦發明展金牌 · 2026')} ${icon('expand')}</strong>
        <span>${t('Chinese Pronunciation Master · Team lead', '中文語音大師 · 專題組長')}</span></span>
@@ -87,7 +87,7 @@ export function home(l: Lang) {
     <p>${t('I led the three-student team behind', '我帶領三人團隊開發')} <a href="${url(l, work[0].slug)}">${work[0].title[l]}</a>${t(' and presented our work to the judges in Geneva.', '，並在日內瓦向評審介紹我們的研究。')}</p></div>
    <div class="honors-grid"><div class="photos">
     ${medal(l)}
-    <figure class="geneva">${photo('geneva.jpg', t('Our Geneva exhibit with the Mandarin demo and our Outstanding Innovation award.', '日內瓦展位的中文發音示範與香港特別獎。'), 'expo', l)}
+    <figure class="geneva">${photo('exhibit', 'expo', l)}
       <figcaption>${t('Innovation award', '傑出創新獎')}</figcaption></figure></div>
    <ol class="awards">${awards
      .map(
