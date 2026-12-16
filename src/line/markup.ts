@@ -18,14 +18,20 @@ export function lineEditor(l: Lang) {
           <label for="line-scenario">${label}</label>
           <select id="line-scenario">
             <option value="mill">${t('CNC workshop', '加工產線')}</option>
-            <option value="floor">${t('Production floor', '量產工廠')}</option>
+            <option value="floor">${t('Factory floor', '量產工廠')}</option>
           </select>
         </div>
         <div class="line-history">
           ${tool('undo', t('Undo', '復原'), 'undo', true)}
           ${tool('reset', t('Reset', '重設'), 'reset', true)}
+          ${tool('link', t('Copy link', '複製連結'), 'link', true)}
           ${tool('expand', t('Expand editor', '放大編輯器'), 'expand')}
         </div>
+      </div>
+      <div class="line-share">
+         <span role="status"></span>
+         <input type="text" aria-label="${t('Copy this link', '複製此連結')}" readonly hidden>
+         ${tool('dismiss', t('Dismiss message', '關閉提示'), 'close')}
       </div>
       <div class="line-body">
       <div class="line-player">

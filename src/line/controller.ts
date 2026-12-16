@@ -1,6 +1,7 @@
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
 import { defaults, moment, production, schedule, visitLog, workshop, type Kind, type Line } from './model'
+import { batches, encodeSetup, intervals, readSetup, settings, stationLimit } from './setup'
 import { timing } from './timing'
 import { stationName, workshopView } from './view'
 
@@ -35,24 +36,24 @@ export function startLine(host: HTMLElement, l: Lang) {
     report = get('tbody')
   const dialog = host.querySelector<HTMLDialogElement>('.line-zoom')!
   const mount = host.querySelector<HTMLElement>('.line-mount')!
-  let run = schedule(workshop),
-    baseline = run,
-    reference = run
+  const code = new URLSearchParams(location.search).get('line')
+  const restored = code !== null ? readSetup(code) : undefined
+  let baseline = schedule(restored?.origin === 'floor' ? production : workshop)
+  let run = restored ? schedule(restored.line) : baseline,
+    reference = baseline
   const endTime = () => (figure.hidden ? run.duration : Math.max(run.duration, reference.duration))
-  let at = run.block!.at,
-    selected = 2,
-    focusPart = 5
+  let at = restored?.time ?? run.block!.at,
+    selected = restored?.selected ?? 2,
+    focusPart = restored?.part ?? 5
   let ticker = 0,
     anchor = 0,
     changing = false
   type Edit = { line: Line; selected: number; part: number; time: number; baseline: typeof run }
   const history: Edit[] = []
-  const draw = workshopView(editor, l, choose)
-  const limit = 12
-  const beltRates = [0.25, 0.5, 1, 2, 4]
+  const draw = workshopView(editor, l, choose, restored?.view === 'plan')
   let values: number[] = []
-  count.innerHTML = Array.from({ length: 24 }, (_, i) => option(i + 1, String(i + 1))).join('')
-  feed.innerHTML = Array.from({ length: 8 }, (_, i) => option((i + 1) / 2, sec((i + 1) / 2))).join('')
+  count.innerHTML = batches.map((n) => option(n, String(n))).join('')
+  feed.innerHTML = intervals.map((n) => option(n, sec(n))).join('')
   add.innerHTML =
     option('', t('Add station…', '選擇工站…')) +
     Object.keys(defaults)
@@ -192,12 +193,7 @@ export function startLine(host: HTMLElement, l: Lang) {
   function panel() {
     const selectedStation = run.line.stations[selected]
     const { kind, value } = selectedStation
-    values =
-      kind === 'conveyor'
-        ? beltRates
-        : kind === 'buffer'
-          ? [0, 1, 2, 3, 4]
-          : Array.from({ length: 12 }, (_, i) => (i + 1) / 2)
+    values = settings(kind)
     pick.value = String(selected)
     setting.min = '0'
     setting.step = '1'
@@ -231,7 +227,7 @@ export function startLine(host: HTMLElement, l: Lang) {
     key('later').disabled = selected === run.line.stations.length - 1
     key('remove').disabled =
       run.line.stations.filter((s) => s.kind !== 'buffer').length === 1 && kind !== 'buffer'
-    add.disabled = run.line.stations.length >= limit
+    add.disabled = run.line.stations.length >= stationLimit
     add.options[0].text = add.disabled ? t('12 stations max.', '已達 12 站') : t('Add station…', '選擇工站…')
   }
   function rebuild() {
@@ -401,7 +397,54 @@ export function startLine(host: HTMLElement, l: Lang) {
     mount.style.minHeight = ''
     fit(false)
   }
-  showTiming(false)
+  const message = get('.line-share [role=status]')
+  const manual = get<HTMLInputElement>('.line-share input')
+  const share = key('link')
+  let dismiss = 0
+  function linkMessage(text = '', link = '') {
+    clearTimeout(dismiss)
+    message.textContent = text
+    manual.hidden = !link
+    manual.value = link
+    if (link) {
+      manual.focus()
+      manual.select()
+    } else if (text) dismiss = window.setTimeout(() => linkMessage(), 3900)
+  }
+  key('dismiss').onclick = () => {
+    linkMessage()
+    share.focus({ preventScroll: true })
+  }
+  function search() {
+    return (
+      '?line=' +
+      encodeSetup({
+        origin: baseline.line === production ? 'floor' : 'mill',
+        line: run.line,
+        selected,
+        part: focusPart,
+        time: at,
+        view: !figure.hidden ? 'timing' : get('canvas').hidden ? 'plan' : 'model',
+      })
+    )
+  }
+  share.onclick = async () => {
+    pause()
+    const link = location.origin + location.pathname + search() + '#demo'
+    try {
+      await navigator.clipboard.writeText(link)
+      linkMessage(t('Link copied at ', '已複製連結，時間 ') + sec(at))
+    } catch {
+      linkMessage(t('Copy this link', '請手動複製'), link)
+    }
+  }
+  const language = document.querySelector<HTMLAnchorElement>('.language')!
+  language.addEventListener('click', () => {
+    if (location.hash === '#demo') language.search = search()
+  })
+  showTiming(restored?.view === 'timing')
+  if (code !== null && !restored)
+    linkMessage(t('This setup is invalid. The original workshop is open.', '設定無效，已開啟原始產線。'))
   editor.hidden = false
   rebuild()
 }

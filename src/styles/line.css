@@ -140,7 +140,33 @@
   border-bottom: var(--rail-line);
   justify-content: space-between;
 }
+.line-share {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  background: var(--console-light);
+  padding-inline: var(--s5) var(--s3);
+  color: var(--ink);
+  border-bottom: var(--rail-line);
+}
+.line-share:has([role='status']:empty) {
+  display: none;
+}
+.line-share input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s2);
+  color: var(--ink-2);
+  background: var(--console-deep);
+  font: inherit;
+  border: var(--border);
+  border-radius: var(--radius);
+}
+.line-share button {
+  margin-left: auto;
+}
 .line-presets {
+  min-width: 0;
   gap: var(--s6);
 }
 .line-presets label {
@@ -691,7 +717,7 @@
   .line-presets select {
     padding-inline: var(--s2);
     font-size: var(--sm);
-    max-width: 42vw;
+    max-width: 100%;
   }
   .line-progress {
     left: var(--s3);
@@ -844,6 +870,7 @@
     font-size: var(--xs);
   }
   .line-presets select {
+    padding-inline: var(--s1);
     font-size: var(--xs);
   }
 }

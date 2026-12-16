@@ -236,6 +236,9 @@ async function interactions(p: Page, l: Lang) {
   await p.waitForFunction(() =>
     document.querySelector('[data-preview-finished]')?.textContent?.startsWith('8 / 8'),
   )
+  const handoff = await p.locator('.factory-plate .launch').getAttribute('href')
+  assert.ok(handoff?.includes('?line=mill-8-1-3-5-8-model-'))
+  assert.ok(handoff?.endsWith('#demo'))
   await p.locator('[data-view="list"]').click()
   const thumbWidths = await p
     .locator('.plate-photo')

@@ -19,7 +19,7 @@ export function stationName(l: Lang) {
     (i === undefined ? '' : String(i + 1).padStart(2, '0') + '  ') + names[s.kind]
 }
 
-export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) => void) {
+export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) => void, planOnly = false) {
   const t = switchLang(l),
     name = stationName(l)
   const stage = editor.querySelector<HTMLElement>('.line-stage')!
@@ -36,7 +36,7 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
     track = 0
   let yaw = 0.31,
     elevation = 0.48
-  let showModel = true,
+  let showModel = !planOnly,
     running = false,
     failed = false,
     step = 0
@@ -180,7 +180,7 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
     ([entry]) => {
       if (!entry.isIntersecting || !line) return
       observer.disconnect()
-      if (!matchMedia('(prefers-reduced-data: reduce)').matches) void load()
+      if (showModel && !matchMedia('(prefers-reduced-data: reduce)').matches) void load()
     },
     { rootMargin: '380px' },
   )

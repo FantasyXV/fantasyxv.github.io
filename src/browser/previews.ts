@@ -2,6 +2,7 @@ import { type Lang } from '../../content/profile'
 import { tones } from '../../content/demos'
 import { player, waveform } from '../voice/player'
 import { icon, switchLang } from '../html'
+import { encodeSetup } from '../line/setup'
 import { moment, schedule, workshop } from '../line/model'
 import type { lineModel } from '../line/miniature'
 
@@ -83,6 +84,7 @@ function factory(el: HTMLElement, l: Lang) {
   const time = result.querySelector<HTMLElement>('[data-preview-time]')!
   const button = bar.querySelector<HTMLButtonElement>('[data-batch]')!
   const rates = bar.querySelectorAll<HTMLButtonElement>('[data-rate]')
+  const launch = el.querySelector<HTMLAnchorElement>('.launch')!
   const img = show.querySelector<HTMLImageElement>('img')!,
     canvas = show.querySelector<HTMLCanvasElement>('canvas')!
   let model: ReturnType<typeof lineModel> | undefined, ready: Promise<void> | undefined
@@ -177,6 +179,11 @@ function factory(el: HTMLElement, l: Lang) {
       const line = structuredClone(workshop)
       line.stations[2].value = Number(rate.dataset.rate)
       run = schedule(line)
+      // Open at the original blockage with the visitor's mill setting.
+      launch.search =
+        line.stations[2].value === workshop.stations[2].value
+          ? ''
+          : '?line=' + encodeSetup({ origin: 'mill', line, selected: 2, part: 5, time: 8, view: 'model' })
       void play(true)
     }
   bar.hidden = false

@@ -68,6 +68,43 @@ export async function tryEditor(p: Page, gl = true) {
   await press('pace')
   assert.equal(await p.locator('.pace-scrub').getAttribute('max'), '58.5')
   assert.equal(await p.locator('#pace-unit').inputValue(), '12')
+  // Simulate a permitted copy followed by clipboard refusal.
+  await p.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        async writeText(value: string) {
+          if (document.body.dataset.copy) throw new DOMException('Denied', 'NotAllowedError')
+          document.body.dataset.copy = value
+        },
+      },
+    })
+  })
+  await press('link')
+  const link = await p.locator('body').getAttribute('data-copy')
+  assert.ok(link?.startsWith(new URL(p.url()).origin + new URL(p.url()).pathname + '?line=floor-14-'))
+  assert.ok(link && link.endsWith('#demo'))
+  await press('link')
+  const backup = p.locator('.line-share input')
+  await backup.waitFor()
+  assert.equal(await backup.inputValue(), link)
+  await press('dismiss')
+  const snapshot = (page: Page) =>
+    page.locator('.line-editor').evaluate((el) => ({
+      times: [...el.querySelectorAll('input,select')]
+        .filter((e) => !e.closest('.line-share'))
+        .map((e) => (e as HTMLInputElement).value),
+      trace: el.querySelector('[data-pace-path]')?.getAttribute('d'),
+      result: el.querySelector('[data-duration]')?.textContent,
+    }))
+  const replay = await p.context().browser()!.newPage({ viewport: p.viewportSize(), reducedMotion: 'reduce' })
+  await replay.goto(link)
+  await replay.locator('.batch-pace:visible').waitFor()
+  assert.deepEqual(await snapshot(replay), await snapshot(p))
+  await replay.goto(link.replace('floor-14', 'floor-99'))
+  await replay.locator('.line-share:visible').waitFor()
+  assert.equal(parseFloat(await replay.locator('[data-duration]').innerText()), 29)
+  await replay.close()
   await press('pace')
   await set('feed-gap', '1.5')
   await press('later')

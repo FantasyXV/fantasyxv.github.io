@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { journey, moment, production, schedule, visitLog, workshop, type Line } from '../src/line/model'
 
+import { encodeSetup, readSetup } from '../src/line/setup'
+
 const bench = schedule(workshop)
 assert.equal(bench.duration, 29)
 assert.deepEqual(
@@ -37,6 +39,19 @@ for (const source of [workshop, production]) {
 
 function verify(line: Line) {
   const batch = schedule(line)
+  for (const view of ['model', 'plan', 'timing'] as const) {
+    const setup = {
+      origin: 'mill' as const,
+      line,
+      selected: line.stations.length - 1,
+      part: line.batch,
+      time: 2.15,
+      view,
+    }
+    const compact = encodeSetup(setup)
+    assert.deepEqual(readSetup(compact), setup)
+    assert.equal(encodeSetup({ ...setup, time: 2.1999 }), compact)
+  }
   assert.equal(batch.parts.length, line.batch)
   const slots = new Map<string, number>()
   const times = new Set<number>()
@@ -92,3 +107,30 @@ for (const src of [workshop, production])
         verify(run)
       }
 console.log('Passed both Workbench reference runs, their speed changes and 128 edited lines.')
+const code = 'mill-8-1-3-5-8-timing-conveyor1x4-buffer2-machine1-inspect1'
+assert.equal(readSetup(code)?.line.stations[2].value, 1)
+for (const invalid of [
+  '',
+  code + '-other',
+  code + '-',
+  'floor-8-1-1-1-0-plan-buffer3',
+  code.replace('mill', 'x'),
+  code.replace('8-1', '25-1'),
+  code.replace('8-1', '0-1'),
+  code.replace('1-3', '0-3'),
+  code.replace('3-5', '0-5'),
+  code.replace('3-5', '5-5'),
+  code.replace('3-5', '2-9'),
+  code.replace('8-timing', '0.03-timing'),
+  code.replace('8-timing', 'Infinity-timing'),
+  code.replace('machine1', 'machine7'),
+  code.replace('machine1', 'machine1x4'),
+  code.replace('conveyor1x4', 'conveyor1'),
+  code.replace('conveyor1x4', 'conveyor1x9'),
+  code.replace('buffer2', 'buffer5'),
+  code.replace('inspect1', 'constructor1'),
+  code.replace('inspect1', '<script>'),
+  code + '-wash1'.repeat(9),
+  code.repeat(999),
+])
+  assert.equal(readSetup(invalid), undefined)
