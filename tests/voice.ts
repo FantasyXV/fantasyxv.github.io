@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { pitchFrame, trace } from '../src/voice/pitch'
 import { guide, curve, stroke, floor, ceiling } from '../src/voice/plot'
 import { choices } from '../src/voice/search'
+import { pitchWave } from '../src/voice/wave'
 import { tones } from '../content/demos'
 
 for (const rate of [16000, 32000, 44100, 48000, 96000]) {
@@ -27,6 +28,24 @@ assert.equal(choices(1, 'wan').best, 0)
 assert.equal(choices(2, 'wan').best, 1)
 assert.equal(choices(1, 'bian').best, 0)
 assert.equal(choices(2, 'bian').best, 0)
+// Independently read the fallback clip and compare its contour against
+// the four guides with the same detector used on live microphone samples.
+for (const { hz } of tones) {
+  const samples = guide(hz)
+  const file = pitchWave(samples)
+  const header = Buffer.from(file)
+  assert.equal(header.toString('ascii', 0, 4), 'RIFF')
+  assert.equal(header.readUInt32LE(4), file.byteLength - 8)
+  assert.equal(header.toString('ascii', 8, 16), 'WAVEfmt ')
+  assert.equal(header.readUInt32LE(40), file.byteLength - 44)
+  const rate = header.readUInt32LE(24)
+  const pcm = Float32Array.from(new Int16Array(file, 44), (n) => n / 32768)
+  assert.equal(pcm.length / rate, 0.87)
+  for (let i = 10; i < 100; i += 10) {
+    const start = Math.round((pcm.length * i) / 100) - 512
+    assert.ok(Math.abs(pitchFrame(pcm.slice(start, start + 1024), rate) - samples[i]) < 5)
+  }
+}
 const target = guide(tones[2].hz)
 assert.equal(trace([], target), undefined)
 const samples = [0, 0, 145, 149, 150, 140, 120, 116, 0, 0, 0, 0, 119, 130, 143, 145, 160, 161, 0, 0].map(

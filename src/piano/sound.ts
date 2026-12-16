@@ -1,5 +1,6 @@
 import { noteName } from './score'
 
+const fileFor = (n: number) => '/media/keys/' + noteName(n).replace('♯', 's') + '.mp3'
 const keys = Array.from({ length: 10 }, (_, i) => 48 + 4 * i)
 export const rootFor = (pitch: number) => Math.round(pitch / 4) * 4
 
@@ -9,8 +10,8 @@ export async function readKeys() {
   const decoder = new OfflineAudioContext(2, 1, 44100)
   const entries = await Promise.all(
     keys.map(async (n) => {
-      const file = noteName(n).replace('♯', 's')
-      const res = await fetch('/media/keys/' + file + '.mp3')
+      const file = fileFor(n)
+      const res = await fetch(file)
       if (!res.ok) throw new Error(file + ' ' + res.status)
       const buffer = await decoder.decodeAudioData(await res.arrayBuffer())
       return [n, buffer] as const
@@ -69,6 +70,40 @@ export function instrument(ctx: BaseAudioContext) {
       gate.gain.cancelScheduledValues(release)
       gate.gain.setTargetAtTime(0, release, 0.059)
       source.stop(release + 0.35)
+    }
+  }
+}
+
+// Some embedded browsers play MP3 files but lack a Web Audio graph.
+// Keep the same notes and samples, using the browser clock for scheduling.
+export function mediaInstrument(report: (error: unknown) => void): ReturnType<typeof instrument> {
+  return (_samples, midi, at, strength) => {
+    let note: HTMLAudioElement | undefined
+    let start: number | undefined, end: number | undefined
+    const sound = () => {
+      const root = rootFor(midi)
+      const key = new Audio(fileFor(root))
+      note = key
+      key.volume = 0.56 * strength
+      key.preservesPitch = false
+      key.playbackRate = 2 ** ((midi - root) / 12)
+      void key.play().catch((cause) => {
+        if (note) report(cause)
+      })
+    }
+    function release() {
+      clearTimeout(start)
+      note?.pause()
+      note = undefined
+    }
+    const delay = at * 1000 - performance.now()
+    if (delay < 1) sound()
+    else start = window.setTimeout(sound, delay)
+    return (until: number) => {
+      clearTimeout(end)
+      const ms = until * 1000 - performance.now()
+      if (ms <= 0) release()
+      else end = window.setTimeout(release, ms)
     }
   }
 }

@@ -1,4 +1,5 @@
 import { type Lang } from '../../content/profile'
+import { tonePath } from '../models'
 import { tones } from '../../content/demos'
 import { player, waveform } from '../voice/player'
 import { icon, switchLang } from '../html'
@@ -40,7 +41,13 @@ function speech(el: HTMLElement, l: Lang) {
         screen.querySelector('[data-preview-han]')!.textContent = tone.han
         screen.querySelector('[data-preview-pinyin]')!.textContent = tone.pinyin
         screen.querySelector('[data-preview-meaning]')!.textContent = tone.gloss[l]
-        screen.querySelector('path[data-wave]')!.setAttribute('d', waveform(samples!, 234, 42))
+        const wave = screen.querySelector('path[data-wave]')!
+        if (samples) wave.setAttribute('d', waveform(samples, 234, 42))
+        else {
+          wave.setAttribute('d', tonePath(tone.hz))
+          wave.setAttribute('transform', 'scale(.65 .58) translate(-12 -92)')
+          wave.setAttribute('style', 'stroke-width:5')
+        }
         status.className = 'sr'
         status.textContent = tone.pinyin + ' · ' + tone.gloss[l]
         cursor.style.opacity = '1'

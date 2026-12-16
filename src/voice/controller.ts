@@ -1,6 +1,7 @@
 import type { Lang } from '../../content/profile'
 import { tones } from '../../content/demos'
-import { switchLang } from '../html'
+import { pitchWave } from './wave'
+import { icon, switchLang } from '../html'
 import { startDecoder } from './decoder'
 import { player, waveform } from './player'
 import { listen, seconds } from './microphone'
@@ -30,6 +31,14 @@ export function startVoice(root: HTMLElement, l: Lang) {
     column = 0
   let recording: AbortController | undefined
   let playing: HTMLElement | undefined
+  const canSynthesize = !!window.AudioContext
+  if (!canSynthesize) {
+    sound.innerHTML = icon('download') + '<span>' + t('Save WAV', '下載 WAV') + '</span>'
+    get('.voice-heading p').textContent = t(
+      'Listen to the same syllable in four tones. Draw the pitch you hear and save your line as a sound file.',
+      '聽聽「ㄇㄚ」的四種聲調，畫出你聽到的音高，把線條存成聲音檔。',
+    )
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
   function dot(element: SVGCircleElement, u: number, hz: number) {
@@ -85,7 +94,7 @@ export function startVoice(root: HTMLElement, l: Lang) {
     sketch.removeAttribute('d')
     clear.disabled = other.hidden = true
     result.textContent = ''
-    sound.querySelector('span')!.textContent = t('Play pitch', '播放音高')
+    if (canSynthesize) sound.querySelector('span')!.textContent = t('Play pitch', '播放音高')
   }
   choose.forEach(
     (button, i) =>
@@ -115,6 +124,15 @@ export function startVoice(root: HTMLElement, l: Lang) {
         sketch.removeAttribute('d')
         other.hidden = true
       }
+      if (!canSynthesize && button === sound) {
+        voice.stop()
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(new Blob([pitchWave(drawn ?? ideal)], { type: 'audio/wav' }))
+        link.download = drawn ? 'My-pitch.wav' : 'Tone-' + (selected + 1) + '.wav'
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(link.href), 15000)
+        return
+      }
       if (playing === button) voice.stop()
       else void voice.play(selected, button === sample, drawn)
     }
@@ -138,7 +156,7 @@ export function startVoice(root: HTMLElement, l: Lang) {
     voice.stop()
     edit(true)
     clear.disabled = other.hidden = false
-    sound.querySelector('span')!.textContent = t('Play line', '播放線條')
+    if (canSynthesize) sound.querySelector('span')!.textContent = t('Play line', '播放線條')
     mark()
     field.focus({ preventScroll: true })
   }
@@ -182,19 +200,13 @@ export function startVoice(root: HTMLElement, l: Lang) {
     draw.focus({ preventScroll: true })
   }
 
+  mic.hidden = get('#mic-privacy').hidden = !navigator.mediaDevices?.getUserMedia || !canSynthesize
   mic.onclick = async () => {
     if (recording) {
       reset()
       return
     }
     reset()
-    if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
-      result.textContent = t(
-        'This browser has no microphone access here. You can still draw your pitch.',
-        '目前瀏覽器無法使用麥克風，仍可用畫線體驗。',
-      )
-      return
-    }
     const session = new AbortController()
     recording = session
     mic.setAttribute('aria-pressed', 'true')

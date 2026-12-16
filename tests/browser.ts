@@ -429,6 +429,10 @@ try {
   const music = await chrome.newPage()
   watch(music)
   await tryPiano(music, url)
+  // Also exercise native audio-only playback without a Web Audio context.
+  await music.addInitScript('window.AudioContext = undefined')
+  await music.goto(url + paths('en')[1] + '#demo')
+  await tryDrawing(music)
   await music.close()
   await tryMicrophone(chrome, url + paths('en')[1] + '#demo')
   const basic = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } })

@@ -2,7 +2,7 @@ import { sceneLink } from '../browser/scene-link'
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
 import { type Note, durationOf, measures, midiFile, nocturne, noteName } from './score'
-import { instrument, readKeys } from './sound'
+import { instrument, mediaInstrument, readKeys } from './sound'
 import { skyline } from './skyline'
 
 type Held = { midi: number; start: number; stop: (end: number) => void; entry?: Note }
@@ -85,7 +85,19 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
       '瀏覽器無法播放聲音，仍可下載 MIDI。',
     )
   }
+  const clock = {
+    get currentTime() {
+      return performance.now() / 1000
+    },
+  }
   function enable() {
+    if (!window.AudioContext) {
+      strike ??= mediaInstrument((cause) => {
+        silence()
+        error(cause)
+      })
+      return clock
+    }
     try {
       if (!ctx || ctx.state === 'closed') {
         ctx = new AudioContext({ latencyHint: 'interactive' })
@@ -153,15 +165,15 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
   function stop() {
     if (!session) return
     cancelAnimationFrame(frame)
-    if (ctx) for (const release of session.release) release(ctx.currentTime)
+    for (const release of session.release) release((ctx ?? clock).currentTime)
     session = undefined
     transport()
     illuminate()
   }
   function tick() {
-    if (!session || !ctx) return
+    if (!session) return
     const { start, notes, kind } = session
-    const now = ctx.currentTime - start
+    const now = (ctx ?? clock).currentTime - start
     const remaining = durationOf(notes) - now
     if (remaining <= 0) {
       stop()
@@ -193,7 +205,7 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
     transport()
     // Give the sampled instrument a moment on slow networks. A local synth
     // keeps both the study and the keyboard playable offline.
-    if (!bank) await Promise.race([samples, new Promise((resolve) => setTimeout(resolve, 850))])
+    if (samples && !bank) await Promise.race([samples, new Promise((resolve) => setTimeout(resolve, 850))])
     if (session !== run || !dialog.open) return
     run.start = audio.currentTime + 0.03
     for (const note of notes) {
@@ -207,9 +219,9 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
 
   function up(id: string) {
     const held = hands.get(id)
-    if (!held || !ctx) return
+    if (!held) return
     hands.delete(id)
-    held.stop(Math.max(held.start + 0.075, ctx.currentTime))
+    held.stop(Math.max(held.start + 0.075, (ctx ?? clock).currentTime))
     if (held.entry)
       held.entry.duration = Math.max(
         0.075,
@@ -340,6 +352,10 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
     status.textContent = ''
     transport()
     transpose(octave)
+    if (!window.AudioContext) {
+      dialog.dataset.sound = 'media'
+      return
+    }
     samples ??= readKeys()
       .then((values) => {
         bank = values

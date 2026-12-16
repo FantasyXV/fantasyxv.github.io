@@ -1,4 +1,4 @@
-import { pitch } from '../models'
+import { guide } from './plot'
 import { tones } from '../../content/demos'
 
 // FourMandarinTones, Wolfdog, CC BY-SA 4.0. Same, unaltered sequence,
@@ -19,9 +19,42 @@ export function player(update: Listener, onError: () => void) {
   let sequence = 0,
     frame = 0
 
+  let media: HTMLAudioElement | undefined
+  async function useMedia(index: number, here: number) {
+    const audio = new Audio('/media/ma.mp3')
+    media = audio
+    // A continuous pass uses the pauses in the original recording. A single
+    // example stops at the same sample boundary used for Web Audio.
+    if (index >= 0)
+      audio.onloadedmetadata = () => {
+        audio.currentTime = slices[index][0]
+      }
+    await audio.play()
+    if (here !== sequence) return
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let previous = -1
+    function read() {
+      if (here !== sequence) return
+      const time = audio.currentTime
+      const i = index >= 0 ? index : slices.findIndex(([, end]) => end > time)
+      if (audio.ended || i < 0 || time >= slices[i][1]) return stop()
+      const [start, end] = slices[i]
+      if ((i !== previous || !still) && (index >= 0 || time >= start)) {
+        previous = i
+        update({ index: i, at: still ? 0 : Math.max(0, (time - start) / (end - start)), voice: true })
+      }
+      frame = requestAnimationFrame(read)
+    }
+    read()
+  }
+
   function stop() {
     sequence++
     cancelAnimationFrame(frame)
+    if (media) {
+      media.pause()
+      media = undefined
+    }
     if (current) {
       current.onended = null
       current.stop()
@@ -40,6 +73,10 @@ export function player(update: Listener, onError: () => void) {
     stop()
     const here = sequence
     try {
+      if (!window.AudioContext) {
+        await useMedia(index, here)
+        return
+      }
       const ctx = (context ??= new AudioContext())
       await ctx.resume()
       if (here !== sequence) return
@@ -74,13 +111,7 @@ export function player(update: Listener, onError: () => void) {
           synth.setPeriodicWave(
             ctx.createPeriodicWave(new Float32Array(5), new Float32Array([0, 1, 0.22, 0.09, 0.05])),
           )
-          synth.frequency.setValueCurveAtTime(
-            line
-              ? Float32Array.from(line)
-              : Float32Array.from({ length: 101 }, (_, j) => pitch(tones[i].hz, j / 100)),
-            start,
-            duration,
-          )
+          synth.frequency.setValueCurveAtTime(Float32Array.from(line ?? guide(tones[i].hz)), start, duration)
           envelope.gain
             .setValueAtTime(0, start)
             .linearRampToValueAtTime(0.11, start + 0.04)

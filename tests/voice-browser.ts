@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import type { Browser, Page } from 'playwright-core'
 
 export async function tryDrawing(p: Page) {
   await p.locator('[data-listen]').click()
-  await p.locator('[data-live-wave][d]').waitFor({ state: 'attached' })
+  if (await p.evaluate(() => !!window.AudioContext))
+    await p.locator('[data-live-wave][d]').waitFor({ state: 'attached' })
+  else {
+    assert.ok(await p.locator('[data-mic]').isHidden())
+    await p.locator('[data-listen].sounding').waitFor()
+  }
   await p.locator('[data-sketch-mode]').click()
   const field = p.locator('.pitch-input')
   await field.press('ArrowRight')
@@ -25,8 +31,18 @@ export async function tryDrawing(p: Page) {
     .map((part) => Number(part.split(' ')[1]))
   assert.equal(points.length, 101)
   assert.ok(points[0] < points[50] && points[50] > points[100])
-  await p.locator('[data-sound]').click()
-  await p.locator('[data-sound].sounding').waitFor()
+  if (await p.evaluate(() => !!window.AudioContext)) {
+    await p.locator('[data-sound]').click()
+    await p.locator('[data-sound].sounding').waitFor()
+  } else {
+    const offer = p.waitForEvent('download')
+    await p.locator('[data-sound]').click()
+    const file = await offer
+    assert.equal(file.suggestedFilename(), 'My-pitch.wav')
+    const data = readFileSync(await file.path())
+    assert.equal(data.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(data.readUInt32LE(40), data.length - 44)
+  }
   await p.locator('[data-clear]').click()
   assert.equal(await p.locator('[data-sketch]').getAttribute('d'), null)
   assert.ok(await p.locator('[data-clear]').isDisabled())

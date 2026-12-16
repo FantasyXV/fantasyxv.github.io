@@ -20,8 +20,9 @@ export async function tryPiano(p: Page, url: string) {
   const clear = p.locator('[data-new-take]')
   const keys = p.locator('.keys .sounding')
   await p.locator('.piano-pin').click()
-  await p.locator('.piano[data-sound=grand]').waitFor()
-  assert.equal(samples.size, 10)
+  const webAudio = await p.evaluate(() => !!window.AudioContext)
+  await p.locator(webAudio ? '.piano[data-sound=grand]' : '.piano[data-sound=media]').waitFor()
+  assert.equal(samples.size, webAudio ? 10 : 0)
   assert.equal(await play.getAttribute('aria-pressed'), 'false')
   assert.deepEqual(await midi(p), [...midiFile(nocturne)])
   await p.keyboard.down('a')
@@ -73,18 +74,43 @@ export async function tryPiano(p: Page, url: string) {
   await p.waitForURL(url + '/')
   await p.locator('dialog.piano').waitFor({ state: 'hidden' })
 
-  await p.route('**/media/keys/*.mp3', (route) => route.abort())
-  await p.goto(url + '/zh/#piano')
-  await p.locator('.piano[data-sound=synth]').waitFor()
+  if (webAudio) {
+    await p.route('**/media/keys/*.mp3', (route) => route.abort())
+    await p.goto(url + '/zh/#piano')
+    await p.locator('.piano[data-sound=synth]').waitFor()
+    await play.click()
+    await p.locator('.keys .sounding').first().waitFor()
+    await play.click()
+    assert.equal(await keys.count(), 0)
+    await p.keyboard.press('Escape')
+    await p.waitForURL(url + '/zh/#about')
+    await p.unroute('**/media/keys/*.mp3')
+    await p.addInitScript('window.AudioContext = undefined')
+  } else await p.reload()
+  await p.goto(url + '/#piano')
+  await p.locator('.piano[data-sound=media]').waitFor()
+  // Native playback may fetch samples outside the browser's network process.
+  await p.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = async function () {
+      await play.call(this)
+      if (this.src.endsWith('/media/keys/C3.mp3')) document.body.dataset.started = String(this.duration)
+    }
+  })
   await play.click()
+  await p.waitForFunction(() => Number(document.body.dataset.started) > 4)
   await p.locator('.keys .sounding').first().waitFor()
   await play.click()
-  assert.equal(await keys.count(), 0)
-  await p.keyboard.press('Escape')
-  await p.waitForURL(url + '/zh/#about')
-  await p.addInitScript('window.AudioContext = undefined')
-  await p.goto(url + '/#piano')
+  await p.evaluate(() => {
+    HTMLMediaElement.prototype.play = async () => {
+      throw new DOMException('Muted', 'NotAllowedError')
+    }
+  })
   await play.click()
+  await p
+    .locator('.piano [role=status]')
+    .filter({ hasText: /could not play/ })
+    .waitFor()
   assert.match((await p.locator('.piano [role=status]').textContent()) || '', /could not play/)
   assert.equal(await play.getAttribute('aria-pressed'), 'false')
   assert.deepEqual(await midi(p), [...midiFile(nocturne)])
