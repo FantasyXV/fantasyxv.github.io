@@ -4,6 +4,10 @@ export const town: Project = {
   slug: 'ai-town',
   art: 'lantern-town',
   demo: 'memory',
+  preview: {
+    intro: bi('What does a neighbor remember twelve days later?', '三位鄰居，一段對話。十二天後，誰還記得？'),
+    action: bi('Visit the town', '走進小鎮'),
+  },
   title: bi('AI Town', 'AI 小鎮'),
   area: bi('Unity · Autonomous agents', 'Unity · 自主代理人'),
   short: bi(

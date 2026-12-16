@@ -1,4 +1,5 @@
 import { piano, studioWindow } from './window'
+import { gallery } from './work'
 import { routeMap, photo, medal } from './extras'
 import { profile, education, type Lang } from '../content/profile'
 import { work } from '../content/projects'
@@ -102,21 +103,9 @@ export function home(l: Lang) {
    </div></div>
    ${studioWindow(l)}
  </div>${collectionStage(l)}${piano(l)}
- <section class="projects wrap" id="projects">
-   <div class="section-head"><h2>${t('Selected projects', '精選作品')}</h2>
-    <div class="view-toggle" hidden>
-      ${(['grid', 'list'] as const).map((v, i) => `<button data-view="${v}" aria-pressed="${!i}" aria-label="${i ? t('List view', '列表檢視') : t('Grid view', '圖片檢視')}" title="${i ? t('List', '列表') : t('Grid', '圖片')}">${icon(v)}</button>`).join('')}
-    </div>
-   </div>
-   <div class="collection">
-   ${work
-     .map(
-       (p) => `<a class="project" href="${url(l, p.slug)}">
-     <div class="cover" style="view-transition-name:art-${p.slug}"><img src="/images/${p.art}.webp" loading="lazy" alt="" width="1774" height="887"></div>
-     <div class="project-meta"><span class="mono">${p.area[l]}</span><h3>${p.title[l]}</h3><p>${p.short[l]}</p></div>${icon('external')}</a>`,
-     )
-     .join('')}
-   </div>
+ ${gallery(l)}
+ <section class="archive paper">
+  <div class="wrap">
    <div class="more"><h3>${t('Other experiments', '其他實作')}</h3><div>
    ${experiments
      .map(
@@ -126,7 +115,7 @@ export function home(l: Lang) {
     <div class="detail-body">${p.image ? photo(p.image, p.alt[l], 'hardware', l) : ''}<p>${p.text[l]}</p></div>${p.route ? routeMap(l) : ''}</details>`,
      )
      .join('')}</div></div>
- </section>
+ </div></section>
  <section class="recognition wrap" id="recognition">
    <div class="honors-head"><h2>${t('Recognition', '獲獎與肯定')}</h2>
     <p>${t('I led the three-student team behind', '我帶領三人團隊開發')} <a href="${url(l, work[0].slug)}">${work[0].title[l]}</a>${t(' and presented our work to the judges in Geneva.', '，並在日內瓦向評審介紹我們的研究。')}</p></div>

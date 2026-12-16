@@ -38,11 +38,12 @@
 }
 .expand span {
   background: var(--scrim);
+  color: var(--lit);
 }
 .expand:hover span,
 .expand:focus-visible span {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--lamp);
+  border-color: var(--lamp);
 }
 html:has(dialog[open]) {
   overflow: hidden;

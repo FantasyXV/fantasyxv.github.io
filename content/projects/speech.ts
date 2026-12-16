@@ -4,6 +4,14 @@ export const speech: Project = {
   slug: 'chinese-pronunciation-master',
   art: 'voice-room',
   demo: 'tones',
+  preview: {
+    field: bi('Team lead · Geneva Gold Medal', '專題組長 · 日內瓦發明展金牌'),
+    intro: bi(
+      'A transcriber can quietly fix the tone you got wrong. I led a team of three to build a Mandarin tutor that shows you where it happened.',
+      '語音輸入會悄悄修正念錯的聲調。學中文的人卻需要知道，自己究竟錯在哪個字。我帶著三人團隊，做了一套能逐字指出差異的發音系統。',
+    ),
+    action: bi('Trace your voice', '畫出我的聲調'),
+  },
   title: bi('Chinese Pronunciation Master', '中文語音大師'),
   area: bi('Speech AI · Geneva gold medal', '語音 AI · 日內瓦金牌'),
   short: bi(

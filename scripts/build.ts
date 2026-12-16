@@ -24,7 +24,7 @@ for (const [name, folder, file] of [
   copyFileSync('node_modules/' + folder + '/LICENSE', 'dist/fonts/' + name + '-LICENSE.txt')
 }
 copyFileSync('node_modules/three/LICENSE', 'dist/three-LICENSE.txt')
-const css = ['tokens', 'site', 'articles', 'extras', 'window', 'line']
+const css = ['tokens', 'site', 'articles', 'extras', 'window', 'line', 'work']
   .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
   .join('\n')
 write('site.css', (await transform(css, { loader: 'css', minify: true })).code)

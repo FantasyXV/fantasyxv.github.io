@@ -4,6 +4,14 @@ export const factory: Project = {
   slug: 'digital-twin-factory',
   art: 'factory-floor',
   demo: 'line',
+  preview: {
+    field: bi('Manufacturing simulation', '製造模擬'),
+    intro: bi(
+      'I built a factory you can rewind. Follow one part through the line, find out where it waited and try a different setup.',
+      '我做了一座可以倒帶的工廠。跟著一個零件走，找出它在哪裡等得最久，再動手改一次產線。',
+    ),
+    action: bi('Edit the line', '開啟產線編輯器'),
+  },
   title: bi('Digital Twin Factory', '數位分身工廠'),
   area: bi('Manufacturing · Simulation', '智慧製造 · 模擬'),
   short: bi(

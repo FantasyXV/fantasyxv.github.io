@@ -1,0 +1,114 @@
+import { work } from '../content/projects'
+import { tones } from '../content/demos'
+import type { Lang } from '../content/profile'
+import { icon, switchLang, url } from './html'
+import { tonePath } from './models'
+
+function monitor() {
+  // The SVG is drawn directly inside the screen bezel of the illustration.
+  return `<svg class="monitor" viewBox="0 0 1100 550" aria-hidden="true" hidden>
+    <defs><linearGradient id="monitor-glass" x2="1" y2="1"><stop stop-color="var(--screen-top)"/><stop offset="1" stop-color="var(--screen-bottom)"/></linearGradient></defs>
+    <path d="M518 89L1058 29 1027 332 499 348 495 280 482 260 487 191 505 92Z" fill="url(#monitor-glass)"/>
+    <g transform="matrix(1 -.072 -.105 1 529 113)">
+      <text x="14" y="101" data-preview-han lang="zh-Hant"></text>
+      <text x="154" y="70" data-preview-pinyin></text>
+      <text x="154" y="113" data-preview-meaning></text>
+      <g transform="translate(15 174) scale(2 1)">
+        <path d="M0 0H234" class="audio-baseline"/>
+        <path data-wave></path>
+        <path data-head d="M0 -48V48"></path>
+      </g>
+    </g>
+  </svg>`
+}
+
+function toneSampler(l: Lang) {
+  const t = switchLang(l)
+  return `<div class="tone-sampler" role="group" aria-label="${t('Listen to the four tones of Mandarin', '聽聽國語四聲')}" hidden>
+    <button type="button" data-voice="-1" class="play-all">${icon('sound')}<span>${t('Play all', '全播')}</span></button>
+    ${tones
+      .map(
+        (
+          tone,
+          i,
+        ) => `<button type="button" data-voice="${i}" aria-label="${tone.han} · ${tone.pinyin} · ${tone.gloss[l]}">
+      <b lang="zh-Hant">${tone.han}</b>
+      <svg aria-hidden="true" viewBox="0 16 384 160"><path d="${tonePath(tone.hz)}"/></svg>
+      <span lang="zh-Latn">${tone.pinyin}</span>
+    </button>`,
+      )
+      .join('')}
+    <a class="voice-credit" href="${url(l, work[0].slug)}#audio-source" title="${t('Audio credit · Wolfdog, CC BY-SA 4.0', '聲音來源 · Wolfdog，CC BY-SA 4.0')}" aria-label="${t('Audio credit · Wolfdog, CC BY-SA 4.0', '聲音來源 · Wolfdog，CC BY-SA 4.0')}">${icon('info')}</a>
+    <span role="status" class="sr"></span>
+  </div>`
+}
+
+function benchSampler(l: Lang) {
+  const t = switchLang(l)
+  return `<div class="bench-sampler">
+    <img alt="${t('The interactive workshop with eight parts, a four-section belt, staging, a mill and inspection.', '互動加工產線含八個零件、四段輸送帶、暫存區、銑床和檢驗站。')}" loading="lazy" src="/images/workbench.webp" width="1600" height="800">
+    <canvas aria-hidden="true" hidden></canvas>
+    <div class="bench-readout" hidden>
+      <span data-preview-finished></span><span data-preview-time></span>
+    </div>
+  </div>
+  <div class="bench-footer" hidden>
+    <button type="button" data-batch>${icon('play')}<span>${t('Run batch', '播放批次')}</span></button>
+    <span class="mill-options">${t('Mill cycle', '銑床週期')}
+      <button type="button" data-rate="3" aria-pressed="true">${t('3 s', '3 秒')}</button>
+      <button type="button" data-rate="1" aria-pressed="false">${t('1 s', '1 秒')}</button>
+    </span>
+  </div>
+  <span role="status" class="bench-result sr"></span>`
+}
+
+function plate(l: Lang, p: (typeof work)[number], i: number) {
+  const t = switchLang(l),
+    href = url(l, p.slug)
+  const speech = p.slug === 'chinese-pronunciation-master',
+    factory = p.slug === 'digital-twin-factory'
+  const heading = p.preview?.field ?? p.area
+  const lead = p.preview?.intro ?? p.short
+  const feature = speech || factory
+  return `<article class="plate ${feature ? 'feature' : 'edition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}">
+    <div class="plate-art">
+      <a class="plate-photo" href="${href}" aria-label="${p.title[l]}" style="view-transition-name:art-${p.slug}">
+        <img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy">${speech ? monitor() : ''}
+      </a>
+      ${speech ? toneSampler(l) : factory ? benchSampler(l) : ''}
+    </div>
+    <div class="plate-copy">
+      <span class="work-field">${heading[l]}</span>
+      <h3><a href="${href}" class="project">${p.title[l]}</a></h3>
+      <p>${lead[l]}</p>
+      <div class="plate-actions">
+        ${p.preview ? `<a class="launch" href="${href}#demo">${p.preview.action[l]} ${icon(feature ? 'arrow' : 'external')}</a>` : ''}
+        <a class="read-case" href="${href}">${p.slug === 'research' ? t('Research notes', '研究內容') : t('How I built it', '設計過程')} ${icon('arrow')}</a>
+      </div>
+    </div>
+  </article>`
+}
+
+export function gallery(l: Lang) {
+  const t = switchLang(l)
+  return `<section class="projects paper" id="projects">
+    <div class="wrap">
+      <div class="section-head"><h2>${t('Selected work', '精選作品')}</h2>
+        <div class="view-toggle" role="group" aria-label="${t('Projects view', '作品檢視')}" hidden>
+          <button data-view="grid" aria-pressed="true">${icon('pages')}<span>${t('Gallery', '圖輯')}</span></button>
+          <button data-view="list" aria-pressed="false">${icon('list')}<span>${t('Index', '索引')}</span></button>
+        </div>
+      </div>
+      <div class="collection">
+      ${work
+        .slice(0, 2)
+        .map((p, i) => plate(l, p, i))
+        .join('')}
+      <div class="editions">${work
+        .slice(2)
+        .map((p, i) => plate(l, p, i + 2))
+        .join('')}</div>
+      </div>
+    </div>
+  </section>`
+}

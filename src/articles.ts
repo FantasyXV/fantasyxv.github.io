@@ -29,6 +29,7 @@ function evidence(l: Lang, project: Project) {
  <p>${t('Higher scores mean closer matches. These are the groups reported in our 2025 project study. The table does not specify the recording count for each group.', '分數越高，表示辨識結果越接近原句。分組和數值取自 2025 年專題報告，表中未列各組錄音筆數。')}</p>
  <div class="text-links">${outside(references.report, t('Project report (PDF)', '專題報告（PDF）'))}${outside(references.patent, t('Patent I928950', '專利 I928950'))}</div></div>
  </div>
+ <p id="audio-source" class="lab-credit">${t('Voice samples from', '示範聲音取自')} ${outside('https://commons.wikimedia.org/wiki/File:FourMandarinTones.ogg', 'FourMandarinTones')} ${t('by Wolfdog. Four excerpts, converted to mono MP3 with a 1 dB gain.', '（Wolfdog 錄製）。分成四個片段播放，轉為單聲道 MP3，音量增加 1 dB。')} ${outside('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}</p>
  <div class="story proof">${medal(l)}<div><h2>${t('Taking it to Geneva', '帶著作品到日內瓦')}</h2>
  <div><p>${t('I presented the system in English to international judges. Our team received a gold medal and the Award for Outstanding Innovation. New Taipei City later recognized me individually for the team’s gold medal.', '我在日內瓦以英文向國際評審介紹系統，團隊獲得金牌與香港特別獎。回臺後，我也因這面金牌獲新北市政府頒發個人獎狀。')}</p>
  <div class="text-links"><a href="${root(l)}#recognition">${t('Exhibition photos and honors', '展覽照片與獲獎紀錄')} ${icon('arrow')}</a></div></div></div></div>`

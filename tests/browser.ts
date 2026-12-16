@@ -117,7 +117,34 @@ async function interactions(p: Page, l: Lang) {
   assert.equal('/documents/' + file.suggestedFilename(), pdf(l))
   const filename = await file.path()
   assert.ok(readFileSync(filename).equals(readFileSync('public' + pdf(l))))
+  for (let i = 0; i < 4; i++) {
+    await p.locator('[data-voice="' + i + '"]').click()
+    await p.locator('.monitor:not([hidden])').waitFor()
+    await p.waitForFunction(
+      (han) => document.querySelector('[data-preview-han]')!.textContent === han,
+      ['媽', '麻', '馬', '罵'][i],
+    )
+    assert.ok((await p.locator('[data-wave]').getAttribute('d'))!.length > 1500)
+  }
+  const all = p.locator('.play-all')
+  await all.click()
+  await p.locator('.play-all.playing').waitFor()
+  await all.click()
+  assert.equal(await p.locator('.tone-sampler .playing').count(), 0)
+  await p.locator('[data-batch]').click()
+  await p.locator('.bench-readout:visible').waitFor()
+  assert.match(await p.locator('[data-preview-time]').innerText(), /29/)
+  await p.locator('[data-rate="1"]').click()
+  await p.waitForFunction(() => document.querySelector('[data-preview-time]')?.textContent?.includes('/ 13'))
+  await p.waitForFunction(() =>
+    document.querySelector('[data-preview-finished]')?.textContent?.startsWith('8 / 8'),
+  )
   await p.locator('[data-view="list"]').click()
+  const thumbWidths = await p
+    .locator('.plate-photo')
+    .evaluateAll((elements) => elements.map((el) => el.clientWidth))
+  assert.equal(new Set(thumbWidths).size, 1)
+  assert.ok(thumbWidths[0] < 200)
   assert.equal(await p.locator('.collection.rows').count(), 1)
   await p.locator('[data-view="grid"]').click()
   assert.equal(await p.locator('.collection.rows').count(), 0)

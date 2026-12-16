@@ -17,6 +17,7 @@ const paths = {
   menu: 'M3 8h18M3 16h18',
   close: 'M5 5l14 14M19 5 5 19',
   play: 'M7 4 20 12 7 20z',
+  stop: 'M6 6h12v12H6z',
   pause: 'M8 5v14m8-14v14',
   reset: 'M4 10a8 8 0 1 1 2 8M4 4v6h6',
   orbit: 'M4 9c-5 4 0 8 8 8s13-4 8-8M9 14l3 3-3 3M7 6l5-3 5 3v6l-5 3-5-3zM7 6l5 3 5-3M12 9v6',
@@ -35,9 +36,12 @@ const paths = {
   edit: 'm15 5 4 4M4 20l4.5-1L21 6.5 17.5 3 5 15.5Z',
   trace: 'M3 17h4V7h5v10h5v-6h4',
   chevron: 'm6 9 6 6 6-6',
+  sound: 'M3 10v4M7 6v12m5-15v18m5-14v10m4-7v4',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6m0-10v.3',
+  pages: 'M3 4h18v16H3zm8 0v16m4-11h3m-3 4h3',
 }
 export function icon(id: keyof typeof paths) {
-  return `<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="${id === 'play' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
+  return `<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="${id === 'play' || id === 'stop' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
 }
 export const esc = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')

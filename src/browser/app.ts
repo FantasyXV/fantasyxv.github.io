@@ -1,4 +1,5 @@
 import './extras'
+import { previews } from './previews'
 import { switchLang } from '../html'
 import { attachDemo } from './demos'
 import { gallery } from './gallery'
@@ -7,6 +8,7 @@ const desk = document.querySelector<HTMLElement>('[data-gallery]')
 if (desk) {
   gallery(desk)
   studioWindow()
+  previews(document.documentElement.lang === 'en' ? 'en' : 'zh')
 }
 const demo = document.querySelector<HTMLElement>('[data-demo]')
 if (demo) attachDemo(demo, document.documentElement.lang === 'en' ? 'en' : 'zh')

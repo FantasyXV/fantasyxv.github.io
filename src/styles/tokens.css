@@ -51,6 +51,22 @@
   --led: #98e0c2;
   --warning: #ffcd77;
   --red: #fba694;
+  --screen-top: #0e2542;
+  --screen-bottom: #051932;
+  --wash: rgb(10 23 35 / 0.78);
+  --lit: #fffaf1;
+  --monitor-han: 110px;
+  --monitor-pinyin: 73px;
+  --monitor-gloss: 32px;
+  --character: clamp(1.75rem, 2.7vw, 2.625rem);
+  --tone-curve: clamp(2.125rem, 3.25vw, 3.25rem);
+  --record: clamp(1.75rem, 2.67vw, 2.5rem);
+  --plate-gap: clamp(2rem, 5.15vw, 5.5rem);
+  --plate-art: 1.55fr;
+  --spine: clamp(4.25rem, 9.3vw, 8.6rem);
+  --thumb-art: clamp(4.5rem, 13.5vw, 12rem);
+  --tonic: 5.6rem;
+  --line-running: 7.4rem;
   --edge-light: inset 0 0 0 var(--hair) var(--frost);
   --cast: 0 var(--s3) var(--s7) rgb(15 27 38 / 0.08), 0 var(--s1) var(--s2) rgb(15 27 38 / 0.1);
   --lace: 0 var(--s1) var(--s4) rgb(3 10 17 / 0.18);
@@ -220,6 +236,8 @@
   --reading: 1.78;
 }
 .paper {
+  --outline: var(--hair) solid var(--hairline);
+  --border: var(--hair) solid var(--pen);
   color-scheme: light;
   --paper: var(--sheet);
   --surface: var(--drawing);

@@ -4,6 +4,13 @@ export const layout: Project = {
   slug: 'factory-layout',
   art: 'drawing-table',
   demo: 'plan',
+  preview: {
+    intro: bi(
+      'Move one machine. Does the cart still fit through the aisle?',
+      '挪動一台機器，搬運車還過得去嗎？',
+    ),
+    action: bi('Draw a floor plan', '試排平面圖'),
+  },
   title: bi('AI-assisted factory layout', 'AI 輔助工廠配置'),
   area: bi('CAD · Spatial reasoning', 'CAD · 空間推理'),
   short: bi(
