@@ -4,6 +4,7 @@ import { dirname } from 'node:path'
 import { createHash } from 'node:crypto'
 import { profile, type Lang } from '../content/profile'
 import { page, root } from '../src/html'
+import { junction } from '../src/sketchbook/junction'
 import { home } from '../src/home'
 import { article, researchPage } from '../src/articles'
 import { research } from '../content/research'
@@ -24,6 +25,7 @@ for (const [name, folder, file] of [
   copyFileSync('node_modules/' + folder + '/LICENSE', 'dist/fonts/' + name + '-LICENSE.txt')
 }
 copyFileSync('node_modules/three/LICENSE', 'dist/three-LICENSE.txt')
+write('images/junction.svg', junction())
 const css = [
   'tokens',
   'site',
@@ -42,6 +44,7 @@ const css = [
   'proposal',
   'postcard',
   'research',
+  'sketchbook',
 ]
   .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
   .join('\n')

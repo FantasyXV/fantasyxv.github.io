@@ -1,4 +1,5 @@
 import './extras'
+import { connectStudies } from '../sketchbook/controller'
 import { setupRobot } from './motion'
 import { previews } from './previews'
 import { switchLang } from '../html'
@@ -9,7 +10,9 @@ const desk = document.querySelector<HTMLElement>('[data-gallery]')
 if (desk) {
   gallery(desk)
   studioWindow()
-  previews(document.documentElement.lang === 'en' ? 'en' : 'zh')
+  const l = document.documentElement.lang === 'en' ? 'en' : 'zh'
+  previews(l)
+  connectStudies(document.querySelector<HTMLElement>('.archive')!, l)
 }
 const demo = document.querySelector<HTMLElement>('[data-demo]')
 if (demo) attachDemo(demo, document.documentElement.lang === 'en' ? 'en' : 'zh')

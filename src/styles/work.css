@@ -36,8 +36,7 @@
   align-items: center;
 }
 .plate + .plate,
-.editions,
-.archive .more {
+.editions {
   margin-top: var(--plate-gap);
   padding-top: var(--plate-gap);
   border-top: var(--outline);
@@ -89,8 +88,7 @@
   height: var(--hair);
   background: var(--accent);
 }
-.plate-copy h3,
-.more > h3 {
+.plate-copy h3 {
   font-family: var(--book);
   font-weight: var(--book-weight);
   font-size: var(--project);
@@ -299,19 +297,9 @@
 .mill-options button:first-child {
   margin-left: var(--s2);
 }
-.edition .plate-copy h3,
-.more > h3 {
+.edition .plate-copy h3 {
   font-size: var(--subhead);
   line-height: var(--printed);
-}
-.archive {
-  padding-block: var(--hair) var(--space);
-  margin-top: calc(-1 * var(--hair));
-}
-.archive .more {
-  padding-top: var(--margin);
-  gap: var(--gap);
-  grid-template-columns: 1fr var(--plate-art);
 }
 /* Three windows share one frame. The text stays still while a window opens. */
 @media (min-width: 961px) {
@@ -473,8 +461,7 @@
   color: var(--accent);
 }
 @media (max-width: 1150px) {
-  .projects,
-  .archive {
+  .projects {
     --plate-art: 1.3fr;
     --plate-gap: var(--margin);
     --project: clamp(2.325rem, 4.7vw, 3.5rem);
@@ -570,8 +557,7 @@
     clip-path: inset(50%);
   }
   .plate,
-  .feature.factory-plate,
-  .archive .more {
+  .feature.factory-plate {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s6);
   }
@@ -621,9 +607,6 @@
   }
   .rows .plate .plate-actions a.launch {
     padding: 0;
-  }
-  .archive .more {
-    gap: var(--s3);
   }
 }
 @media (max-width: 385px) {

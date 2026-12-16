@@ -1,9 +1,9 @@
 import { piano, studioWindow } from './window'
 import { gallery } from './work'
-import { routeMap, photo, medal } from './extras'
+import { photo, medal } from './extras'
 import { profile, type Lang } from '../content/profile'
 import { work } from '../content/projects'
-import { experiments } from '../content/experiments'
+import { sketchbook } from './sketchbook/markup'
 import { awards } from '../content/recognition'
 import { icon, outside, pdf, switchLang, url } from './html'
 function puzzle(l: Lang) {
@@ -81,18 +81,7 @@ export function home(l: Lang) {
    ${studioWindow(l)}
  </div>${collectionStage(l)}${piano(l)}
  ${gallery(l)}
- <section class="archive paper">
-  <div class="wrap">
-   <div class="more"><h3>${t('Other experiments', '其他實作')}</h3><div>
-   ${experiments
-     .map(
-       (
-         p,
-       ) => `<details name="experiments"><summary>${p.title[l]}<span>${p.field[l]}</span>${icon('plus')}</summary>
-    <div class="detail-body">${p.image ? photo(p.image, p.alt[l], 'hardware', l) : ''}<p>${p.text[l]}</p></div>${p.route ? routeMap(l) : ''}</details>`,
-     )
-     .join('')}</div></div>
- </div></section>
+ ${sketchbook(l)}
  <section class="recognition wrap" id="recognition">
    <div class="honors-head"><h2>${t('Recognition', '獲獎與肯定')}</h2>
     <p>${t('I led the three-student team behind', '我帶領三人團隊開發')} <a href="${url(l, work[0].slug)}">${work[0].title[l]}</a>${t(' and presented our work to the judges in Geneva.', '，並在日內瓦向評審介紹我們的研究。')}</p></div>

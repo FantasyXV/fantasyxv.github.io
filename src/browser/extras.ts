@@ -1,5 +1,4 @@
 import { icon, switchLang } from '../html'
-import { trips } from '../../content/route-map'
 const t = switchLang(document.documentElement.lang === 'en' ? 'en' : 'zh')
 const gallery = document.querySelectorAll<HTMLAnchorElement>('[data-photo]')
 if (gallery.length) {
@@ -30,25 +29,4 @@ if (gallery.length) {
       dialog.showModal()
     }
   }
-}
-const map = document.querySelector<HTMLElement>('.route-map')
-if (map) {
-  map.hidden = false
-  let current = 0
-  const rows = map.querySelectorAll('dd')
-  const label = map.querySelector('strong')!
-  const focus = (index: number) => {
-    current = (index + trips.length) % trips.length
-    const trip = trips[current]
-    map
-      .querySelectorAll('[data-route]')
-      .forEach((element, i) => element.classList.toggle('selected', current === i))
-    label.textContent = t('Vehicle ', '車輛 ') + (current + 1) + ' / ' + trips.length
-    rows[0].textContent = String(trip.points.split(' ').length - 2)
-    rows[1].textContent = trip.load + ' / 200'
-    rows[2].textContent = trip.distance.toFixed(2)
-  }
-  for (const b of map.querySelectorAll<HTMLButtonElement>('[data-step]'))
-    b.onclick = () => focus(current + Number(b.dataset.step))
-  focus(0)
 }

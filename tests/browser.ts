@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
+import { tryStudies } from './sketchbook-browser'
 import { tryDrawing, tryMicrophone } from './voice-browser'
 import { tryBench, tryMotion } from './reach-browser'
 import { tryTown } from './town-browser'
@@ -152,20 +153,7 @@ async function interactions(p: Page, l: Lang) {
   assert.equal(await p.locator('.collection.rows').count(), 1)
   await p.locator('[data-view="grid"]').click()
   assert.equal(await p.locator('.collection.rows').count(), 0)
-  for (const detail of await p.locator('.more summary').all()) {
-    await detail.click()
-    assert.equal(await p.locator('.more details[open]').count(), 1)
-    await detail.click()
-  }
-  await p.locator('details').last().locator('summary').click()
-  for (let i = 0; i < 10; i++) {
-    assert.equal(await p.locator('.route-map .selected').count(), 1)
-    assert.ok((await p.locator('.choose-route strong').innerText()).includes(i + 1 + ' / 10'))
-    await p.locator('[data-step="1"]').click()
-  }
-  await p.locator('[data-step="-1"]').click()
-  assert.ok((await p.locator('.choose-route strong').innerText()).includes('10 / 10'))
-  await p.locator('details').first().locator('summary').click()
+  await tryStudies(p)
   for (const cls of ['.hardware .expand', '.expo .expand', '.gold .expand', '.honor']) {
     await p.locator(cls).click()
     const enlarged = p.locator('.lightbox img')
@@ -321,6 +309,9 @@ try {
   await basic.goto(url)
   assert.ok(await basic.locator('nav').isVisible())
   assert.equal(await basic.locator('.project').count(), work.length)
+  await basic.locator('label[for=show-routes]').click()
+  assert.ok(await basic.locator('.route-map').isVisible())
+  assert.equal(await basic.locator('.sketch-controls:visible').count(), 0)
   await basic.close()
   const phone = await chrome.newPage({
     isMobile: true,
@@ -330,6 +321,11 @@ try {
   })
   watch(phone)
   await phone.goto(url)
+  await phone.locator('.street').tap({ position: { x: 8, y: 50 } })
+  assert.notEqual(await phone.locator('[data-bus-width]').innerText(), '100%')
+  await phone.locator('label[for=show-routes]').tap()
+  await phone.locator('[data-step="1"]').tap()
+  assert.match(await phone.locator('.choose-route strong').innerText(), /2 \/ 10/)
   await phone.locator('[data-studio="robot"]').tap()
   await phone.locator('.exhibit-play:enabled').tap()
   await phone.locator('.exhibit-link').tap()

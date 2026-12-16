@@ -4,17 +4,8 @@
 .photo img {
   border-radius: var(--radius);
 }
-.photo.hardware {
-  flex-shrink: 0;
-  width: 36%;
-}
-.photo.hardware img {
-  width: 100%;
-  margin: 0;
-}
 .expand span,
-.lightbox button,
-.choose-route button {
+.lightbox button {
   width: var(--hit);
   height: var(--hit);
   display: grid;
@@ -87,63 +78,4 @@ dialog::backdrop {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(90deg);
-}
-.route-map {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: center;
-  gap: var(--s6);
-  margin-bottom: var(--s6);
-  padding: var(--s5);
-  background: var(--surface);
-  border-radius: var(--frame);
-}
-.route-map svg:not(.icon) {
-  width: 100%;
-  max-height: var(--board);
-}
-.route-map svg [data-route] {
-  color: var(--edge);
-}
-.route-map svg .selected {
-  color: var(--accent);
-}
-.route-map .selected polyline {
-  stroke-width: 1.2;
-}
-.choose-route,
-.route-map dl div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2);
-}
-.choose-route,
-.route-map dl {
-  font-size: var(--sm);
-  font-variant-numeric: tabular-nums;
-}
-.route-map dl div {
-  margin-top: var(--s3);
-}
-.route-map dt {
-  color: var(--ink-2);
-}
-.route-map dd {
-  font-family: var(--mono);
-}
-@media (max-width: 1100px) {
-  .photo.hardware {
-    width: 100%;
-    max-width: var(--board);
-    margin-bottom: var(--s4);
-  }
-  .route-map {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 760px) {
-  .photo.hardware {
-    margin-bottom: 0;
-  }
 }
