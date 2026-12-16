@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
+import { tryPiano, tryTouchPiano } from './piano-browser'
 import { tryGo } from './go-browser'
 import { tryAlbum } from './photos-browser'
 import { tryStudies } from './sketchbook-browser'
@@ -333,6 +334,10 @@ try {
     await interactions(p, l)
     await p.close()
   }
+  const music = await chrome.newPage()
+  watch(music)
+  await tryPiano(music, url)
+  await music.close()
   await tryMicrophone(chrome, url + paths('en')[1] + '#demo')
   const basic = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } })
   await basic.goto(url)
@@ -350,6 +355,7 @@ try {
   })
   watch(phone)
   await phone.goto(url)
+  await tryTouchPiano(phone)
   await phone.locator('[data-move=D3]').tap()
   assert.equal(await phone.locator('.stone.white').count(), 0)
   await phone.locator('.honor').tap()

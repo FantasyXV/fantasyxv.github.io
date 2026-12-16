@@ -24,19 +24,3 @@ export function studioWindow(l: Lang) {
     </div>
   </div>`
 }
-export function piano(l: Lang) {
-  const t = switchLang(l)
-  return `<dialog class="piano" aria-labelledby="piano-title">
-    <button class="dismiss" aria-label="${t('Close', '關閉')}">${icon('close')}</button>
-    <span class="mono">${t('Piano · ABRSM Grade 8', '鋼琴 · 英國皇家音樂學院聯合委員會八級')}</span>
-    <h2 id="piano-title">${t('One octave', '一個八度')}</h2>
-    <p>${t('Tap a key or play the letters on your keyboard.', '點一下琴鍵，或用電腦鍵盤上的字母彈奏。')}</p>
-    <div class="keys">${['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B', 'C']
-      .map((n, i) => {
-        const key = 'AWSEDFTGYHUJK'[i]
-        return `<button data-note="${i}" aria-label="${n}${i === 12 ? 5 : 4} · ${key}" aria-keyshortcuts="${key}" class="${n.length > 1 ? 'sharp' : 'natural'}">${key}</button>`
-      })
-      .join('')}</div>
-    <div role="status"></div>
-  </dialog>`
-}

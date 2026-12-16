@@ -1,0 +1,479 @@
+/* One octave fits a phone, two fit a laptop. Transposition always leaves
+   a full octave reachable. Lettering on the key fronts mirrors the input map. */
+.piano {
+  width: var(--piano-frame);
+  max-height: 96dvh;
+  color: var(--lit);
+  background: var(--soundboard);
+  font-size: var(--sm);
+  line-height: var(--snug);
+}
+.piano :is(button, a) {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: var(--bold);
+}
+.piano button:disabled {
+  color: var(--ink-3);
+}
+.piano .dismiss {
+  z-index: 5;
+}
+.concert {
+  position: relative;
+  isolation: isolate;
+  min-height: var(--demo);
+  aspect-ratio: 3;
+  width: 100%;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--piano-padding) var(--piano-padding) var(--s4);
+  overflow: hidden;
+  background: var(--midnight);
+}
+.xinyi {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 3;
+  height: 100%;
+  top: 0;
+  left: 68%;
+  transform: translateX(-68%);
+}
+.xinyi img,
+.xinyi svg,
+.xinyi:after {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.xinyi:after {
+  content: '';
+  background:
+    linear-gradient(to top, var(--midnight), transparent 25%),
+    linear-gradient(90deg, var(--tint), var(--glass) 29%, transparent 57%);
+}
+.xinyi svg {
+  mix-blend-mode: screen;
+}
+.xinyi g {
+  opacity: 0;
+  transition: opacity var(--sweep) var(--ease);
+}
+.xinyi .lit {
+  opacity: 1;
+  transition-duration: 50ms;
+}
+.concert-title {
+  margin: auto 0;
+  max-width: 46%;
+  padding-bottom: var(--s5);
+}
+.concert-title h2 {
+  font-size: var(--piano-title);
+  line-height: var(--printed);
+}
+.concert-title p {
+  color: var(--lit);
+  font-size: var(--body);
+  margin-block: var(--s3) var(--s5);
+  max-width: 31ch;
+  line-height: var(--hero-line);
+}
+.piano [data-score] {
+  background: var(--lamp);
+  color: var(--on-accent);
+  padding-inline: var(--s5);
+  border-radius: var(--pill);
+  min-width: 10.8rem;
+  justify-content: start;
+}
+.piano [data-score]:hover {
+  color: var(--on-accent);
+  background: var(--lit);
+}
+.piano [data-score]:disabled {
+  background: var(--ink-2);
+  color: var(--graphite);
+}
+.piano [data-score] .icon {
+  width: var(--s4);
+}
+[data-elapsed] {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--medium);
+  margin-left: auto;
+  padding-left: var(--s2);
+}
+.phrases {
+  display: flex;
+  min-width: 0;
+  gap: var(--s6);
+}
+.phrases button {
+  border-bottom: var(--ring) solid transparent;
+  font-weight: var(--medium);
+  font-size: var(--body);
+}
+.phrases svg {
+  width: var(--s7);
+  stroke: currentColor;
+  stroke-width: var(--ring);
+  fill: none;
+}
+.phrases .following {
+  border-color: var(--lamp);
+  color: var(--lamp);
+}
+.piano-rail,
+.register,
+.piano-foot,
+.takes {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--medium);
+}
+.piano-rail,
+.piano-foot {
+  justify-content: space-between;
+  padding: var(--s2) var(--s6);
+}
+.register {
+  gap: 0;
+  margin-left: calc(-1 * var(--s3));
+}
+.register button:disabled {
+  opacity: 0.5;
+}
+[data-range] {
+  min-width: var(--s11);
+  text-align: center;
+}
+[data-record] i {
+  width: var(--s3);
+  aspect-ratio: 1;
+  border-radius: var(--circle);
+  border: var(--ring) solid var(--red);
+}
+.piano .rolling {
+  color: var(--red);
+}
+.piano [data-new-take] {
+  margin-right: calc(-1 * var(--s2));
+}
+.piano-foot .icon,
+.piano-rail .icon {
+  width: var(--s4);
+}
+.piano-foot > div {
+  min-width: 0;
+}
+.piano-foot span {
+  display: block;
+}
+.piano-foot [role='status']:not(:empty) {
+  color: var(--warning);
+  margin-top: var(--s1);
+}
+.piano-foot #key-guide {
+  color: var(--ink-2);
+}
+.piano-foot [data-midi] {
+  color: var(--lamp);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.piano-foot [data-midi]:hover {
+  color: var(--lit);
+}
+.keys {
+  position: relative;
+  display: flex;
+  height: var(--keys);
+  border-top: var(--s1) solid var(--felt);
+  border-inline: var(--s2) solid var(--soundboard);
+  isolation: isolate;
+  background: var(--well);
+  color: var(--key-dark);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.keys button {
+  touch-action: none;
+  align-items: end;
+  white-space: nowrap;
+  font-weight: var(--medium);
+  border: var(--hair) solid var(--well);
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding-bottom: var(--s5);
+  min-width: 0;
+  box-shadow: var(--key-shadow);
+  transition: transform 80ms var(--ease);
+}
+.keys button kbd {
+  font: inherit;
+}
+.keys button span {
+  display: none;
+}
+.keys .natural {
+  width: calc(100% / 15);
+  background: var(--ivory);
+}
+.keys .sharp {
+  width: 4.4%;
+  margin-inline: -2.2%;
+  height: var(--key-height);
+  padding-bottom: var(--s4);
+  z-index: 1;
+  background: var(--ebony);
+  color: var(--key-light);
+  border-bottom: var(--s2) solid var(--midnight);
+}
+.keys button:focus-visible {
+  outline-offset: calc(-1 * var(--s1));
+  outline-color: var(--copper);
+}
+.keys .sharp:focus-visible {
+  outline-color: var(--beacon);
+}
+.keys .natural:not(:disabled):hover {
+  color: var(--copper);
+}
+.keys .sharp:not(:disabled):hover {
+  color: var(--lamp);
+}
+.keys .sounding,
+.keys button.sounding:not(:disabled):hover {
+  background: var(--key-glow);
+  transform: translateY(var(--s1));
+  color: var(--well);
+}
+@media (max-width: 1000px) {
+  .concert {
+    aspect-ratio: auto;
+    min-height: 19rem;
+  }
+  .concert-title {
+    max-width: 48%;
+  }
+  .concert-title p {
+    max-width: 27ch;
+  }
+  .xinyi:after {
+    background:
+      linear-gradient(to top, var(--midnight), transparent 30%),
+      linear-gradient(90deg, var(--tint), var(--glass) 44%, transparent 65%);
+  }
+  .phrases {
+    gap: var(--s5);
+  }
+}
+@media (max-width: 680px) {
+  .keys .lower {
+    display: none;
+  }
+  .keys .natural {
+    width: 12.5%;
+  }
+  .keys .sharp {
+    width: 8.5%;
+    margin-inline: -4.25%;
+  }
+  .keys button kbd {
+    display: none;
+  }
+  .keys .natural span {
+    display: inline;
+  }
+  .keys .natural {
+    padding-bottom: var(--s3);
+  }
+  .concert {
+    padding: var(--s5) var(--s4) var(--s2);
+    min-height: 18rem;
+    justify-content: end;
+  }
+  .xinyi {
+    height: max(70%, 32vw);
+    left: 78%;
+    transform: translateX(-78%);
+  }
+  .xinyi:after {
+    background:
+      linear-gradient(to top, var(--midnight), transparent 56%),
+      linear-gradient(90deg, var(--tint) 27%, var(--scrim) 49%, transparent 71%);
+  }
+  .concert-title {
+    max-width: 66%;
+    padding-block: var(--s4) var(--s2);
+    margin-top: auto;
+    margin-bottom: 0;
+  }
+  .concert-title p {
+    font-size: var(--sm);
+    margin-block: var(--s2) var(--s4);
+  }
+  .phrases {
+    width: 100%;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .phrases button {
+    font-size: var(--sm);
+  }
+  .piano-foot,
+  .piano-rail {
+    padding: var(--s2) var(--s4);
+    gap: var(--s2);
+  }
+  .takes {
+    gap: var(--s2);
+  }
+  .piano-foot #key-guide,
+  .piano-foot [data-midi] {
+    font-size: var(--sm);
+  }
+  .piano {
+    --keys: clamp(8.5rem, 34vw, 12rem);
+  }
+  .keys {
+    border-inline-width: var(--s1);
+  }
+  [data-range] {
+    min-width: var(--disc);
+  }
+  .register {
+    margin-left: calc(-1 * var(--s3));
+  }
+  .piano .dismiss {
+    top: var(--s3);
+    right: var(--s3);
+  }
+}
+@media (max-width: 385px) {
+  .piano-rail,
+  .piano-foot {
+    padding-inline: var(--s3);
+  }
+  .phrases svg {
+    width: var(--s6);
+  }
+  .concert-title {
+    max-width: 74%;
+  }
+  .piano [data-score] {
+    min-width: 9rem;
+    padding-inline: var(--s3);
+  }
+  .piano button[data-record] {
+    gap: var(--s1);
+  }
+  .piano-foot span {
+    font-size: var(--xs);
+  }
+  .takes {
+    gap: 0;
+  }
+}
+@media (max-height: 615px) and (max-width: 529px) {
+  .piano {
+    --keys: 7.5rem;
+  }
+  .concert {
+    padding-top: var(--s3);
+    min-height: 16rem;
+  }
+  .piano-rail,
+  .piano-foot {
+    padding-block: var(--s1);
+  }
+}
+@media (max-height: 615px) and (min-width: 530px) {
+  .concert {
+    min-height: 0;
+    aspect-ratio: auto;
+    padding: var(--s3) var(--s5);
+    flex-direction: row;
+    gap: var(--s4);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .xinyi {
+    width: 100%;
+    height: auto;
+    top: -45%;
+  }
+  .xinyi:after {
+    background: var(--wash);
+  }
+  .concert-title {
+    padding: 0;
+    max-width: none;
+    display: flex;
+    gap: var(--s4);
+    align-items: center;
+  }
+  .concert-title h2 {
+    font-size: var(--title);
+    width: 9em;
+  }
+  .concert p {
+    display: none;
+  }
+  .phrases {
+    margin-right: var(--s10);
+    width: auto;
+    gap: var(--s4);
+  }
+  .phrases svg {
+    display: none;
+  }
+  .concert .phrases button {
+    font-size: var(--sm);
+  }
+  .piano {
+    --keys: clamp(6rem, 42dvh, 12rem);
+  }
+  .piano-foot,
+  .piano-rail {
+    padding-block: var(--s1);
+  }
+  .piano .dismiss {
+    top: var(--s3);
+  }
+}
+@media (max-height: 615px) and (max-width: 820px) and (min-width: 530px) {
+  .piano [data-score] {
+    min-width: 9.6rem;
+    padding-inline: var(--s3);
+  }
+  .concert-title h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    height: var(--hair);
+    width: var(--hair);
+  }
+  .phrases {
+    gap: var(--s2);
+  }
+  .piano-foot,
+  .piano-rail {
+    padding-block: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xinyi g {
+    display: none;
+  }
+}

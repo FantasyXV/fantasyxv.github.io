@@ -1,4 +1,5 @@
-import { piano, studioWindow } from './window'
+import { studioWindow } from './window'
+import { piano } from './piano/markup'
 import { gallery } from './work'
 import { photo, medal } from './extras'
 import { puzzle } from './go/markup'
@@ -88,7 +89,7 @@ export function home(l: Lang) {
  </section>
  <section class="about paper" id="about"><div class="wrap">
    <div class="biography"><h2>${t('About me', '關於我')}</h2><p>${profile.bio[l]}</p>
-   <div class="text-links"><button class="play-piano" hidden aria-haspopup="dialog">${icon('music')}${t('Play piano', '彈鋼琴')}</button>
+   <div class="text-links"><button class="play-piano" id="piano" hidden aria-haspopup="dialog">${icon('music')}${t('Play piano', '彈鋼琴')}</button>
     <a href="${url(l, 'research')}">${t('Research', '我的研究')} ${icon('arrow')}</a>${outside(profile.github, 'GitHub')}</div>
    </div>
    ${puzzle(l)}

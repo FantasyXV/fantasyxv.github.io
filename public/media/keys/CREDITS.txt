@@ -1,0 +1,19 @@
+Steinway B grand piano samples
+
+Versilian Community Sample Library (VCSL)
+https://versilian-studios.com/vcsl/
+https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
+Released under CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Source directory
+Chordophones/Zithers/Grand Piano, Steinway B/Sus/
+JHPiano_Sus_Close_{note}_vl3_rr1.wav
+
+Ten notes from C3 through C6 at four-semitone intervals.
+The letter s in file names denotes a sharp. Each clip is trimmed to
+4.5 seconds, attenuated by 1.6 dB, faded over its last 750 ms and
+encoded as a stereo MP3 at 44.1 kHz and 112 kbps.
+
+These are individual instrument samples. The study "Taipei in Four Tones"
+is a separate sequence written for this website.

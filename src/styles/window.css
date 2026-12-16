@@ -538,58 +538,6 @@
   min-height: var(--hit);
   gap: var(--s2);
 }
-.piano {
-  width: var(--cut);
-  padding: var(--s9);
-  background: var(--surface);
-}
-.piano .mono {
-  display: block;
-  padding-right: var(--s7);
-}
-.keys {
-  display: flex;
-  height: var(--keys);
-  margin-top: var(--s7);
-  isolation: isolate;
-  color: var(--key-dark);
-}
-.keys button {
-  font: var(--sm) var(--mono);
-  display: flex;
-  align-items: end;
-  justify-content: center;
-  padding-bottom: var(--s4);
-  border-radius: 0 0 var(--radius) var(--radius);
-  border: var(--hair) solid var(--well);
-  transition:
-    transform var(--quick),
-    background-color var(--quick);
-}
-.keys .natural {
-  width: 12.5%;
-  background: var(--key-light);
-}
-.keys .sharp {
-  width: 9%;
-  margin-inline: -4.5%;
-  height: 64%;
-  z-index: 1;
-  background: var(--key-dark);
-  color: var(--key-light);
-}
-.keys button:not(:disabled):hover {
-  color: var(--well);
-  background: var(--active);
-}
-.keys button.sounding {
-  background: var(--accent);
-  color: var(--well);
-  transform: translateY(var(--s1));
-}
-.keys button:focus-visible {
-  outline-offset: calc(-1 * var(--s1));
-}
 @media (min-width: 761px) and (max-width: 960px) {
   .bench-stories {
     padding-left: var(--s6);
@@ -639,11 +587,5 @@
   .dismiss {
     top: var(--s2);
     right: var(--s2);
-  }
-  .piano {
-    padding: var(--s6) var(--s4);
-  }
-  .keys button {
-    padding-bottom: var(--s2);
   }
 }

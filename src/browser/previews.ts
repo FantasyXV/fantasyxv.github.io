@@ -192,8 +192,10 @@ function factory(el: HTMLElement, l: Lang) {
 export function previews(l: Lang) {
   const haltVoice = speech(document.querySelector<HTMLElement>('.speech-plate')!, l)
   const haltLine = factory(document.querySelector<HTMLElement>('.factory-plate')!, l)
-  document.querySelector('.view-toggle')!.addEventListener('click', () => {
+  const halt = () => {
     haltVoice()
     haltLine()
-  })
+  }
+  document.querySelector('.view-toggle')!.addEventListener('click', halt)
+  for (const layer of document.querySelectorAll('dialog')) layer.addEventListener('beforetoggle', halt)
 }
