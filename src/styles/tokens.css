@@ -300,8 +300,8 @@
     --medallion: 3.125rem;
     --pin: 1.675rem;
     --studio: clamp(17rem, 81vw, 26rem);
-    --line-height: clamp(11.75rem, 53vw, 24rem);
-    --line-floor: clamp(21rem, 90vw, 30rem);
+    --line-height: clamp(14rem, 53vw, 24rem);
+    --line-floor: clamp(24rem, 90vw, 30rem);
     --line-space: var(--s4);
     --lead: 1.125rem;
     --brand: 2.25rem;

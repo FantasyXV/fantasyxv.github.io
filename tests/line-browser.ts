@@ -13,7 +13,25 @@ export async function tryEditor(p: Page, gl = true) {
     .first()
     .waitFor()
   await check(29)
+  // A short phone scrolls the expanded editor to reach the camera buttons.
+  // Measure inside that editor so this check catches actual layout shifts.
+  const transportTop = () =>
+    p
+      .locator('.line-editor')
+      .evaluate(
+        (editor) =>
+          editor.querySelector('.line-transport')!.getBoundingClientRect().top -
+          editor.getBoundingClientRect().top,
+      )
+  const initialTop = await transportTop()
+  if (gl) await press('mode')
+  const flow = p.locator('.line-diagram')
+  assert.equal(await flow.locator('.carrier[visibility=visible]').count(), 7)
+  assert.equal(await flow.locator('.track').innerText(), 'U5')
+  assert.equal(await flow.locator('button').first().getAttribute('data-flow'), 'right')
+  assert.ok(Math.abs(initialTop - (await transportTop())) < 1)
   if (gl) {
+    await press('mode')
     assert.equal(await p.locator('.part-tag').innerText(), 'U5')
     await press('orbit')
   }
@@ -57,7 +75,15 @@ export async function tryEditor(p: Page, gl = true) {
   await check(88.5)
   await press('example')
   await check(63.5)
+  const floorTop = await transportTop()
   if (gl) await press('mode')
+  assert.equal(await flow.locator('button').count(), 12)
+  assert.ok(Math.abs(floorTop - (await transportTop())) < 1)
+  assert.ok(
+    await flow
+      .locator('button')
+      .evaluateAll((els) => els.every((el) => el.getBoundingClientRect().height >= 44)),
+  )
   await p.locator('.line-diagram button').nth(4).click()
   await p.locator('.line-report summary').click()
   await set('unit', '12')

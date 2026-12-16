@@ -1,4 +1,27 @@
 /* The desktop Workbench experiment, with the model and its clock sharing a single canvas area. */
+.line-mount:has(.line-editor[inert]) {
+  position: relative;
+  min-height: var(--line-height);
+}
+.line-standby {
+  display: none;
+}
+.line-mount:has(.line-editor[inert]) .line-standby {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s4);
+  padding-inline: var(--s4);
+  background:
+    var(--worklight),
+    var(--fine-dot) 0 0 / var(--s5) var(--s5),
+    var(--console-deep);
+}
+.line-standby .elevation {
+  min-width: 0;
+}
 .line-editor details:not([open]) > :not(summary) {
   display: none;
 }
@@ -237,6 +260,7 @@
     var(--console-deep);
 }
 .line-stage {
+  container: floor / size;
   height: var(--line-height);
   position: relative;
   align-self: center;
@@ -395,6 +419,9 @@
   letter-spacing: var(--heading);
   line-height: var(--tight);
 }
+.batch-result [data-delta] {
+  text-wrap: balance;
+}
 .batch-result .saving {
   color: var(--led);
 }
@@ -522,42 +549,113 @@
   max-width: var(--wide);
 }
 .line-diagram {
+  --span: 4;
+  --joint: var(--s6);
+  --turn: var(--s4);
+  position: absolute;
+  inset: var(--s10) var(--s2) var(--s5);
   display: grid;
-  gap: var(--s2);
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  align-content: center;
-  height: 100%;
-  padding-top: var(--s9);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--turn) var(--joint);
 }
 .line-diagram button {
+  position: relative;
+  display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: var(--s3);
-  border: var(--border);
-  background: var(--console);
+  height: 100%;
+  font-size: var(--sm);
+  gap: var(--s4);
+  line-height: var(--snug);
+  border: 0;
+  color: var(--ink);
+  border-radius: 0;
 }
 .line-diagram button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--console-light);
+  color: var(--lamp);
+  background: linear-gradient(transparent, var(--console-light) 50%, transparent);
+}
+.line-diagram button:after,
+.line-diagram button:before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.line-diagram button:before {
+  height: var(--hair);
+  width: var(--joint);
+  top: 50%;
+  left: 100%;
+  background: var(--machine-face);
+  opacity: 0.74;
+}
+.line-diagram button:after {
+  width: var(--s2);
+  height: var(--s2);
+  border: solid var(--machine-face);
+  border-width: var(--ring) var(--ring) 0 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+  top: 50%;
+  left: calc(100% + var(--joint) / 2);
+}
+.line-diagram [data-flow='left']:before {
+  left: calc(-1 * var(--joint));
+}
+.line-diagram [data-flow='left']:after {
+  left: calc(var(--joint) / -2);
+  transform: translate(-50%, -50%) rotate(225deg);
+}
+.line-diagram [data-flow='down']:before {
+  left: 50%;
+  top: 100%;
+  width: var(--hair);
+  height: var(--turn);
+}
+.line-diagram [data-flow='down']:after {
+  left: 50%;
+  top: calc(100% + var(--turn) / 2);
+  transform: translate(-50%, -50%) rotate(135deg);
+}
+.line-diagram button:last-child:after,
+.line-diagram button:last-child:before {
+  display: none;
+}
+.line-diagram button strong {
+  font-weight: var(--bold);
+  white-space: nowrap;
+}
+.line-diagram button[aria-pressed='true'] strong {
+  text-decoration: underline var(--ring) var(--accent);
+  text-underline-offset: var(--s1);
+}
+.flow-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
 }
 .plan-bins {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--s1);
   align-items: center;
   justify-content: center;
+  color: var(--ink-3);
+  min-height: var(--s6);
 }
 .plan-bins i {
-  background: var(--raised);
   display: grid;
   place-items: center;
   font-size: var(--xs);
   font-weight: var(--bold);
-  width: var(--s7);
+  width: clamp(var(--s6), 4.4cqw, var(--s7));
   height: var(--s6);
   font-style: normal;
   border-radius: var(--radius);
-  color: var(--print);
+  color: var(--console-deep);
+  box-shadow: inset 0 -3px var(--console-rule);
+  background: var(--raised);
+  position: relative;
 }
 .plan-bins .work {
   background: var(--led);
@@ -572,20 +670,170 @@
   outline: var(--ring) solid var(--ink);
   outline-offset: var(--hair);
 }
+.plan-bins .work:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--line);
+  transform-origin: left;
+  transform: scaleX(var(--fraction, 0));
+}
 .plan-state {
   color: var(--ink-2);
   font-size: var(--xs);
 }
-.line-stage:has(.line-diagram:not([hidden])) {
+.line-diagram button:has(.held) .plan-state {
+  color: var(--warning);
+}
+.line-diagram button:has(.work):not(:has(.held)) .plan-state {
+  color: var(--led);
+}
+.elevation {
+  color: var(--machine-face);
+  fill: var(--console);
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  width: 96%;
+  max-width: 11rem;
   height: auto;
-  min-height: var(--line-height);
-  padding-block: var(--s5);
 }
-.line-diagram strong {
-  font-weight: var(--medium);
+.elevation .steel {
+  fill: var(--blueprint-surface);
 }
-.line-diagram button {
-  padding: var(--s3) var(--s1);
+.elevation .belt {
+  fill: var(--pencil);
+}
+.elevation .back {
+  fill: var(--paper);
+}
+.elevation .part {
+  fill: var(--pencil);
+}
+.elevation .guide {
+  stroke: var(--technical);
+}
+.elevation .ok {
+  stroke: var(--light-stop);
+  fill: none;
+}
+.elevation .laser {
+  stroke: var(--light-stop);
+  fill: var(--light-stop);
+  fill-opacity: 0.2;
+  stroke-dasharray: 2 3;
+}
+.elevation .seam {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.elevation .lamp {
+  fill: var(--led);
+}
+.elevation .carrier {
+  stroke: var(--lamp);
+  fill: var(--copper);
+}
+.elevation .carrier.tracked {
+  stroke: var(--ink);
+  fill: var(--accent);
+}
+.reverse .plan-bins {
+  flex-direction: row-reverse;
+}
+.reverse .elevation {
+  transform: scaleX(-1);
+}
+.line-diagram button[aria-pressed='true'] .elevation,
+.line-diagram button:hover .elevation {
+  color: var(--lamp);
+}
+.multiple .line-diagram button {
+  gap: var(--s1);
+  border-block: var(--rail-line);
+  background: var(--console);
+}
+.multiple .line-diagram button[aria-pressed='true'] {
+  background: var(--console-light);
+  border-color: var(--accent);
+}
+.multiple .elevation {
+  width: auto;
+  height: 40%;
+  min-height: 0;
+}
+.multiple .flow-head {
+  flex-direction: row;
+  font-size: var(--xs);
+}
+.multiple .plan-bins i {
+  height: var(--s5);
+  width: 1.68rem;
+}
+@container floor (width < 39rem) {
+  .line-diagram {
+    inset: var(--step) 0 var(--s2);
+    --span: 2;
+    --turn: var(--s3);
+    --joint: var(--s4);
+  }
+  .line-diagram button {
+    background: var(--console);
+    border-block: var(--rail-line);
+    gap: var(--s1);
+  }
+  .line-diagram button[aria-pressed='true'] {
+    background: var(--console-light);
+    border-color: var(--accent);
+  }
+  .flow-head {
+    flex-direction: row;
+    order: -1;
+    font-size: var(--xs);
+    gap: var(--s1);
+  }
+  .line-diagram button[aria-pressed='true'] strong {
+    text-decoration: none;
+  }
+  .line-diagram .plan-bins i {
+    width: 1.68rem;
+    height: var(--s5);
+  }
+  .elevation {
+    height: 45%;
+    width: auto;
+    min-height: 0;
+    max-width: 80%;
+  }
+  .multiple .elevation {
+    display: none;
+  }
+  .multiple .line-diagram button {
+    gap: 0;
+  }
+}
+@container floor (width < 33rem) {
+  .line-stage:not(.multiple) .line-diagram button {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) var(--s10);
+    padding: var(--s1);
+  }
+  .line-stage:not(.multiple) .flow-head {
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+  .line-stage:not(.multiple) .plan-bins {
+    max-width: var(--s10);
+    flex-wrap: wrap;
+  }
+  .line-stage:not(.multiple) .elevation {
+    max-width: 100%;
+    width: 100%;
+    height: 100%;
+  }
 }
 @media (max-width: 1150px) {
   .line-adjust {
@@ -690,7 +938,7 @@
   }
   .line-zoom[open] {
     --line-height: clamp(14rem, 34dvh, 31rem);
-    --line-floor: clamp(20rem, 50dvh, 40rem);
+    --line-floor: clamp(24rem, 50dvh, 40rem);
   }
 }
 @media (max-width: 560px) {
@@ -742,20 +990,6 @@
   .line-stage.multiple canvas {
     height: calc(100% - var(--s9));
     top: var(--s9);
-  }
-  .line-diagram {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s1);
-    padding-top: var(--s8);
-  }
-  .line-diagram button {
-    font-size: var(--xs);
-    gap: var(--s1);
-    padding-block: var(--s2);
-  }
-  .plan-bins i {
-    width: var(--s6);
-    height: var(--s5);
   }
   .line-transport {
     padding: 0 var(--s3) var(--s3);

@@ -1,3 +1,5 @@
+import { frontView } from './elevations'
+import { workshop } from './model'
 import { icon, switchLang } from '../html'
 import type { Lang } from '../../content/profile'
 
@@ -12,7 +14,8 @@ export function lineEditor(l: Lang) {
       <p>${t('Start with eight parts, one a second. Can you finish the batch sooner by changing just one station?', '先試八個零件，每秒一件。只調整一站，整批能提早多久完成？')}</p>
     </div>
     <div class="line-mount">
-    <div class="line-editor" hidden>
+    <div class="line-standby" aria-hidden="true">${workshop.stations.map((s) => frontView(s.kind, 0)).join('')}</div>
+    <div class="line-editor" inert>
       <div class="line-bar">
         <div class="line-presets">
           <label for="line-scenario">${label}</label>

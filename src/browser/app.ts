@@ -88,6 +88,7 @@ if (lineEditor) {
     .then(({ startLine }) => startLine(lineEditor, document.documentElement.lang === 'en' ? 'en' : 'zh'))
     .catch((error) => {
       console.warn('The editor failed to load', error)
+      lineEditor.querySelector<HTMLElement>('.line-editor')!.hidden = true
       lineEditor.querySelector('.lab-credit')!.textContent = t(
         'The editor could not load. Reload this page or watch the recorded shift below.',
         '編輯器無法載入。請重新整理，或觀看下方的班次錄影。',

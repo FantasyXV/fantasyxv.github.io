@@ -1,6 +1,7 @@
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
 import type { Frame, Line, Station } from './model'
+import { frontView, frontMotion } from './elevations'
 import type { lineModel } from './miniature'
 
 export function stationName(l: Lang) {
@@ -40,20 +41,49 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
     running = false,
     failed = false,
     step = 0
-  const planParts: HTMLElement[] = []
-  const planStages: HTMLButtonElement[] = []
+  const planStages: {
+    cell: HTMLButtonElement
+    bins: HTMLElement
+    slots: number
+    move: ReturnType<typeof frontMotion>
+  }[] = []
+  // Keep DOM order, keyboard order and the drawn material path identical.
+  function arrange() {
+    const n = planStages.length
+    if (!n) return
+    const rows = Math.ceil(n / Number(getComputedStyle(diagram).getPropertyValue('--span')))
+    const cols = Math.ceil(n / rows)
+    diagram.style.setProperty('--cols', String(cols))
+    for (const [i, { cell }] of planStages.entries()) {
+      const row = Math.floor(i / cols),
+        reverse = row % 2 === 1
+      const column = reverse ? cols - (i % cols) : 1 + (i % cols)
+      cell.style.gridArea = row + 1 + ' / ' + column
+      cell.classList.toggle('reverse', reverse)
+      cell.dataset.flow = (i + 1) % cols === 0 ? 'down' : reverse ? 'left' : 'right'
+    }
+  }
   function plan() {
     diagram.replaceChildren()
-    planParts.length = planStages.length = 0
-    diagram.style.setProperty('--cols', String(Math.min(4, line.stations.length)))
+    planStages.length = 0
     for (const [i, s] of line.stations.entries()) {
       const button = document.createElement('button')
-      button.innerHTML = `<strong>${name(s, i)}</strong><span class="plan-bins"></span><span class="plan-state"></span>`
-      button.onclick = () => select(i)
+      const slots = s.sections ?? (s.kind === 'buffer' ? s.value : 1)
+      button.innerHTML = `${frontView(s.kind, slots)}<span class="plan-bins"></span><span class="flow-head"><strong>${name(s, i)}</strong><span class="plan-state"></span></span>`
+      button.onclick = () => {
+        // Do not replace a plan someone is using when the 3D view finishes loading.
+        showModel = false
+        select(i)
+      }
       diagram.append(button)
-      planStages.push(button)
-      planParts.push(button.querySelector<HTMLElement>('.plan-bins')!)
+      planStages.push({
+        cell: button,
+        bins: button.querySelector<HTMLElement>('.plan-bins')!,
+        slots,
+        move: frontMotion(button.querySelector('svg')!, s.kind),
+      })
     }
+    arrange()
   }
   function paint() {
     if (!line || !frame) return
@@ -71,24 +101,30 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
     for (const [i, row] of frame.stations.entries()) {
       const s = line.stations[i]
       const key = [row.map((u) => u.id + '-' + u.slot + u.state).join(','), station, track].join('/')
-      const cell = planStages[i]
-      if (cell.dataset.current === key) continue
-      cell.dataset.current = key
-      cell.setAttribute('aria-pressed', String(station === i))
-      const slots = s.sections ?? (s.kind === 'buffer' ? s.value : 1)
-      const bins = Array.from({ length: slots }, (_, k) => {
-        const u = row.find((u) => u.slot === k)
-        return u ? `<i class="${u.state} ${u.id === track ? 'track' : ''}">U${u.id}</i>` : '<i></i>'
-      })
-      planParts[i].innerHTML = bins.join('') || '—'
-      cell.querySelector('.plan-state')!.textContent =
-        s.kind === 'buffer'
-          ? row.length + ' / ' + slots
-          : row.some((u) => u.state === 'held')
-            ? t('Blocked', '堵塞')
-            : row.length
-              ? t('Running', '運作中')
-              : t('Idle', '待機')
+      const { cell, bins: parts, slots, move } = planStages[i]
+      move(row, track)
+      if (cell.dataset.current !== key) {
+        cell.dataset.current = key
+        cell.setAttribute('aria-pressed', String(station === i))
+        const bins = Array.from({ length: slots }, (_, k) => {
+          const u = row.find((u) => u.slot === k)
+          return u ? `<i class="${u.state} ${u.id === track ? 'track' : ''}">U${u.id}</i>` : '<i></i>'
+        })
+        parts.innerHTML = bins.join('') || '—'
+        cell.querySelector('.plan-state')!.textContent =
+          s.kind === 'buffer'
+            ? row.length + ' / ' + slots
+            : row.some((u) => u.state === 'held')
+              ? t('Blocked', '堵塞')
+              : row.length
+                ? t('Running', '運作中')
+                : t('Idle', '待機')
+      }
+      for (const unit of row) {
+        if (unit.state !== 'work') continue
+        const bin = parts.children[unit.slot] as HTMLElement
+        bin.style.setProperty('--fraction', String(unit.progress))
+      }
     }
   }
   function resize() {
@@ -105,7 +141,10 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
     mode.disabled = running
     mode.innerHTML = active ? icon('plan') + t('Plan', '平面圖') : icon('cube') + '3D'
     if (active) resize()
-    else paint()
+    else {
+      arrange()
+      paint()
+    }
   }
   function fallback() {
     spin?.dispose()
@@ -175,7 +214,10 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
     drag = undefined
   }
   canvas.addEventListener('webglcontextlost', fallback)
-  new ResizeObserver(resize).observe(stage)
+  new ResizeObserver(() => {
+    arrange()
+    resize()
+  }).observe(stage)
   const observer = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting || !line) return

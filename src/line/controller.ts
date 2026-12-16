@@ -445,6 +445,6 @@ export function startLine(host: HTMLElement, l: Lang) {
   showTiming(restored?.view === 'timing')
   if (code !== null && !restored)
     linkMessage(t('This setup is invalid. The original workshop is open.', '設定無效，已開啟原始產線。'))
-  editor.hidden = false
   rebuild()
+  editor.inert = false
 }
