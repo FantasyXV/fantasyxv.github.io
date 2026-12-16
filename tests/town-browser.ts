@@ -38,6 +38,15 @@ export async function tryTown(p: Page, l: Lang, art = true) {
     const scene: Choice = { ...opening, borrower }
     await click('branch="' + (borrower - 1) + '"')
     await selected(borrower, scene)
+    const readers = p.locator('.readers > div')
+    assert.equal(await readers.nth(borrower).getAttribute('class'), 'addressee')
+    assert.equal(await readers.nth(3 - borrower).getAttribute('class'), 'unknown')
+    assert.match(await p.locator('.letter p').innerText(), new RegExp(journal(l, scene, borrower).name))
+    await p.locator('.mail-switch button').last().click()
+    assert.equal(await readers.nth(3 - borrower).getAttribute('class'), 'mistake')
+    await p.locator('.mail-switch button').first().click()
+    assert.equal(await readers.nth(3 - borrower).getAttribute('class'), 'unknown')
+    await selected(borrower, scene)
     await click('tomorrow')
     for (const returned of [false, true]) {
       await click('branch="' + (returned ? 0 : 1) + '"')

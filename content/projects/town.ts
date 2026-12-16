@@ -29,25 +29,43 @@ export const town: Project = {
   ),
   story: [
     {
-      heading: bi('A reason to stop and talk', '居民為什麼會停下來？'),
+      heading: bi('Who gets the memory?', '誰會記得這句話？'),
       text: bi(
-        'I gave residents errands, relationships and commitments. A loaf of bread to share, a borrowed book or the distance to the next errand can change whom someone approaches. An accepted invitation has to survive the next decision.',
-        '我替居民設計日常工作、人際關係和約定。手上多了一塊麵包、借的書還沒還，或下一個目的地離得太遠，都會影響他想找誰。答應別人的事，也要在下一次做決定時算進去。',
+        'In my Unity town, a spare loaf, a borrowed book or the walk to the next errand can change whom a resident approaches. Once two neighbors start talking, I want them to remember the exchange without telling the whole town.',
+        '我在 Unity 小鎮裡替居民安排日常作息和人際關係。多一塊可以分享的麵包、借的書還沒還，甚至下一站有多遠，都會影響他找誰說話。兩個人聊過的事，我希望他們能記得，也只留在他們之間。',
       ),
     },
     {
-      heading: bi('Who actually heard it?', '誰真的聽過那句話？'),
+      heading: bi('A personal archive', '每個人都有自己的記憶檔案'),
       text: bi(
-        'A shared log makes it easy for one resident to recall someone else’s experience. I tied delivered dialogue to its speaker and listener. Each keeps a personal history, with an archive for older encounters. Unity shows the meeting and lets a player inspect each side afterwards.',
-        '如果大家共用一份事件紀錄，居民很容易把別人的經歷當成自己的。我把每句已送達的對話連回說話者和聽者。兩個人各有紀錄，舊的相遇則移到個人檔案。玩家可以在 Unity 看到相遇過程，再回頭查各自的記憶。',
+        'Each line goes into the speaker’s and listener’s histories when it reaches the listener. Older entries move to a personal archive. A resident can look up the exact words, who said them, when and where.',
+        '對話送達後，我讓說話者和聽者各自留下一筆紀錄。較早的紀錄會移到個人檔案裡，需要時仍然查得到當時的原話、誰說的、時間和地點。',
       ),
     },
     {
-      heading: bi('Returning to day 16', '回頭找第 16 天的那場對話'),
+      heading: bi('Twelve days and two restarts', '過了十二天，再重開兩次'),
       text: bi(
-        'In a local playtest, two residents spoke at the bakery on day 16. After reopening the town on day 28, both recovered the words, place and speaker. Three bystanders had no record. The test used a local dialogue service and checked memory retention, not conversation quality.',
-        '一次本機測試裡，兩位居民在第 16 天於麵包店交談。到了第 28 天重新開啟小鎮，兩人都能找回原話、地點和說話者，三位路人則沒有那筆紀錄。這次使用本機對話服務，驗證範圍限於記憶保存。',
+        'In a separate Windows playtest, two residents spoke at the bakery on day 16. I let the town run to day 28, by which time the conversation had moved into their archives. After reopening the town, both could retrieve the words, the speaker and the place.',
+        '我另外在 Windows 版做過一次測試。兩位居民在第 16 天於麵包店交談。我讓小鎮繼續運作到第 28 天，此時那段對話已經進入兩人的個人檔案。重新開啟小鎮後，雙方都能找回當時的原話、說話者和地點。',
       ),
     },
   ],
 }
+
+export const retention = [
+  {
+    count: bi('40 of 40', '40 / 40'),
+    label: bi('Tracked lines present in both participants’ histories', '雙方都還查得到的對話筆數'),
+  },
+  {
+    count: bi('0 of 3', '0 / 3'),
+    label: bi('Bystanders with a record of the bakery conversation', '三位路人中，能查到這段對話的人數'),
+  },
+  {
+    count: bi('7,699', '7,699'),
+    label: bi(
+      'Personal records retained each time I reopened the same save',
+      '兩次重新讀取同一存檔，每次保留的個人紀錄筆數',
+    ),
+  },
+]

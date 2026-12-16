@@ -1,6 +1,7 @@
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
 import { days, opening, journal, storyControl, type Choice } from './memory'
+import { connectMail } from './postcard'
 import { street } from './street'
 
 export function startTown(el: HTMLElement, l: Lang) {
@@ -110,6 +111,7 @@ export function startTown(el: HTMLElement, l: Lang) {
       actor.classList.toggle('carrying', basket === i)
     })
   }
+  const deliver = connectMail(l)
   function apply(next: Choice, focus: number) {
     state = next
     const question = storyControl(l, state)
@@ -121,6 +123,7 @@ export function startTown(el: HTMLElement, l: Lang) {
     read('[data-tomorrow]').innerHTML =
       '<span>' + question.next + '</span>' + icon(state.day === 28 ? 'reset' : 'arrow')
     cast()
+    deliver(state.borrower)
     art?.paint(state, elapsed / 1000)
     viewpoint(focus)
   }

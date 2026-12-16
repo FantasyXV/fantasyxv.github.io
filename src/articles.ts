@@ -1,3 +1,4 @@
+import { townEssay } from './cases/town'
 import { layoutEssay } from './cases/layout'
 import { speechEssay } from './cases/speech'
 import { profile, type Lang } from '../content/profile'
@@ -16,22 +17,10 @@ import { back, next, cover } from './cases/cover'
 
 export function article(l: Lang, p: Project) {
   const demo = { line: lineEditor, tones: voiceLab, plan: planEditor, memory: willowTown }[p.demo]
-  const story =
-    p.demo === 'tones'
-      ? speechEssay
-      : p.demo === 'line'
-        ? factoryEssay
-        : p.demo === 'plan'
-          ? layoutEssay
-          : undefined
-  const body = story
-    ? story(l, p)
-    : p.story
-        .map((s) => `<section class="story"><h2>${s.heading[l]}</h2><p>${s.text[l]}</p></section>`)
-        .join('')
+  const story = { line: factoryEssay, tones: speechEssay, plan: layoutEssay, memory: townEssay }[p.demo]
   return `<article class="article">${cover(l, p)}
   <div class="wrap">${demo(l)}</div>
-  <div id="making" class="${story ? 'paper' : ''}"><div class="wrap">${body}</div></div>
+  <div id="making" class="paper"><div class="wrap">${story(l, p)}</div></div>
   ${next(l, p.slug)}</article>`
 }
 export function researchPage(l: Lang) {

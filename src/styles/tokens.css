@@ -106,6 +106,15 @@
   --linework: 3.7;
   --chalk: #fdfcf6;
   --engraving: #bdcece;
+  --stamp-ink: #26565e;
+  --postbox: #b84f36;
+  --gum: #fffbeb;
+  --fold: #daceb0;
+  --pastry: #edaa59;
+  --pastry-line: #813f26;
+  --stamp-size: clamp(3.125rem, 5.25vw, 5.375rem);
+  --delivery: clamp(2.75rem, 5vw, 4.5rem);
+  --letter: clamp(1.625rem, 2.52vw, 2.5rem);
   --narrow-rail: 18.25rem;
   --chapter-height: clamp(3.125rem, 5.4vw, 5.25rem);
   --branch-height: clamp(12rem, 16vw, 17rem);
