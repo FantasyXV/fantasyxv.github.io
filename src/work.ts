@@ -72,10 +72,10 @@ function plate(l: Lang, p: (typeof work)[number], i: number) {
   const heading = p.preview?.field ?? p.area
   const lead = p.preview?.intro ?? p.short
   const feature = speech || factory
-  return `<article class="plate ${feature ? 'feature' : 'edition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}">
+  return `<article class="plate ${feature ? 'feature' : i < 5 ? 'edition' : 'addition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}">
     <div class="plate-art">
       <a class="plate-photo" href="${href}" aria-label="${p.title[l]}" style="view-transition-name:art-${p.slug}">
-        ${coverDrawing(p.art)}<img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy" fetchpriority="low">${speech ? monitor() : ''}
+        ${coverDrawing(p)}<img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy" fetchpriority="low">${speech ? monitor() : ''}
       </a>
       ${speech ? toneSampler(l) : factory ? benchSampler(l) : ''}
     </div>
@@ -108,9 +108,13 @@ export function gallery(l: Lang) {
         .map((p, i) => plate(l, p, i))
         .join('')}
       <div class="editions">${work
-        .slice(2)
+        .slice(2, 5)
         .map((p, i) => plate(l, p, i + 2))
         .join('')}</div>
+      ${work
+        .slice(5)
+        .map((p, i) => plate(l, p, i + 5))
+        .join('')}
       </div>
     </div>
   </section>${reel(l)}`

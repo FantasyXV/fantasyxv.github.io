@@ -13,10 +13,10 @@ export interface Project {
   intro: Text
   role: Text
   preview?: { intro: Text; action: Text; field?: Text }
-  story: { heading: Text; text: Text }[]
-  demo: 'tones' | 'line' | 'plan' | 'memory'
+  story: { heading: Text; text: Text; image?: { file: string; alt: Text; width: number; height: number } }[]
+  demo?: 'tones' | 'line' | 'plan' | 'memory'
   tools: string
-  cv: Text
+  cv?: Text
 }
 export const projects: Project[] = [speech, factory, layout, town]
 type Cover = Pick<Project, 'slug' | 'title' | 'art' | 'area' | 'short' | 'preview'>

@@ -14,10 +14,10 @@ export function cover(l: Lang, p: Project) {
     memory: [t('Visit Willow Town', '走進柳樹鎮'), t('Inside the simulation', '模擬怎麼運作')],
     plan: [t('Draw a floor plan', '試排平面圖'), t('How I built it', '開發過程')],
   }
-  const [go, read] = actions[p.demo]
+  const [go, read] = p.demo ? actions[p.demo] : ['', t('Read the story', '看設計過程')]
   const film = p.demo === 'line'
-  return `<div class="cover cover-${p.demo}">
-  <div class="cover-art" style="view-transition-name:art-${p.slug}">${coverDrawing(p.art)}<img alt="" src="/images/${p.art}.webp" width="1774" height="887" fetchpriority="high"></div>
+  return `<div class="cover cover-${p.demo ?? 'story'}">
+  <div class="cover-art" style="view-transition-name:art-${p.slug}">${coverDrawing(p)}<img alt="" src="/images/${p.art}.webp" width="1774" height="887" fetchpriority="high"></div>
   <div class="wrap cover-copy">
     ${back(l)}
     <header class="opening">
@@ -33,7 +33,7 @@ export function cover(l: Lang, p: Project) {
      </div>
      <div class="premise">
       <p class="lead">${p.intro[l]}</p>
-      <div class="opening-links"><a class="btn primary jump" href="#demo">${go} ${icon('down')}</a>
+      <div class="opening-links">${go ? `<a class="btn primary jump" href="#demo">${go} ${icon('down')}</a>` : ''}
       <a href="${film ? '#film' : '#making'}" class="read-on">${film ? icon('play') : ''}${read}${film ? ' · 32 s' : icon('down')}</a></div>
      </div>
     </header>
@@ -46,7 +46,7 @@ export function next(l: Lang, slug: string) {
   const p = work[(work.findIndex((p) => p.slug === slug) + 1) % work.length]
   return `<div class="wrap next-wrap">
   <a class="next" href="${url(l, p.slug)}">
-   <span class="next-picture">${coverDrawing(p.art)}<img src="/images/${p.art}.webp" width="1774" height="887" loading="lazy" alt=""></span>
+   <span class="next-picture">${coverDrawing(p)}<img src="/images/${p.art}.webp" width="1774" height="887" loading="lazy" alt=""></span>
    <div><span class="field">${t('Next project', '下一個作品')}</span><h2>${p.title[l]}</h2></div>
    ${icon('arrow')}
   </a>

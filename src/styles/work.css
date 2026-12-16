@@ -36,6 +36,7 @@
   align-items: center;
 }
 .plate + .plate,
+.editions + .addition,
 .editions {
   margin-top: var(--plate-gap);
   padding-top: var(--plate-gap);
@@ -432,7 +433,7 @@
 .rows .plate .plate-photo > img {
   object-position: center;
 }
-.rows .plate .read-case,
+.rows .plate .launch + .read-case,
 .rows .plate .plate-photo:after,
 .rows .plate-art > :not(.plate-photo),
 .rows .plate-art .monitor,

@@ -9,7 +9,8 @@ import './go'
 import './piano'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
-import { profile } from '../content/profile'
+import { bi, profile } from '../content/profile'
+import { article } from '../src/articles'
 import { projects, work } from '../content/projects'
 import { shiftChapters } from '../content/projects/factory'
 import { root, url, pdf } from '../src/html'
@@ -17,6 +18,30 @@ import { inspect } from '../src/reach/geometry'
 import { simulate, floorPlan, pitch } from '../src/models'
 import { trips } from '../content/route-map'
 import { tones, comparison } from '../content/demos'
+
+// A new written project can be added without a demo, bespoke layout or CV entry.
+for (const l of ['en', 'zh'] as const) {
+  const item = bi('Test & inspect', '檢查')
+  const html = article(l, {
+    slug: 'sample',
+    art: 'voice-room',
+    title: item,
+    area: item,
+    short: item,
+    intro: item,
+    role: item,
+    tools: 'Test',
+    story: [
+      { heading: item, text: item },
+      { heading: item, text: item, image: { file: 'example.jpg', alt: item, width: 100, height: 60 } },
+    ],
+  })
+  assert.doesNotMatch(html, /undefined|href="#demo"/)
+  assert.equal(html.match(/class="spread"/g)?.length, 2)
+  assert.ok(
+    html.includes('src="/images/example.jpg" alt="' + (l === 'en' ? 'Test &amp; inspect' : '檢查') + '"'),
+  )
+}
 
 const files = readdirSync('dist', { recursive: true, encoding: 'utf8' })
 const pages = files.filter((f) => f.endsWith('.html'))

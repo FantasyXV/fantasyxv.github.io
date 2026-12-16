@@ -114,8 +114,10 @@ const prints: Record<string, string> = {
     <ellipse cx="314" cy="103" rx="8" ry="12" fill="#ffb65d"/>
     <path d="M274 301q9-61 45-73l44-22m-72 95q4-53 37-67l48-29" stroke-width="3" stroke="#c17c58" fill="none"/>`,
 }
-export function coverDrawing(art: string) {
+export function coverDrawing({ art, slug }: { art: string; slug: string }) {
   const drawing = prints[art]
   if (!drawing) return ''
-  return `<svg class="underprint" aria-hidden="true" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice">${drawing}</svg>`
+  // A project can reuse an earlier cover. Isolate its SVG fragment references.
+  const scoped = drawing.replace(/id="|href="#|url\(#/g, (prefix) => prefix + slug + '-')
+  return `<svg class="underprint" aria-hidden="true" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice">${scoped}</svg>`
 }

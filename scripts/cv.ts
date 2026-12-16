@@ -74,7 +74,7 @@ function cv(l: Lang) {
   ${education.map((e) => `<article><div class="line"><h3>${e.school[l]}</h3><span>${e.years[l]}</span></div><p>${e.degree[l]}${t('<br>', ' · ')}${e.detail[l]}</p></article>`).join('')}
   <h2>${t('Research & engineering', '研究與工程專案')}</h2>
   ${project('research', t('Robot task completion', '機器人任務完成判斷'), t('Test a placement', '試放積木'), research.cv[l])}
-  ${projects.map((p) => project(p.slug, p.title[l], p.preview?.action[l], p.cv[l])).join('')}
+  ${projects.map((p) => (p.cv ? project(p.slug, p.title[l], p.preview?.action[l], p.cv[l]) : '')).join('')}
   <h2>${t('Recognition & patent', '獲獎、專利與研究補助')}</h2>
   ${awards.map((a) => `<div class="award"><span class="date">${a.date}</span><div><strong>${a.href ? `<a href="${a.href}">${a.title[l]}</a>` : a.title[l]}</strong><span class="tag">${a.note[l]}</span></div></div>`).join('')}
   <h2>${t('Skills & interests', '技術與興趣')}</h2>
