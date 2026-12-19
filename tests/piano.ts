@@ -31,6 +31,11 @@ for (const [i, m] of measures.entries()) {
   }
 }
 assert.equal(readFileSync('dist/documents/Taipei-in-Four-Tones.pdf').toString('ascii', 0, 5), '%PDF-')
+assert.ok(
+  readFileSync('dist/documents/Taipei-at-Dusk.pdf').equals(
+    readFileSync('dist/documents/Taipei-in-Four-Tones.pdf'),
+  ),
+)
 assert.equal(Math.ceil(durationOf(nocturne)), 20)
 for (const [index, note] of nocturne.entries()) {
   if (index) assert.ok(note.time >= nocturne[index - 1].time)

@@ -1,8 +1,8 @@
 import { sceneLink } from './scene-link'
 import type { exhibit, Exhibit } from './exhibit'
 import { icon, switchLang } from '../html'
-import { player } from '../voice/player'
-import { tones } from '../../content/demos'
+import { phrasePlayer } from '../voice/playback'
+import { phrases, queryFor } from '../../content/mandarin'
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const t = switchLang(document.documentElement.lang === 'en' ? 'en' : 'zh')
@@ -107,57 +107,63 @@ export function gallery(stage: HTMLElement) {
       restore.focus({ preventScroll: true })
     }
   }
+  const voice = phrasePlayer()
   let playing = false,
     syllable = -1
-  const voice = player(
-    (event) => {
-      if (!event) {
-        if (!playing) return
-        playing = false
-        syllable = -1
-        for (const word of words) word.classList.remove('current')
-        play.innerHTML = icon('play') + '<span>' + selection.dataset.action + '</span>'
-        model?.levels.fill(0)
-        render()
-        return
-      }
-      if (syllable !== event.index) {
-        syllable = event.index
-        link.search = '?tone=' + (syllable + 1)
-        words.forEach((word, i) => word.classList.toggle('current', i === syllable))
-        status.className = 'sr'
-        status.textContent = tones[syllable].pinyin
-      }
-      if (!model || motion.matches || !event.samples) return
-      // Each bar samples a short slice of the sound around the playback head.
-      const samples = event.samples
-      const bars = model.levels
-      const width = Math.round(samples.length / 100)
-      for (let i = 0; i < bars.length; i++) {
-        const start = Math.round(samples.length * event.at) + (i - 16) * width
-        let peak = 0
-        for (let j = Math.max(0, start); j < Math.min(samples.length, start + width); j += 3)
-          peak = Math.max(peak, Math.abs(samples[j]))
-        bars[i] = Math.min(1, peak * 1.9)
-      }
-      render()
-    },
-    () => {
-      status.className = 'desk-alert'
-      status.textContent = t('Sound unavailable. Try again.', '聲音載入失敗，請重試。')
-    },
-  )
   function speak(index: number) {
     if (playing && (index < 0 || syllable === index)) {
       voice.stop()
       return
     }
+    voice.stop()
     if (spread && !range.disabled) separate(0)
     status.className = 'sr'
-    void voice.play(index)
-    if (status.classList.contains('desk-alert')) return
     playing = true
     play.innerHTML = icon('stop') + '<span>' + t('Stop', '停止') + '</span>'
+    const p = phrases[0]
+    link.search = queryFor(p)
+    voice.play(
+      p,
+      index < 0 ? {} : { syllable: index },
+      (event) => {
+        if (!event) {
+          if (!playing) return
+          playing = false
+          syllable = -1
+          for (const word of words) word.classList.remove('current')
+          play.innerHTML = icon('play') + '<span>' + selection.dataset.action + '</span>'
+          model?.levels.fill(0)
+          render()
+          return
+        }
+        if (syllable !== event.syllable) {
+          syllable = event.syllable
+          words.forEach((word, i) => word.classList.toggle('current', i === syllable))
+          status.className = 'sr'
+          status.textContent =
+            p.han[syllable] +
+            ' · ' +
+            (event.take === 0 && syllable === p.at ? p.heard : p.pinyin.split(' ')[syllable])
+        }
+        if (!model || motion.matches || !event.samples) return
+        // Each bar samples a short slice of the sound around the playback head.
+        const samples = event.samples
+        const bars = model.levels
+        const width = Math.round(samples.length / 100)
+        for (let i = 0; i < bars.length; i++) {
+          const start = Math.round(samples.length * event.at) + (i - 16) * width
+          let peak = 0
+          for (let j = Math.max(0, start); j < Math.min(samples.length, start + width); j += 3)
+            peak = Math.max(peak, Math.abs(samples[j]))
+          bars[i] = Math.min(1, peak * 1.9)
+        }
+        render()
+      },
+      () => {
+        status.className = 'desk-alert'
+        status.textContent = t('Sound unavailable. Try again.', '聲音載入失敗，請重試。')
+      },
+    )
   }
   words.forEach((word, i) => (word.onclick = () => speak(i)))
 

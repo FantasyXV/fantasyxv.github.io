@@ -9,9 +9,10 @@ export async function tryCaseCover(page: Page, kind: 'tones' | 'line' | 'memory'
   const focus = page.locator('.light-pass')
   const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   if (kind === 'tones') {
-    for (const [index, han] of ['媽', '麻', '馬', '罵'].entries()) {
-      await focus.locator('[data-character]').filter({ hasText: han }).waitFor()
-      assert.equal(await focus.locator('[data-syllable="' + index + '"].speaking').count(), 1)
+    for (const sound of ['biao', 'piao']) {
+      await focus.locator('[data-pronunciation]').filter({ hasText: sound }).waitFor()
+      assert.equal(await focus.locator('[data-character]').textContent(), '我要買票')
+      assert.equal(await focus.locator('[data-syllable].speaking').count(), 1)
       assert.ok(((await focus.locator('[data-ink]').getAttribute('d')) || '').length > 700)
     }
     await page.locator('.playing-scene').waitFor({ state: 'detached' })

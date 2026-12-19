@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import { pitchFrame, trace } from '../src/voice/pitch'
 import { guide, curve, stroke, floor, ceiling } from '../src/voice/plot'
-import { choices } from '../src/voice/search'
+import { readings, winner, shortlist } from '../src/voice/search'
+import { bookAudio, bookCuts, spans } from '../src/voice/playback'
+import { phrases, phraseAudio } from '../content/mandarin'
+import { alignment, repair } from '../content/ctc'
+import { lineScore } from '../src/voice/repair'
+import { runs, air } from '../content/recognition-runs'
+import { readFileSync } from 'node:fs'
 import { pitchWave } from '../src/voice/wave'
 import { tones } from '../content/demos'
 
@@ -24,10 +30,90 @@ for (const rate of [16000, 32000, 44100, 48000, 96000]) {
   )
   assert.equal(pitchFrame(noise, rate), 0)
 }
-assert.equal(choices(1, 'wan').best, 0)
-assert.equal(choices(2, 'wan').best, 1)
-assert.equal(choices(1, 'bian').best, 0)
-assert.equal(choices(2, 'bian').best, 0)
+for (const [i, p] of phrases.entries()) {
+  const rec = runs[p.key]
+  const { first, second, letterRank, syllableRank, factor } = readings(p)
+  const ranked = shortlist(p)
+  assert.ok(ranked.every((r) => r.letters || r.syllables))
+  assert.deepEqual(
+    ranked.map((r) => r.seq).sort(),
+    [...new Set([...rec.letters, ...rec.syllables])]
+      .filter((x) => !x.includes(' yaog ') && !x.includes(' zon '))
+      .sort(),
+  )
+  assert.equal(
+    ranked.findIndex((r) => r.seq === second),
+    i === 0 ? 2 : 0,
+  )
+  assert.equal(ranked[0].seq, i ? second : 'wo yao mai diao')
+  const time = alignment[p.key]
+  assert.equal(time.letters.length, rec.letters[0].replaceAll(' ', '').length)
+  assert.equal(time.syllables.length, rec.han.length)
+  for (const marks of [time.letters, time.syllables])
+    assert.ok(marks.every((v, j) => v >= 0 && v < time.frames && (j === 0 || v > marks[j - 1])))
+  assert.equal(rec.han, p.han)
+  assert.equal(first, rec.letters[0])
+  assert.equal(first.split(' ')[p.at], p.heard)
+  assert.equal(second.split(' ')[p.at], p.target)
+  assert.equal(second, p.pinyin.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+  assert.deepEqual(
+    [letterRank, syllableRank],
+    [
+      [2, 5],
+      [0, 2],
+      [0, 2],
+      [2, 2],
+    ][i],
+  )
+  assert.equal(Math.round(factor), [2, 413, 170, 73][i])
+  assert.equal(winner(p, 1), first)
+  assert.equal(winner(p, 2), second)
+  const bytes = readFileSync('public' + phraseAudio(p))
+  assert.equal(bytes.readUInt32LE(24), 16000)
+  const duration = bytes.readUInt32LE(40) / 32
+  const both = spans(p, {})
+  assert.ok(both[0].until < both[1].from && both[1].until <= duration)
+  for (const [j, clip] of both.entries()) {
+    assert.equal(clip.cuts.length, p.han.length + 1)
+    for (let k = 0; k < p.han.length; k++) {
+      const segment = spans(p, { syllable: k })[j]
+      assert.ok(segment.from >= clip.from && segment.until <= clip.until && segment.until > segment.from)
+      assert.equal(rec.waves[j][k].length, 40)
+    }
+  }
+}
+const books = readFileSync('public' + bookAudio)
+assert.equal(books.readUInt32LE(24), 16000)
+assert.equal(books.readUInt32LE(40), 68000 * 2)
+const pair = spans(phrases[0], { book: 'pair' })
+assert.equal(pair.length, 2)
+for (const take of [0, 1] as const) {
+  const cuts = bookCuts[take]
+  const [whole] = spans(phrases[0], { book: take })
+  const [mai] = spans(phrases[0], { book: take, syllable: 1 })
+  assert.deepEqual(mai, pair[take])
+  assert.deepEqual([whole.from, mai.from, mai.until, whole.until], cuts)
+  assert.ok(whole.from >= take * 2125 && whole.until <= (take + 1) * 2125)
+  assert.ok(whole.from < mai.from && mai.from < mai.until && mai.until < whole.until)
+}
+const clip = readFileSync('public' + phraseAudio(repair))
+assert.equal(clip.readUInt32LE(40), alignment.repair.samples * 2)
+assert.equal(spans(phrases[0], { analysis: 'repair' })[0].until, 2050)
+assert.equal(repair.letters.replace('yaog', 'yao'), repair.syllables)
+assert.equal(repair.letters.replaceAll(' ', '')[alignment.repair.letters.indexOf(32)], 'g')
+assert.equal(repair.syllables.split(' ')[alignment.repair.syllables.indexOf(29)], 'yao')
+assert.deepEqual(repair.scores.yao, runs.ticket.context[1])
+assert.ok(Math.abs(lineScore('yao') + 37.564964) < 1e-6)
+assert.ok(Math.abs(lineScore('yang') + 50.462764) < 1e-6)
+assert.deepEqual(
+  air.slice(8, 11).map((r) => r.slice(0, 2)),
+  [
+    ['piao', 'piao'],
+    ['biao', 'biao'],
+    ['gao', 'biao'],
+  ],
+)
+assert.equal(readFileSync('public/media/pinyin/aspiration.wav').readUInt32LE(40), air.length * 526 * 32)
 // Independently read the fallback clip and compare its contour against
 // the four guides with the same detector used on live microphone samples.
 for (const { hz } of tones) {

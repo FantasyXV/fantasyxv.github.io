@@ -2,8 +2,8 @@ import type { Group } from 'three'
 import { type Parts, type Workshop, pi, lamp, light, flame, shell, ink, brass, enamel } from './workshop.ts'
 import { display, pavement, pot, vent, type Act } from './shop.ts'
 import { person } from './base.ts'
-import { guide, ordinate } from '../voice/plot.ts'
-import { tones } from '../../content/demos.ts'
+import { phrases } from '../../content/mandarin'
+import { runs } from '../../content/recognition-runs'
 
 const amber = 0xf5ae47
 const cedar = 0x9c4225
@@ -87,7 +87,7 @@ function radio(p: Parts) {
     if (i % 2) p.glow(x, 3.134, 0.669, 0.603, 0xff942d, 0.69)
   }
   p.soft(0.598, 3.657, 0.019, 2.568, 0.672, 0.326, walnut)
-  p.sign(0.598, 3.657, 0.188, 2.442, 0.582, '聲 音 電 臺', '#d45029', '#fff0b6')
+  p.sign(0.598, 3.657, 0.188, 2.442, 0.582, '拼 音 電 臺', '#d45029', '#fff0b6')
   for (const s of [-1, 1]) p.box(0.598 + s * 1.277, 3.667, 0.077, 0.038, 0.519, 0.301, brass)
   p.drum(1.91, 3.417, -0.632, 0.19, 0.246, brass)
   p.rod([1.91, 3.483, -0.632], [2.454, 4.4, -0.632], 0.023, shell)
@@ -101,49 +101,62 @@ function radio(p: Parts) {
 
 export function booth(kit: Workshop, stage: Group): Act {
   kit.build(stage, radio, true)
-  const screen = display(stage, 0.616, 1.989, 0.781, 2.677, 1.326, 640)
+  const screen = display(stage, 0.616, 1.989, 0.781, 2.677, 1.326, 640, 'pinyin-radio')
   let last = -1
-  return (choice, progress) => {
+  return (choice, progress, syllable) => {
     const step = Math.round(progress * 100)
-    const frame = choice * 101 + step
+    const frame = (choice * 6 + (syllable ?? -1) + 1) * 101 + step
     if (last === frame) return
     last = frame
-    const tone = tones[choice]
-    const curve = guide(tone.hz)
+    const phrase = phrases[choice]
+    const pinyin = phrase.pinyin.split(' ')
+    const { cuts, syllables } = runs[phrase.key]
+    const heard = syllables[0].split(' ')
+    const take = step < 50 ? 0 : 1
+    const timings = cuts[take]
+    const tick = timings[0] + (timings[timings.length - 1] - timings[0]) * (step / 50 - take)
     screen((ctx, w, h) => {
       const bg = ctx.createLinearGradient(0, 0, 0, h)
-      bg.addColorStop(0, '#124054')
-      bg.addColorStop(1, '#071a29')
+      bg.addColorStop(0, '#123d50')
+      bg.addColorStop(1, '#011c2a')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, w, h)
-      ctx.fillStyle = '#174353'
-      for (let j = 1; j < 15; j++) ctx.fillRect(231 + j * 25, 25, 2, h - 50)
-      for (let j = 1; j < 10; j++) ctx.fillRect(232, 25 + j * 26, w - 262, 2)
       ctx.textAlign = 'center'
-      ctx.fillStyle = '#fff1b5'
-      ctx.font = 'bold 162px "TC Pinyin", "Microsoft JhengHei", sans-serif'
-      ctx.fillText(tone.han, 113, 180)
-      ctx.fillStyle = mint
-      ctx.font = '700 67px Manrope, "TC Pinyin", sans-serif'
-      ctx.fillText(tone.pinyin, 114, 261)
-      const x = (i: number) => 252 + 3.399 * i
-      const y = (i: number) => 27 + ordinate(curve[i]) * 0.931
-      ctx.lineCap = 'round'
-      ctx.strokeStyle = '#569191'
-      ctx.lineWidth = 7
-      ctx.beginPath()
-      curve.forEach((_, i) => ctx.lineTo(x(i), y(i)))
-      ctx.stroke()
-      ctx.lineWidth = 11
-      ctx.strokeStyle = ctx.shadowColor = mint
-      ctx.shadowBlur = 13
-      ctx.beginPath()
-      for (let k = 0; k <= step; k++) ctx.lineTo(x(k), y(k))
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.arc(x(step), y(step), 14, 0, 2 * pi)
-      ctx.fillStyle = '#fff6c9'
-      ctx.fill()
+      ctx.textBaseline = 'middle'
+      const width = (w - 24) / pinyin.length
+      for (const [i, han] of [...phrase.han].entries()) {
+        const changed = i === phrase.at
+        const lit = syllable !== undefined ? i === syllable : tick >= timings[i] && tick < timings[i + 1]
+        const reveal = syllable !== undefined ? !lit || take === 1 : take === 1 && tick >= timings[i]
+        const x = 12 + (i + 0.5) * width
+        ctx.beginPath()
+        ctx.roundRect(x - width / 2 + 4, 9, width - 8, h - 18, 9)
+        ctx.fillStyle = changed ? (lit ? '#7d371e' : '#502a26') : lit ? '#165862' : '#0b3241'
+        ctx.fill()
+        if (changed || lit) {
+          ctx.lineWidth = 4
+          ctx.strokeStyle = changed ? '#ff9555' : mint
+          ctx.stroke()
+        }
+        ctx.fillStyle = changed ? '#ffab75' : '#bfd3db'
+        ctx.font = '700 54px Manrope, sans-serif'
+        ctx.fillText(heard[i], x, 49, width - 18)
+        ctx.fillStyle = changed ? '#ffa05a' : '#2a5360'
+        ctx.fillRect(x - width / 2 + 9, 85, width - 18, 3)
+        ctx.shadowColor = changed ? '#ff9b32' : '#32f2f7'
+        ctx.shadowBlur = lit ? 18 : 5
+        ctx.fillStyle = reveal ? '#fff5cd' : '#598285'
+        ctx.font = 'bold 115px "TC Pinyin","Microsoft JhengHei",sans-serif'
+        ctx.fillText(han, x, 158, width - 10)
+        ctx.shadowBlur = 0
+        ctx.font = '800 54px Manrope, "TC Pinyin", sans-serif'
+        ctx.fillStyle = reveal ? mint : '#639191'
+        ctx.fillText(pinyin[i], x, 252, width - 18)
+        if (lit || (step === 100 && syllable === undefined)) {
+          ctx.fillStyle = changed ? '#ffba77' : mint
+          ctx.fillRect(x - width / 2 + 14, 290, width - 28, 6)
+        }
+      }
     })
   }
 }

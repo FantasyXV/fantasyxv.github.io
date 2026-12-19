@@ -17,8 +17,8 @@ export const profile = {
   university: bi('National Taiwan University of Science and Technology', '國立臺灣科技大學'),
   universityShort: bi('NTUST', '臺科大'),
   bio: bi(
-    'I’m an amateur 5-dan Go player and an ABRSM Grade 8 pianist. Take Black in four Go puzzles, or play the four tones of Mandarin on the piano.',
-    '我是圍棋業餘五段，也通過了英國皇家音樂學院聯合委員會（ABRSM）鋼琴八級檢定。你可以執黑挑戰四道棋題，或用鋼琴彈出國語的四聲。',
+    'I’m an amateur 5-dan Go player and an ABRSM Grade 8 pianist. Take Black in four Go puzzles, or play the piano score from my short film.',
+    '我是圍棋業餘五段，也通過了英國皇家音樂學院聯合委員會（ABRSM）鋼琴八級檢定。你可以執黑挑戰四道棋題，或試彈短片裡的鋼琴曲。',
   ),
   interests: bi(
     'Amateur 5-dan in Go · ABRSM Grade 8 piano',

@@ -36,13 +36,19 @@ function make(source: string, file: string, letters: string) {
 // Header titles use Ming type. Collect even the headings in closed dialogs.
 const { server, url } = await preview()
 const chrome = await browser()
-let titles = '一二三四聲約定感謝等待臺北小環線'
+let titles = '一二三四聲約定感謝等待臺北小環線山城港灣全紀念票暮色臺北我要買票我想學中文我想吃飯我想看書'
 let shared = titles
-let sharedText = '繁中媽麻馬罵'
+let sharedText = '繁中媽麻馬罵呂冠廷山城港灣全線紀念票我要買票我想學中文我想吃飯我想看書'
 // All the signs drawn into WebGL textures use the same compact font
 // as the English pages. Load them before rendering the miniature.
-for (const key of ['radio', 'bakery', 'layout', 'mill', 'arm']) {
-  sharedText += chinese(readFileSync('src/tram/' + key + '.ts', 'utf8'))
+for (const key of readdirSync('src/tram', { recursive: true, encoding: 'utf8' })) {
+  if (
+    key.endsWith('.ts') &&
+    !['markup.ts', 'exhibits.ts', 'route.ts', 'controller.ts', 'ticket.ts', 'view.ts', 'window.ts'].includes(
+      key,
+    )
+  )
+    sharedText += chinese(readFileSync(join('src/tram', key), 'utf8'))
 }
 let all = ''
 let latin = ''
@@ -54,7 +60,9 @@ try {
     await page.goto(url + path)
     const { words, body } = await page.evaluate(() => {
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-      let words = ''
+      let words = [...document.querySelectorAll<HTMLElement>('[data-title]')]
+        .map((el) => el.dataset.title)
+        .join('')
       while (walk.nextNode()) {
         const node = walk.currentNode
         const style = getComputedStyle(node.parentElement!)

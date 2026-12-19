@@ -28,7 +28,7 @@ function system(n: number) {
 }
 
 const music = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Taipei in Four Tones · Piano score</title>
+<title>Taipei at Dusk · Piano score</title>
 <link rel="stylesheet" href="/site.css">
 <style>
 @page{margin:0;size:A4;}
@@ -61,8 +61,8 @@ footer{border-top:.26mm solid var(--print);padding-top:3.1mm;gap:6mm;color:var(-
 a{color:var(--copper);font-weight:670;white-space:nowrap}
 .sigil{width:35mm;height:19mm;color:var(--copper)}
 </style></head><body><main>
-<div class="brow"><span>SOLO PIANO</span><span lang="zh-Hant">臺北四聲</span></div>
-<header><div><h1>Taipei in <em>Four Tones</em></h1>
+<div class="brow"><span>SOLO PIANO</span><span lang="zh-Hant">暮色臺北</span></div>
+<header><div><h1>Taipei <em>at Dusk</em></h1>
 <p>The right hand traces the four tones of Mandarin twice.</p></div>
 <svg class="sigil" viewBox="0 0 166 90" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
 <path d="M1 63L29 38L39 45L56 32L94 62M18 63L43 45L51 50L65 41L91 64L105 50M9 70L13 70M18 70H45M50 70H78M84 70H133M139 70H165M32 75H107M119 75H149M78 80H112"/>
@@ -95,7 +95,7 @@ try {
       document.querySelector('main')!.getBoundingClientRect().bottom - 32,
   )
   if (overflow) throw Error('Score extends beyond the printable page')
-  const path = '/documents/Taipei-in-Four-Tones.pdf'
+  const path = '/documents/Taipei-at-Dusk.pdf'
   await page.pdf({ path: 'public' + path, preferCSSPageSize: true, printBackground: true, tagged: true })
   copyFileSync('public' + path, 'dist' + path)
 } finally {

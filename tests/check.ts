@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import './line'
 import './voice'
+import './match'
 import './plan'
 import './town'
 import './reach'
@@ -8,6 +9,10 @@ import './sketchbook'
 import './go'
 import './piano'
 import './tram'
+import './ledger'
+import './studies'
+import { studios } from '../content/studios'
+import { lines, pathFor } from '../src/tram/lines'
 import './continuity'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
@@ -38,7 +43,8 @@ for (const l of ['en', 'zh'] as const) {
       { heading: item, text: item, image: { file: 'example.jpg', alt: item, width: 100, height: 60 } },
     ],
   })
-  assert.doesNotMatch(html, /undefined|href="#demo"/)
+  assert.doesNotMatch(html, /undefined|href="#demo"|tram\/#/)
+  assert.ok(html.includes('class="next" href="' + url(l, work[0].slug) + '"'))
   assert.equal(html.match(/class="spread"/g)?.length, 2)
   assert.ok(
     html.includes('src="/images/example.jpg" alt="' + (l === 'en' ? 'Test &amp; inspect' : '檢查') + '"'),
@@ -58,7 +64,7 @@ assert.doesNotMatch(contact, /^TEL|^ADR/m)
 assert.ok(contact.split('\r\n').every((line) => Buffer.byteLength(line) <= 75))
 assert.ok(contact.endsWith('END:VCARD\r\n'))
 const pages = files.filter((f) => f.endsWith('.html'))
-assert.equal(pages.length, (projects.length + 3) * 2)
+assert.equal(pages.length, (projects.length + studios.length + lines.length + 2) * 2)
 for (const locale of ['en', 'zh'] as const) {
   const html = readFileSync('dist' + root(locale) + 'index.html', 'utf8')
   for (const term of [
@@ -75,6 +81,9 @@ for (const locale of ['en', 'zh'] as const) {
     '/images/geneva.jpg',
     '/images/taipei.webp',
     ...work.map((p) => url(locale, p.slug)),
+    ...studios.map((p) => url(locale, p.slug)),
+    ...studios.map((p) => url(locale, p.slug) + '#demo'),
+    ...lines.map((k) => root(locale) + pathFor(k)),
   ])
     assert.ok(html.includes(term), term)
   assert.match(readFileSync('dist' + pdf(locale), 'latin1').slice(0, 8), /^%PDF-1\./)
@@ -110,7 +119,8 @@ let checked = 0
 for (const name of pages) {
   const html = readFileSync('dist/' + name, 'utf8')
   const preloads = [...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1])
-  const editor = /class="(voice-lab|line-lab|inspection|plan-lab|town-lab)"/.test(html)
+  const editor =
+    /class="(voice-lab|line-lab|inspection|plan-lab|town-lab)"/.test(html) || html.includes(' data-study=')
   assert.equal(preloads.filter((file) => file.startsWith('/controller-')).length, Number(editor), name)
   assert.equal(preloads.length, new Set(preloads).size)
   assert.ok(

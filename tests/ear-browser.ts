@@ -103,7 +103,7 @@ export async function tryListeningLink(browser: Browser, url: string) {
   assert.equal(await p.locator('#ear-question').textContent(), '4 of 4 correct')
   if (webAudio) assert.equal(reads, 2)
   await p.locator('#listen .dismiss').tap()
-  await p.waitForURL(url + '#demo')
+  await p.waitForURL(url + '#pitch')
   assert.ok(await p.locator('.ear-link').evaluate((e) => e === document.activeElement))
   assert.deepEqual(failures, [])
   await p.close()

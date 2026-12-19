@@ -1,8 +1,8 @@
 // Render the actual interactive models at score time. No video engine or
 // frame-by-frame drawing code is shipped to the public page.
 import { scenes, length } from '../../content/film'
-import { tones } from '../../content/demos'
-import { pitch } from '../../src/models'
+import { runs } from '../../content/recognition-runs'
+import { phrases, phraseAudio } from '../../content/mandarin'
 import { exhibit } from '../../src/browser/exhibit'
 import { robot } from '../../src/browser/arm'
 import { lineModel } from '../../src/line/miniature'
@@ -33,17 +33,20 @@ function grid(c: Ink, step: number) {
   c.fillStyle = '#b9deea2b'
   for (let y = 0; y < 810; y += step) for (let x = 0; x < 1440; x += step) c.fillRect(x, y, 2, 2)
 }
+// The same two clips as the interactive decoder, in real time.
+const starts = [0.25, 2.01]
 function sound(energy: Float32Array) {
   const art = canvas(),
     display = exhibit(art, true)
   display.resize(990, 800)
   return (c: Ink, t: number) => {
     ground(c, '#283543')
-    // The meter follows the piano mix, not an invented voice recording.
     const at = t * scenes[1].at
-    const i = Math.min(3, Math.floor(t * 4))
-    const beat = t * 4 - i
-    const word = tones[i]
+    const rec = runs.ticket
+    const phrase = phrases[0]
+    const reference = at >= starts[1] ? 1 : 0
+    const cuts = rec.cuts[reference]
+    const elapsed = (at - starts[reference]) * 1000
     for (let j = 0; j < 33; j++) {
       const window = Math.round(at * 100 + j - 16)
       display.levels[j] = energy[window] ?? 0
@@ -52,26 +55,44 @@ function sound(energy: Float32Array) {
     c.drawImage(art, 486, -2)
     c.save()
     c.textAlign = 'center'
-    c.font = '510 304px "TC Ming"'
-    c.fillStyle = white
-    c.fillText(word.han, 327, 373 + 17 * (1 - ease(beat * 3)))
-    c.font = '500 103px "TC Ming"'
-    c.fillStyle = amber
-    c.fillText(word.pinyin, 327, 511)
-    for (let j = 0; j < 4; j++) {
-      c.lineCap = 'round'
-      c.lineJoin = 'round'
-      const stroke = (portion: number, color: string, weight: number) => {
-        c.strokeStyle = color
-        c.lineWidth = weight
+    c.lineJoin = 'round'
+    c.lineCap = 'round'
+    for (const [i, han] of [...phrase.han].entries()) {
+      const x = 126 + 142 * i
+      const arriving = ease((elapsed - (cuts[i] - cuts[0]) + 70) / 174)
+      const finished = elapsed >= cuts[i + 1] - cuts[0]
+      const highlight = arriving > 0.02 && !finished
+      const b = rec.syllables[0].split(' ')[i]
+      c.fillStyle = i === phrase.at ? amber : white
+      c.font = '600 48px Manrope'
+      c.globalAlpha = reference ? 1 : 0.27 + 0.73 * arriving
+      c.fillText(b, x, 218)
+      c.font = '580 116px "TC Ming"'
+      c.globalAlpha = reference ? 0.46 + 0.54 * arriving : 0.12 + 0.29 * arriving
+      c.fillText(han, x, 397 + (1 - arriving) * 6)
+      if (reference && i === phrase.at) {
+        c.strokeStyle = amber
+        c.lineWidth = 4
         c.beginPath()
-        for (let k = 0; k <= 48 * portion; k++) {
-          c.lineTo(88 + j * 129 + k * 1.94, 717 - pitch(tones[j].hz, k / 48) * 0.38)
-        }
+        c.ellipse(x, 351, 71, 80, -0.18, -1.2, -1.2 + arriving * 6.65)
         c.stroke()
       }
-      stroke(1, '#8493a0', 3)
-      if (i === j) stroke(Math.min(1, 0.15 + beat * 1.3), water, 9)
+      c.fillStyle = water
+      c.font = '500 52px "TC Ming"'
+      c.globalAlpha = reference ? 0.27 + 0.73 * arriving : 0.1
+      c.fillText(phrase.pinyin.split(' ')[i], x, 515)
+      c.globalAlpha = 1
+      const levels = rec.waves[reference][i]
+      for (const [j, v] of [...levels].entries()) {
+        const h = 2 + 0.85 * '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'.indexOf(v)
+        const active = elapsed >= cuts[i] - cuts[0] + (j / levels.length) * (cuts[i + 1] - cuts[i])
+        c.fillStyle = active ? (reference ? water : amber) : '#576778'
+        c.fillRect(x - 64 + j * 3.22, 637 - h / 2, 2.2, h)
+      }
+      if (highlight) {
+        c.fillStyle = reference ? water : amber
+        c.fillRect(x - 61, reference ? 548 : 236, 122, 4)
+      }
     }
     c.restore()
   }
@@ -142,21 +163,33 @@ let ready: Array<(c: Ink, t: number) => void>
 export async function prepare() {
   await Promise.all(
     ['510 304px "TC Ming"', '500 103px "TC Ming"', '600 70px Manrope', '500 127px Newsreader'].map(
-      (font, i) => document.fonts.load(font, i < 2 ? '媽mǎ' : 'Lu'),
+      (font, i) => document.fonts.load(font, i < 2 ? '我要買票mǎ' : 'Lu'),
     ),
   )
   const bank = await readKeys()
   const mix = new OfflineAudioContext(2, length * rate, rate)
   const note = instrument(mix)
   for (const n of nocturne) note(bank, n.midi, n.time, n.strength)(n.time + n.duration)
+  const response = await fetch(phraseAudio(phrases[0]))
+  if (!response.ok) throw Error('Mandarin example missing')
+  const clip = await mix.decodeAudioData(await response.arrayBuffer())
+  for (const [j, cuts] of runs.ticket.cuts.entries()) {
+    const source = mix.createBufferSource()
+    source.buffer = clip
+    const level = mix.createGain()
+    level.gain.value = 0.72
+    source.connect(level).connect(mix.destination)
+    source.start(starts[j], cuts[0] / 1000, (cuts[cuts.length - 1] - cuts[0]) / 1000)
+  }
   const recording = await mix.startRendering()
   const energy = new Float32Array(length * 100)
   const left = recording.getChannelData(0),
     right = recording.getChannelData(1)
   const stereo = new Float32Array(2 * recording.length)
   for (let i = 0; i < left.length; i++) {
-    stereo[i * 2] = left[i]
-    stereo[i * 2 + 1] = right[i]
+    const level = 0.78 + 0.22 * ease((i / rate - 3.6) / 0.5)
+    stereo[i * 2] = left[i] * level
+    stereo[i * 2 + 1] = right[i] * level
     const j = Math.floor(i / 441)
     energy[j] = Math.min(1, Math.max(energy[j], Math.abs(left[i]) * 1.48))
   }

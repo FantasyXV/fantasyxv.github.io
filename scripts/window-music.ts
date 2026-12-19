@@ -1,9 +1,13 @@
+import { startOfPair } from '../src/tram/broadcast'
+import { phraseAudio, phrases } from '../content/mandarin'
+import type { Line } from '../src/tram/lines'
+import { movement } from './excursions'
 import { nocturne } from '../src/piano/score.ts'
 import { readKeys, instrument } from '../src/piano/sound.ts'
 
 // An arrangement of the site's piano étude for a single 42-second lap.
 // The second statement moves the tune up an octave over the original bass.
-export async function windowMusic() {
+export async function windowMusic(line: Line) {
   const rate = 44100
   const length = 42 * rate
   const bank = await readKeys()
@@ -26,17 +30,36 @@ export async function windowMusic() {
       bell.stop(start + release)
     }
   }
-  chime(76, 0.073, 0.043)
-  chime(79, 0.304, 0.051)
-  for (const n of nocturne) {
-    const lead = n.strength > 0.489
-    const start = 0.686 + n.time * 1.014
-    note(bank, n.midi, start, n.strength * 0.93)(start + n.duration)
-    const reprise = 21.173 + n.time * 1.012
-    note(bank, n.midi, reprise, n.strength * 0.852)(reprise + n.duration * 0.941)
-    if (lead) {
-      note(bank, Math.min(84, n.midi + 12), reprise + 0.023, n.strength * 0.309)(reprise + 0.74 * n.duration)
-      chime(n.midi + 12, reprise + 0.017, 0.007)
+  if (line !== 'taipei') {
+    const overWater = line === 'harbor'
+    chime(overWater ? 74 : 83, 0.084, 0.039)
+    chime(overWater ? 79 : 76, 0.283, 0.033)
+    for (const n of movement(line)) {
+      note(bank, n.midi, n.time, n.strength)(n.time + n.duration)
+      if (!overWater && n.strength > 0.51 && n.duration > 0.7) {
+        chime(n.midi + 12, n.time + 0.035, 0.012)
+        const repeat = n.time + 1.25
+        if (repeat < 41.02) chime(n.midi + 12, repeat, 0.0041)
+      }
+    }
+  } else {
+    chime(76, 0.073, 0.043)
+    chime(79, 0.304, 0.051)
+    for (const n of nocturne) {
+      const lead = n.strength > 0.489
+      const start = 0.686 + n.time * 1.014
+      note(bank, n.midi, start, n.strength * 0.93)(start + n.duration)
+      const reprise = 21.173 + n.time * 1.012
+      note(bank, n.midi, reprise, n.strength * 0.852)(reprise + n.duration * 0.941)
+      if (lead) {
+        note(
+          bank,
+          Math.min(84, n.midi + 12),
+          reprise + 0.023,
+          n.strength * 0.309,
+        )(reprise + 0.74 * n.duration)
+        chime(n.midi + 12, reprise + 0.017, 0.007)
+      }
     }
   }
   // Low, soft pairs of wheel sounds quicken slightly between stops.
@@ -68,11 +91,25 @@ export async function windowMusic() {
   const song = await mix.startRendering()
   const l = song.getChannelData(0),
     r = song.getChannelData(1)
+  // Lower the piano under the two takes without compressing the consonants.
+  const voice = line === 'taipei' ? await intro() : null
+  async function intro() {
+    const res = await fetch(phraseAudio(phrases[0]))
+    if (!res.ok) throw Error('Ticket recording unavailable')
+    const pcm = await mix.decodeAudioData(await res.arrayBuffer())
+    return pcm.getChannelData(0)
+  }
+  // The complete movements measure about -19.5 LUFS apiece at these gains.
+  const level = 10 ** ({ taipei: -1.35, harbor: 0, mountain: 1.45 }[line] / 20)
   const stereo = new Float32Array(2 * length)
   for (let j = 0; j < length; j++) {
-    const fade = Math.min(1, (length - 1 - j) / 29954)
-    stereo[2 * j] = l[j] * fade
-    stereo[2 * j + 1] = r[j] * fade
+    const fade = level * Math.min(1, (length - 1 - j) / 29954)
+    const frame = j - Math.round(startOfPair * rate)
+    const pass = voice ? Math.min(frame / rate, (voice.length - frame) / rate) : 0
+    const under = voice ? 1 - 0.71 * Math.min(1, Math.max(0, (pass + 0.21) / 0.48)) : 1
+    const sample = (voice?.[frame] ?? 0) * 0.76
+    stereo[2 * j] = (l[j] * under + sample) * fade
+    stereo[2 * j + 1] = (r[j] * under + sample) * fade
   }
   const bytes = new Uint8Array(stereo.buffer)
   let raw = ''

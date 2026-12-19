@@ -19,6 +19,7 @@ const types = {
   '.mp4': 'video/mp4',
   '.bib': 'text/plain; charset=utf-8',
   '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
   '.vtt': 'text/vtt',
   '.xml': 'application/xml',
   '.txt': 'text/plain',

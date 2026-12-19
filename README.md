@@ -1,10 +1,10 @@
 # Kuan-Ting Lu · 呂冠廷
 
-[English](https://fantasyxv.github.io/) · [繁體中文](https://fantasyxv.github.io/zh/) · [Taipei Loop](https://fantasyxv.github.io/tram/) · [Research](https://fantasyxv.github.io/research/) · [Contact card](https://fantasyxv.github.io/#card)
+[English](https://fantasyxv.github.io/) · [繁體中文](https://fantasyxv.github.io/zh/) · [Ride all 15 stops](https://fantasyxv.github.io/tram/#tour) · [Research](https://fantasyxv.github.io/research/) · [Contact card](https://fantasyxv.github.io/#card)
 
 This is a static bilingual portfolio. TypeScript generates the pages. The demonstrations run in the browser. Three.js, instrument samples and full-size media load as needed. The text, contact details, project routes, photographs and CVs are available with JavaScript disabled. GitHub Pages serves the built files.
 
-The [index](https://fantasyxv.github.io/#index) is the shortest route to the five case studies. The [20-second film](https://fantasyxv.github.io/#tour) introduces the work. On the [42-second tram ride](https://fantasyxv.github.io/tram/#ride), stop at a project and try one of its controls. Each stop can take the selected example into the full experiment.
+The [index](https://fantasyxv.github.io/#index) links directly to all 15 projects. The [20-second film](https://fantasyxv.github.io/#tour) introduces five of them. Take the tram through [Taipei](https://fantasyxv.github.io/tram/#ride), the [harbor](https://fantasyxv.github.io/tram/harbor/#ride) or the [mountains](https://fantasyxv.github.io/tram/mountain/#ride) in 42 seconds each. The [full ride](https://fantasyxv.github.io/tram/#tour) takes 2 minutes 6 seconds. Open the line name for a timetable, or step off at any stop to try an experiment and take that example into the project.
 
 ## Local preview
 
@@ -27,17 +27,19 @@ Translations stay together in `bi('English', '繁體中文')`. The generator tru
 | Awards, team or individual credit and sources | `content/recognition.ts` |
 | Current research and public references | `content/research.ts`, `public/papers/` |
 | Project copy, card, role and optional CV entry | `content/projects/` |
-| Side projects, route data and speech comparisons | `content/experiments.ts`, `content/route-map.ts`, `content/demos.ts` |
+| Harbor and Mountain projects, their covers and demos | `content/studios.ts`, `src/branch.ts`, `src/studies/`, one directory per demo in `src/` |
+| Speech examples, frame alignment, alternative readings and scores | `content/mandarin.ts`, `content/ctc.ts`, `content/recognition-runs.ts`, `content/ranks.ts`, `src/voice/` |
+| Sketchbook, delivery routes and speech comparisons | `content/experiments.ts`, `content/route-map.ts`, `content/demos.ts` |
 | Film cuts, caption text and destinations | `content/film.ts` |
 | Home, gallery and article layouts | `src/home.ts`, `src/work.ts`, `src/articles.ts`, `src/cases/` |
 | Opening illustration, controls and drawings | `src/window.ts`, `src/tableau.ts`, `src/dawn.ts`, `src/prints.ts` |
 | Shared styles, type and colour | `src/styles/tokens.css`, `src/styles/fonts.css` |
 | Project directory, chapter navigation and language links | `src/guide.ts`, `src/browser/guide.ts`, `src/browser/demo-link.ts` |
-| Tram route, scenes, camera, sound and printable ticket | `src/tram/`, `scripts/window-music.ts` |
+| Tram route, scenes, camera, sound and printable ticket | `src/tram/`, `scripts/window-music.ts`, `scripts/excursions.ts` |
 | Go problems, piano score and sheet music | `content/problems.ts`, `src/go/`, `src/piano/`, `scripts/music.ts` |
 | Lake animation, river crossing and train | `src/browser/lake.ts`, `src/pass.ts`, `src/browser/river.ts`, `scripts/river.ts` |
 | Photos, audio and movies | `public/images/`, `public/media/` |
-| A4 CVs and 1200 × 630 link previews | `scripts/cv.ts`, `scripts/cards.ts` |
+| A4 CVs and 1200 × 630 link previews | `scripts/cv.ts`, `scripts/cards.ts`, `scripts/study-posters.ts` |
 | Contact card and address book entry | `scripts/contact.ts`, `scripts/card_code.py`, `scripts/build.ts` |
 
 **Affiliation and email.** Set the current degree and university in the profile, then update the education record and any references to the previous institution in the current research text. The academic address appears in the introduction. The primary contact comes first in the footer and CV. Keep the name, affiliation and registration email visible as text on the homepage for [OpenReview](https://docs.openreview.net/getting-started/creating-an-openreview-profile/signing-up-for-openreview). A build refreshes the vCard. After a change to the address, name, school or degree, regenerate the CVs and contact images as well.
@@ -46,49 +48,26 @@ Translations stay together in `bi('English', '繁體中文')`. The generator tru
 
 **Add a paper.** Insert a record in `publications`. Supply the title, authors, venue, year, public URL and publication type. Use the correct status for a preprint, technical report or accepted paper. Add `pdf`, `code`, `supplement` and `bibtex` links when available. A local bibliography file can use a path such as `/papers/language-learning-system.bib`. Only use material cleared for public release.
 
-### Add a project
+### Edit a project
 
-1. Add an approved WebP cover in `public/images/`. Aim for a 2:1 landscape with the subject near the middle. Keep the existing page slugs stable.
-2. Create a module such as `content/projects/routes.ts`. The sample below illustrates a written case study. Replace its content and cover before publication.
+The first five stops come from `work` in `content/projects/index.ts`. Robotics links to the research page. The other four have a project record with a cover, role, story and an optional CV entry. The story layouts are in `src/cases/`. Keep existing slugs stable. Cover actions should land on a useful part of the page with or without JavaScript.
 
-```ts
-import { bi } from '../profile'
-import type { Project } from './index'
+The two other lines each have five projects in `content/studios.ts`. The project ID ties together the directory, case study, demo code and train station. `src/studies/page.ts` connects the page and the controls. Register a new interactive chapter and its CSS in `scripts/build.ts`. Test the calculation separately, then test interaction, deep links and language switching in the browser. Only the records with a `cv` field in `projects` appear on the one-page CV.
 
-export const routes: Project = {
-  slug: 'a-delivery-route',
-  art: 'drawing-table',
-  title: bi('A delivery route', '一條送貨路線'),
-  area: bi('Optimization', '最佳化'),
-  short: bi('A morning round on paper.', '把早上的路線畫在紙上。'),
-  intro: bi('What happens when the van leaves ten minutes late?', '貨車晚十分鐘出發，會怎麼樣？'),
-  role: bi('I compared two departure times.', '我比較了兩個出發時間。'),
-  tools: 'Python',
-  story: [
-    {
-      heading: bi('The first stop', '第一站'),
-      text: bi('I wrote each arrival time next to its delivery window.', '我把抵達時間寫在各站的收貨時段旁。'),
-    },
-  ],
-}
-```
+The article footers in `src/onward.ts` link all 15 stops in index order. Each footer links to the same stop on the train and back to the full index. A standalone essay links into the sequence at its first stop.
 
-3. Import the project in `content/projects/index.ts` and append it to `projects`. For example, add `import { routes } from './routes'` and include `routes` after `town`. Use a unique slug made of lowercase letters, digits and hyphens. The homepage shows two lead projects and three opening panels, followed by additional projects. The page, language pair, index, next links and sitemap come from the same record.
-4. Add as many story sections as the project needs. For a photograph beside a section, add `image` to that section with `file` relative to `public/images/`, translated `alt` text and the actual pixel `width` and `height`. To include a CV entry, supply `cv: bi(...)` on the project. Omit it to leave the one-page résumé alone.
-5. Run `npm run build`, then `npm run cv -- --social-only` to create both new social previews. Inspect the images, then build again and run the checks below. The checks expect unique, reviewed preview files.
-
-For a custom interactive project, use an existing demo as a guide. Its `demo` value selects a renderer and a specialized story in `src/articles.ts`. Add the matching cover actions in `src/cases/cover.ts` and a `preview` action that points to the page's `#demo`. Keep calculations separate from controls and add tests for the model and its browser interactions. The five current demos live in `src/voice/`, `src/line/`, `src/reach/`, `src/plan/` and `src/town/`.
+A line has five stops. To replace one, update both the case study and the route below. Check the order of the neighboring projects, public links, translated captions, preview images and preserved URLs before publishing. For a smaller standalone experiment, see `content/experiments.ts` and `src/sketchbook/`.
 
 ### Change navigation or styling
 
 The build groups CSS files and sets the page entry points in `scripts/build.ts`. Shared navigation, the contact card and photo controls start in `src/browser/frame.ts`. The homepage starts in `src/browser/home.ts`, the project pages in `src/browser/app.ts` and the tram in `src/tram/controller.ts`. Add new styles to the relevant page group. Keep the gallery loading rules in `src/browser/opening.ts` in sync with the first screen. Check both a direct link into a section and the same section reached by scrolling.
 
-### Change the Taipei Loop
+### Change a tram line
 
-1. Update stop names, translations, captions and choices in `src/tram/route.ts`. The route is curated separately from the main index. Adding a case study leaves the five-stop model intact.
-2. The model is assembled in `src/tram/world.ts`. The camera paths are in `src/tram/camera.ts`. Edit the individual scenes in the same directory. The factory, layout and robot stops use the same calculation rules as their project pages.
-3. For a new choice, check the allowed count, its printed label, the link to the matching project and its behavior after a language change. Exercise the choice with WebGL disabled and with reduced motion enabled. Run `tests/tram.ts` through `npm test` and the handoff tests through `npm run browser`.
-4. After changing a scene or camera, refresh the stills with `npm run railway`. This includes the two tram link previews and the pictures for the ride on devices without 3D support.
+1. Review the three lines in `src/tram/lines.ts`. Edit names, captions, choices, outcomes and project links in `src/tram/route.ts` and `src/tram/exhibits.ts`. The controller reads this information from the generated pages. Update `src/tram/window.ts` if timings change.
+2. The model is assembled in `src/tram/world.ts` with camera paths from `src/tram/camera.ts`. Each district loads its own geometry.
+3. Test each option with WebGL enabled and disabled. Check the printed stamp, the project it opens, and the language switch. The current line’s five choices and lighting are encoded in shared ticket links. A visitor can collect stamps across all three lines in one tab and save a postcard. A storage restriction can prevent stamps from carrying across pages.
+4. Run `npm run build`, `npm run railway`, `npm run shopfronts` and `npm run posters` in order. These render the illustrated fallback, route previews, homepage miniatures and 20 project previews for the additional lines. Rebuild before testing. To regenerate just one district’s fallback pictures, use a route key, for example `npm run railway -- mountain`.
 
 ## Media and downloads
 
@@ -98,7 +77,8 @@ The published site uses committed, reviewed assets. A normal Pages build needs o
 - **Chinese characters.** For new Chinese text, rebuild once and run `npm run fonts` with Python, fonttools, brotli and the variable files `NotoSansTC-VF.ttf` and `NotoSerifTC-VF.ttf`. Set `NOTO_TC_DIR` to their directory outside the default Windows fonts folder. Build again to pick up the refreshed subsets. The optional `npm run cv -- --compact --cv-only` uses fonttools and brotli with the bundled web fonts to produce small, searchable PDFs.
 - **Contact details.** `npm run contact` creates both shareable prints. This optional command needs Python with OpenCV and NumPy, plus a local Chrome. Both QR codes are created offline. The script reads each code back from the exported image at four widths. Run it after regenerating the train landscape or medal badge, too. The `#card` view also offers a vCard with the approved addresses. To change its fields, review the `Kuan-Ting-Lu.vcf` block in `scripts/build.ts` and the readback checks in `tests/check.ts`.
 - **Scenery.** `npm run crossing` draws the river, the two-car tram and the foreground branches. The painting under the Geneva animation has a fixed crop and 2172 × 724 coordinate system. If the painting changes, check the fountain and shore coordinates in `src/browser/lake.ts`.
-- **Music.** `npm run music` typesets the printable score from the same notes as the piano. `npm run window-score` renders the separate 42-second tram arrangement using Chrome and FFmpeg. Keep the route timer, soundtrack length and captions aligned. Preview both pieces before committing.
+- **Music.** `npm run music` typesets the printable score from the same notes as the piano. `npm run window-score` renders three 42-second tram arrangements using Chrome and FFmpeg. The first arrangement includes both synthetic readings of 我要買票. The sound is opt-in. Keep the soundtrack aligned with the radio using `src/tram/broadcast.ts`. Preview both pieces before committing.
+- **Film editor.** After modifying `src/cinema/shots.ts`, regenerate the stills with `npm run negatives`. The three source scenes are drawn in the browser. Video export depends on the browser’s available encoders.
 - **Photography.** Use approved copies with private metadata removed. Give new photographs meaningful descriptions in both languages and check their crops on phones. The medal badge is a small rendering of the actual photograph `geneva-gold.jpg`. After changing it, adjust the crop in `scripts/cards.ts`, regenerate social cards and inspect the full photograph in both viewers.
 - **Studio.** Both sky paintings use the same object positions. Keep the controls in `src/styles/window.css` and ink overlays aligned. After changing model geometry, run `npm run art -- --models` for the studio stills, or `npm run art` to include the robot study and generated covers. Check the stills with WebGL off.
 - **Film.** After a build, `npm run film` makes a storyboard in `.review/film/`. Run `npm run film -- --render` with FFmpeg on PATH for the full film. Inspect the sound, cuts, titles and links before copying only `studio.mp4`, `studio.jpg` and `chapters.jpg` from that folder to `public/media/`. The build generates both WebVTT tracks. The separate recorded shift uses `shift.mp4`, `shift-en.vtt`, `shift-zh.vtt` and `shiftChapters` in the factory content module.
@@ -115,7 +95,7 @@ Static tests check every local route, file reference, public contact, CV signatu
 
 Only commit public material. Review staged files and any changes to binary files. Verify photo metadata and check screenshots, PDFs, filenames and recording frames for private details. Keep personal records, unpublished research, private drawings, developer configuration and recordings made by visitors out of the repository.
 
-Push reviewed commits to `main` in `FantasyXV/fantasyxv.github.io`. **Actions → Publish portfolio** builds on Node 22, runs the static and model tests and deploys `dist/`. A pure README change also triggers the workflow. The local browser suite runs separately. Check the live English and Chinese pages, videos and both PDF downloads after publication. For a rollback, revert the relevant commit and push the revert.
+Push reviewed commits to `main` in `FantasyXV/fantasyxv.github.io`. **Actions → Publish portfolio** builds on Node 22, runs the static and model tests and deploys `dist/`. A pure README change also triggers the workflow. The local browser suite runs separately. It uses synthetic microphone input and tests a denied permission, silence, interruption and replay. Check the live English and Chinese pages, videos and both PDF downloads after publication. For a rollback, revert the relevant commit and push the revert.
 
 For a new setup, choose **Settings → Pages → GitHub Actions**. The repository includes the [Pages workflow](.github/workflows/). See [GitHub’s workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
@@ -125,21 +105,44 @@ To move to a custom domain, verify domain ownership, save it in Pages settings a
 
 | Experience | Source and scope |
 | --- | --- |
-| [Taipei Loop](https://fantasyxv.github.io/tram/) | Five miniature experiments, an optional ride, camera controls and a ticket. A shared route encodes a choice per stop, the lighting and the current destination. The browser can display the same experiments with still images. |
-| [Mandarin](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#demo) | A browser pitch exercise with optional local microphone input. The [listening exercise](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#listen) needs only playback. The decoder paths illustrate the idea with sample weights. The transcript scores and spectrograms come from the [NTPU report](https://www.csie.ntpu.edu.tw/uploads/file/f1_202506041557593346.pdf). |
+| [Mandarin](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#demo) | Hear how a one-sound edit changes the pinyin, inspect frame timing, repair a spelling and compare the letter and syllable recognizers. See the model notes below. |
 | [Production line](https://fantasyxv.github.io/projects/digital-twin-factory/#demo) | Layout, playback, timing, run sheets and CSV use one schedule. The reference line always runs the same batch size. Select a row on the run sheet to jump to its first wait or its admission time. The separate [32-second recording](https://fantasyxv.github.io/projects/digital-twin-factory/#film) shows the desktop simulator running a fictional shift. |
 | [Robot](https://fantasyxv.github.io/research/#demo) | A geometric illustration of two stopping decisions. The demo uses the known position of the block. The [angle plot](https://fantasyxv.github.io/research/#method) and the CSV use that same geometry at 91 angles. The research model and unpublished results remain private. |
 | [Layout](https://fantasyxv.github.io/projects/factory-layout/#demo) | Fixed rules, a fictional room, editable machines, cart clearance and a browser-generated DXF in millimetres. |
 | [AI Town](https://fantasyxv.github.io/projects/ai-town/#demo) | A scripted three-day story. The separate retention figures describe a local playtest with a test dialogue service. |
-| [Side projects](https://fantasyxv.github.io/#experiments) | Individual links open the [lens](https://fantasyxv.github.io/#fisheye), [PiGuardian](https://fantasyxv.github.io/#piguardian), [work instructions](https://fantasyxv.github.io/#esop) or [delivery routes](https://fantasyxv.github.io/#routes). The route viewer follows the recorded benchmark paths and recalculates arrival times when the visitor delays a truck. |
-| [Go](https://fantasyxv.github.io/#about) and [piano](https://fantasyxv.github.io/#piano) | Four original capture problems with replay, a 37-key instrument and MIDI export. The instrument records key presses in the page. The [interactive score](https://fantasyxv.github.io/#score) for *Taipei in Four Tones* was created for this site. |
+| [Work instructions](https://fantasyxv.github.io/projects/work-instructions/#demo) | Compare lamp components with their source rows. Review and print a fictional instruction sheet. |
+| [Lot ledger](https://fantasyxv.github.io/projects/ledger/#demo) | Change the lots closed by a sale. The fictional transaction ledger and CSV share the same arithmetic. |
+| [Fieldnotes](https://fantasyxv.github.io/projects/fieldnotes/#demo) | Check the claims in a fictional news story against the original passages and revisions. The demo uses local documents. |
+| [Hikari](https://fantasyxv.github.io/projects/hikari/#demo) | Simulate approval, interruption and recovery. The example leaves a receipt without sending any messages. |
+| [AI Video Studio](https://fantasyxv.github.io/projects/video-studio/#demo) | Edit three original animated scenes, trim shots, change their order and save a cut. The site uses WebCodecs with Mediabunny for MP4 or WebM when supported. A still image is also available. |
+| [Handwritten digits](https://fantasyxv.github.io/projects/digits/#demo) | Draw, classify, correct and compare. A fresh 784 → 128 → 10 network trained with NumPy runs locally. The [training script](scripts/mnist.py) accepts a separate MNIST archive. The deployed quantized weights scored 9,871/10,000 on the MNIST test set. The visitor’s drawings are a separate task. |
+| [PiGuardian](https://fantasyxv.github.io/projects/piguardian/#demo) | A hardware photograph and an interactive simulation of the alert logic. The visitor’s camera is never accessed. |
+| [LLM memory](https://fantasyxv.github.io/projects/memory-benchmark/#demo) | Review an invented exchange under two grading rules. The reported aggregates cover 30 scenarios, two languages, two runs and five models. |
+| [Relative DPASA](https://fantasyxv.github.io/projects/relative-dpasa/#demo) | Translate an objective and its starting points together. The visual experiment is separate from the benchmark results with Yen-Cheng Liao in the [project repository](https://github.com/FantasyXV/Relative-DPASA). |
+| [Delivery windows](https://fantasyxv.github.io/projects/delivery/#demo) | Examine a 100-customer route plan, try delays, and run a bounded search on the page. |
+| [Sketchbook](https://fantasyxv.github.io/#experiments) | Individual links open the [lens](https://fantasyxv.github.io/#fisheye), [PiGuardian](https://fantasyxv.github.io/#piguardian), [work instructions](https://fantasyxv.github.io/#esop) or [delivery routes](https://fantasyxv.github.io/#routes). The route viewer follows the recorded benchmark paths and recalculates arrival times when the visitor delays a truck. |
+| [Go](https://fantasyxv.github.io/#about) and [piano](https://fantasyxv.github.io/#piano) | Four original capture problems with replay, a 37-key instrument and MIDI export. The instrument records key presses in the page. The [interactive score](https://fantasyxv.github.io/#score) for *Taipei at Dusk* was created for this site. |
 
-The factory, layout, placement and town pages can copy examples as links. Keep their URL parsers limited to valid editor choices. Test them alongside the language switch and include malformed input in `tests/continuity.ts`. Microphone input, audio recordings and custom text stay out of these links.
+Project links can carry a selected example and, where supported, the visitor’s edits. Keep their URL parsers limited to valid editor choices. Test them alongside the language switch and include malformed input in `tests/continuity.ts`. Microphone input, audio recordings and custom text stay out of these links.
+
+### Speech model notes
+
+[Chinese Pronunciation Master](https://fantasyxv.github.io/projects/chinese-pronunciation-master/) distinguishes three experiences.
+
+1. **Recognition replay.** The clips use synthetic Mandarin from [Kokoro 82M v1.1 zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). The two trained speech recognizers ran offline. `content/ctc.ts` stores frame alignments. `content/recognition-runs.ts` and `content/ranks.ts` store hypotheses and scores. The browser can recompute context rankings, compare two paths, or show the whole list of valid readings. A higher context score can select the wrong word. The original report describes the full tutor, including segmentation and beam search. Its [read-aloud results](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#evidence) are separate from these synthetic examples. No learner audio or original speech model weights are included.
+2. **[Say it in pinyin](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#practice).** This smaller browser exercise has four possible phrases. It compares mel-frequency cepstral coefficients using dynamic time warping against 96 synthetic references. A close tie or poor match can produce an uncertain result. It can mishear speech, particularly outside these four phrases. It does not measure accent quality. The four sample recordings use synthetic voices held out from the reference set. Microphone capture is opt-in, stops after six seconds and stays in memory in the current tab. Closing the exercise clears the take.
+3. **[Pitch practice](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#pitch).** Draw a pitch curve, try the optional microphone or play the [listening exercise](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#listen). The plots in the article and the comparison table come from the [NTPU report](https://www.csie.ntpu.edu.tw/uploads/file/f1_202506041557593346.pdf).
+
+The [buy or sell comparison](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#books) follows two synthetic takes from the same voice. Both trained pinyin systems produced `wo yao mai shu` twice. Text alone preferred 買 in both. The alignment model selected 买 and 卖 at the third position, and 说 at the fourth in both takes. The separate tone network returned 3 twice for `mai`. Characters on the page use traditional forms. The small lines are pitch measurements. The larger images show the first 26 of the 44 mel frames sent to the classifier.
+
+To redraw the spectrograms from the committed WAV files, run `npm run spectra`. Include the book pair with `npm run spectra -- --books` and a Python installation with librosa 0.10.2, NumPy and SoundFile. For an optional local rebuild of the four-phrase exercise, set `KOKORO_SOURCE` to a local copy of the [ONNX model](https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX/tree/6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3) with its tokenizer and voices. Run `python scripts/phrasebook.py`, then `npm run phrasebook`. It uses seed 604 on CPU with ONNX Runtime 1.22.0, NumPy 1.26.4, SciPy 1.14.1 and SoundFile 0.13.1. The intermediate recordings default to `.review/phrases/`. The build only needs the reviewed reference file and sample clips in `public/media/pinyin/`.
+
+### Media credits
 
 The Taipei scenes, project landscapes, lake, Go table and night skyline are illustrations created with OpenAI image generation. The ink drawings, interactive models and film are built in code. The Geneva medal and diploma, the booth award and the hardware are photographs. The individual New Taipei City commendation recognizes the team’s Geneva result.
 
 Grand piano samples come from the [Versilian Community Sample Library](https://versilian-studios.com/vcsl/) under CC0. [Sample notes](public/media/keys/CREDITS.txt) record the source version and conversions. The film and piano use the same score.
 
-The four spoken tones in `public/media/ma.mp3` come from [FourMandarinTones.ogg](https://commons.wikimedia.org/wiki/File:FourMandarinTones.ogg) by Wolfdog. The source was converted to 44.1 kHz mono MP3 at 96 kb/s with a 1 dB gain. The original and this audio adaptation are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Retain the credit in the audio, on the project page and in the homepage player. The drawn pitch guides and generated tones are separate teaching aids.
+The four spoken tones in `public/media/ma.mp3` come from [FourMandarinTones.ogg](https://commons.wikimedia.org/wiki/File:FourMandarinTones.ogg) by Wolfdog. The source was converted to 44.1 kHz mono MP3 at 96 kb/s with a 1 dB gain. The original and this audio adaptation are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Retain the credit in the audio and the pitch exercise. The drawn pitch guides and generated tones are separate teaching aids.
 
-Newsreader, Manrope and the Noto Traditional Chinese subsets are served locally. The build includes their licenses in `dist/fonts/` and the Three.js license in `dist/`.
+Newsreader, Manrope and the Noto Traditional Chinese subsets are served locally. The build includes their licenses in `dist/fonts/` and the Three.js and Mediabunny license notices in `dist/`.

@@ -6,11 +6,13 @@ import type { Lang } from '../content/profile'
 import type { Project } from '../content/projects'
 import { factoryEssay } from './cases/factory'
 import { voiceLab } from './voice/markup'
+import { recognition } from './voice/recognition'
 import { willowTown } from './town/markup'
 import { planEditor } from './plan/markup'
 import { lineEditor } from './line/markup'
 
-import { next, cover } from './cases/cover'
+import { next } from './onward'
+import { cover } from './cases/cover'
 export { researchPage } from './cases/research'
 
 function writtenStory(l: Lang, p: Project) {
@@ -29,11 +31,13 @@ function writtenStory(l: Lang, p: Project) {
 }
 
 export function article(l: Lang, p: Project) {
-  const demo = p.demo && { line: lineEditor, tones: voiceLab, plan: planEditor, memory: willowTown }[p.demo]
+  const demo =
+    p.demo && { line: lineEditor, tones: recognition, plan: planEditor, memory: willowTown }[p.demo]
   const story =
     p.demo && { line: factoryEssay, tones: speechEssay, plan: layoutEssay, memory: townEssay }[p.demo]
   return `<article class="article">${cover(l, p)}
   ${demo ? `<div class="wrap">${demo(l)}</div>` : ''}
   <div id="making" class="paper"><div class="wrap">${story ? story(l, p) : writtenStory(l, p)}</div></div>
+  ${p.demo === 'tones' ? `<div class="wrap">${voiceLab(l)}</div>` : ''}
   ${next(l, p.slug)}</article>`
 }

@@ -1,18 +1,18 @@
 import { bi } from './profile'
 
-// Cut on the bar lines in Taipei in Four Tones. The player and the offline
+// Cut on the bar lines in Taipei at Dusk. The player and the offline
 // renderer share one timeline. Use absolute local links to allow deep links.
 export const length = 20
 export const scenes = [
   {
     at: 0,
-    still: 2.48,
+    still: 3.7,
     link: 'projects/chinese-pronunciation-master/#demo',
     heading: bi('Chinese Pronunciation Master', '中文語音大師'),
-    action: bi('Trace a tone', '試畫聲調'),
+    action: bi('Try pinyin', '試試拼音'),
     caption: bi(
-      'A studio mic assembles as mā, má, mǎ and mà rise and fall.',
-      '麥克風組裝成形，媽、麻、馬、罵的聲調依次出現。',
+      '“I want to buy a ticket.” Listen for biao, then piao.',
+      '「我要買票」。最後一個音由 biao 變成 piao。',
     ),
   },
   {
@@ -65,7 +65,7 @@ export const scenes = [
     at: 17.302,
     still: 18.22,
     link: '#piano',
-    heading: bi('Taipei in Four Tones', '臺北四聲'),
+    heading: bi('Taipei at Dusk', '暮色臺北'),
     action: bi('Play piano', '彈鋼琴'),
     caption: bi('The last piano notes light up the Taipei skyline.', '最後幾個琴音點亮臺北的天際線。'),
   },

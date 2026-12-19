@@ -6,7 +6,8 @@ import { icon, switchLang } from '../html'
 export function translateDemo(query: () => string) {
   for (const language of document.querySelectorAll<HTMLAnchorElement>('.language,[data-other]'))
     language.addEventListener('click', () => {
-      language.search = language.hash === '#demo' ? query() : ''
+      // The project may already be carrying a setting across chapters.
+      if (language.hash === '#demo' || language.search) language.search = query()
     })
 }
 

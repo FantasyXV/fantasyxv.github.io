@@ -2,11 +2,9 @@ import type { Lang } from '../../content/profile'
 import { tones } from '../../content/demos'
 import { pitchWave } from './wave'
 import { icon, switchLang } from '../html'
-import { startDecoder } from './decoder'
+import { replay } from './replay'
 import { player, waveform } from './player'
-import { monitor } from './monitor'
 import { listenRound } from './listening'
-import { translateDemo } from '../browser/demo-link'
 import { listen, seconds } from './microphone'
 import { trace } from './pitch'
 import { abscissa, brush, ceiling, curve, floor, guide, ordinate, stroke } from './plot'
@@ -102,7 +100,6 @@ export function startVoice(root: HTMLElement, l: Lang) {
   function silenceMic() {
     if (recording) reset()
   }
-  monitor(l, voice, silenceMic)
   listenRound(l, voice, silenceMic)
   choose.forEach(
     (button, i) =>
@@ -306,7 +303,13 @@ export function startVoice(root: HTMLElement, l: Lang) {
   for (const button of choose) button.disabled = false
   const tone = new URLSearchParams(location.search).get('tone')
   if (tone && /^[1-4]$/.test(tone)) choose[Number(tone) - 1].click()
-  translateDemo(() => '?tone=' + (selected + 1))
   get('.voice-actions').hidden = false
-  startDecoder(document.querySelector<HTMLElement>('.decoder')!, l)
+  replay(
+    l,
+    () => {
+      voice.stop()
+      silenceMic()
+    },
+    () => selected + 1,
+  )
 }

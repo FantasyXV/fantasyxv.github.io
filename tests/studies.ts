@@ -1,0 +1,164 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { byRank, functions, ranks } from '../content/ranks'
+import { studios } from '../content/studios'
+import { check, example } from '../src/benchmark/score'
+import { cutLink, opening, frameAt, restoreCut, runtime } from '../src/cinema/edit'
+import { dispatch } from '../src/delivery/limits'
+import { size, generations, swarm } from '../src/delivery/optimize'
+import { clients, report, original, capacity } from '../src/delivery/schedule'
+import { examples, raster } from '../src/digits/ink'
+import { correct, decode, readDigit } from '../src/digits/network'
+import { confusion } from '../src/digits/scorecard'
+import { finding } from '../src/fieldnotes/edition'
+import { authorize, deliver, run } from '../src/hikari/run'
+import { observe, pose } from '../src/piguardian/response'
+import { targets } from '../src/search/moves'
+import { align, seeds } from '../src/search/plates'
+import { schedule } from '../src/tram/route'
+import { stillsFor, lines } from '../src/tram/lines'
+
+for (const line of lines)
+  for (const l of ['en', 'zh'] as const) {
+    const stops = schedule(l, line)
+    assert.equal(stops.length, 5)
+    assert.equal(new Set(stops.map((s) => s.id)).size, stops.length)
+    const stills = 'dist' + stillsFor(line)
+    for (const s of stops) {
+      assert.ok(existsSync(stills + 'view-' + s.id + '.webp'))
+      const project = studios.find((p) => p.id === s.id)
+      assert.equal(s.options.length, s.choices.length)
+      s.choices.forEach((choice, i) => {
+        assert.ok(choice.label && choice.text && choice.mark)
+        assert.ok(existsSync(stills + s.id + '-' + i + '.webp'))
+        if (project) assert.equal(new URLSearchParams(choice.query).get(project.parameter), project.values[i])
+      })
+    }
+  }
+for (const first of [0, 1, 2]) {
+  const cut = opening(first)
+  cut[1] = { ...cut[1], start: 3, end: 38, close: true }
+  assert.equal(runtime(cut), 119)
+  assert.equal(frameAt(cut, 42).i, 1)
+  assert.equal(frameAt(cut, 120).u, 1)
+  const key = new URLSearchParams(cutLink(cut, true)).get('cut')!
+  assert.deepEqual(restoreCut(key, first), cut)
+  assert.equal(restoreCut(key, (first + 1) % 3), null)
+  assert.equal(restoreCut(key.replace('0338', '0333') + '.', first), null)
+  assert.equal(restoreCut(key.replace('0338', '0339').replace('0042', '3942'), first), null)
+}
+for (const correction of [false, true])
+  for (const l of ['en', 'zh'] as const) {
+    assert.deepEqual(
+      [0, 1, 2].map((i) => finding(l, i, correction).v),
+      [0, correction ? 1 : 0, 2],
+    )
+  }
+for (const id of [1, 3]) {
+  const held = run(id)
+  assert.equal(held.receipt, null)
+  assert.equal(deliver(held).receipt, null)
+  const done = authorize(held)
+  assert.deepEqual(done.receipt, held.note)
+  assert.equal(deliver(done).event, 'already')
+}
+const unconfirmed = run(4)
+assert.equal(unconfirmed.confirmed, false)
+assert.ok(unconfirmed.receipt)
+const recovered = deliver(unconfirmed)
+assert.equal(recovered.event, 'found')
+assert.equal(recovered.receipt, unconfirmed.receipt)
+assert.equal(deliver(recovered).event, 'already')
+
+assert.deepEqual(
+  [0, 1, 2].map((i) => check(example(i)).strict),
+  [false, false, true],
+)
+for (const renewed of [true, false])
+  for (const day of [0, 1])
+    for (const citation of [0, 1, 2, 3])
+      for (const status of [0, 1, 2]) {
+        const s = check({ day, status, renewed, citation })
+        assert.equal(s.answer, renewed ? day === 1 : day === 0)
+        assert.equal(s.strict, s.answer && status === 0 && citation === (renewed ? 2 : 0))
+      }
+for (let tick = 0; tick <= 80; tick++) {
+  const visitor = observe(1, tick, false)
+  assert.equal(visitor.mail, tick >= 10)
+  assert.equal(visitor.led, tick >= 10 && tick < 60)
+  assert.equal(observe(2, tick, false).detected, false)
+  assert.equal(observe(0, tick, false).greeting, tick >= 10)
+  assert.equal(observe(1, tick, true).mail, false)
+  assert.equal(observe(0, tick, true).led, visitor.led)
+  for (let j = 0; j < 10; j++)
+    assert.ok(pose(observe(0, tick + j / 10, false).x).legs.every((d) => !d.includes('NaN')))
+}
+assert.equal(
+  confusion.flat().reduce((a, b) => a + b, 0),
+  10000,
+)
+assert.equal(
+  confusion.reduce((a, row, i) => a + row[i], 0),
+  9871,
+)
+const model = decode(Uint8Array.from(readFileSync('dist/models/digits.bin')).buffer)
+assert.throws(() => decode(new ArrayBuffer(102740)))
+for (const [i, pen] of examples.entries()) {
+  const input = raster(pen)
+  const guess = readDigit(model, input)
+  assert.equal(guess.guess, [2, 4, 8][i])
+  assert.ok(Math.abs(guess.scores.reduce((a, b) => a + b, 0) - 1) < 1e-7)
+  const copy = correct(model, guess, 9)
+  const after = readDigit(copy, input)
+  // One update raises the chosen score. A very confident 2 stays a 2.
+  assert.ok(after.scores[9] > guess.scores[9])
+  assert.equal(after.guess, [2, 9, 9][i])
+  assert.equal(readDigit(model, input).guess, guess.guess)
+}
+for (const d of [0, 1]) {
+  assert.equal(ranks[d].length, functions.length)
+  for (const row of ranks[d])
+    assert.equal(
+      row.reduce((a, b) => a + b),
+      36,
+    )
+  const mean = byRank(d, -1)
+  assert.equal(mean[1].name, 'R-DPASA')
+  assert.equal(mean[1].value.toFixed(2), ['2.38', '2.21'][d])
+  assert.equal(mean[5].index, 5)
+}
+for (const seed of seeds)
+  for (const target of targets) {
+    const shifted = align(target, 'relative', seed)
+    assert.ok(shifted.fits.every((n) => n === 12))
+    const control = align(target, 'original', seed)
+    if (target[0] !== 0) assert.ok(control.fits.some((n) => n !== 12))
+  }
+for (let delay = 0; delay <= 45; delay++) {
+  const checks = report(original, delay)
+  assert.equal(checks.distance.toFixed(2), '828.94')
+  for (const [i, truck] of checks.trucks.entries()) {
+    const lightweight = dispatch(i, delay)
+    assert.equal(truck.missed, lightweight.missed)
+    assert.equal(truck.returned, lightweight.returned)
+  }
+}
+assert.equal(size * (generations + 1), 20040)
+const expected = clients.map((_, i) => i).slice(1)
+let previous = Infinity
+for (const snapshot of swarm(1, 1001)) {
+  if (!snapshot.changed) continue
+  const { distance, missed, returns, trucks } = report(snapshot.routes, 1)
+  assert.ok(distance < previous)
+  assert.ok(Math.abs(distance - snapshot.distance) < 1e-7)
+  assert.equal(missed, 0)
+  assert.equal(returns, 0)
+  assert.ok(trucks.every((t) => t.load <= capacity))
+  assert.deepEqual(
+    snapshot.routes.flat().sort((a, b) => a - b),
+    expected,
+  )
+  previous = distance
+}
+assert.equal(previous.toFixed(2), '850.57')
+console.log('Project stops, editing, model, scoring and schedule checks passed.')

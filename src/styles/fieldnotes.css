@@ -1,0 +1,280 @@
+.broadsheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s7) var(--margin);
+  align-items: start;
+  border-top: var(--outline);
+  padding-top: var(--margin);
+}
+.newsprint {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  text-align: center;
+  background-color: var(--sheet);
+  color: var(--print);
+  padding: var(--s5) var(--s7) var(--s7);
+  box-shadow:
+    0 3px #b2b7b0,
+    0 5px var(--sheet),
+    0 6px var(--pencil),
+    0 8px var(--sheet);
+}
+.newsprint:before {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 47%, #e7e4dc 49.5%, #fcfaf1 50%, transparent 52%),
+    repeating-linear-gradient(29deg, transparent 0 3px, #23384507 3px 4px);
+}
+.news-slug,
+.news-headline,
+.wire-desk > div,
+.bulletin-time,
+.bulletin-time button,
+.wire [data-redline] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+.news-slug {
+  border-block: 1px solid var(--print);
+  padding: var(--s1) 0;
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  position: relative;
+}
+.news-slug b {
+  position: absolute;
+  left: 50%;
+  color: var(--copper);
+  margin-left: -0.5em;
+}
+.news-mast {
+  font: var(--bold) 13.55cqw/1 var(--book);
+  letter-spacing: -0.061em;
+  padding-top: 0.2em;
+}
+.news-mast:lang(zh-Hant) {
+  letter-spacing: 0.19em;
+  line-height: 1.2;
+  padding-left: 0.19em;
+  padding-block: 0.16em;
+}
+.ferry-cut {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: var(--s2) auto;
+  border-block: 3px double var(--print);
+}
+.newsprint h3 {
+  font: var(--medium) 8.7cqw/1.15 var(--book);
+  letter-spacing: var(--book-heading);
+  margin: var(--s4) auto var(--s2);
+}
+.news-headline {
+  justify-content: space-evenly;
+  gap: 0;
+}
+.news-headline button {
+  font-size: clamp(var(--body), 4cqw, 1.45rem);
+  font-weight: var(--bold);
+  min-height: var(--hit);
+  padding: var(--s2) 1.8cqw;
+  border-radius: 2px;
+  color: var(--processing);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.news-headline button[aria-pressed='true'] {
+  background: var(--processing);
+  color: var(--sheet);
+  text-decoration: none;
+}
+.news-headline button:hover {
+  color: var(--copper);
+  background: var(--pin-print);
+}
+.news-headline button:focus-visible {
+  outline-color: var(--copper);
+}
+.wire h3 {
+  font: var(--medium) var(--subhead)/1.15 var(--book);
+  letter-spacing: var(--book-heading);
+}
+.wire {
+  padding-top: var(--s2);
+}
+.bulletin-time {
+  gap: 0;
+  margin-top: var(--s4);
+  border-block: var(--outline);
+}
+.bulletin-time button {
+  flex: 1;
+  justify-content: center;
+  padding: var(--s3) var(--s2);
+  color: var(--ink-3);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  border-bottom: 3px solid transparent;
+  min-height: var(--s10);
+}
+.bulletin-time button[aria-pressed='true'] {
+  color: var(--stripe);
+  border-color: currentColor;
+}
+.bulletin-time button:hover,
+.wire [data-redline]:hover {
+  color: var(--active);
+}
+.wire blockquote {
+  margin: var(--s6) 0;
+  min-height: 4.6em;
+  font: var(--medium) var(--title)/1.52 var(--book);
+  letter-spacing: var(--gentle);
+  text-wrap: pretty;
+}
+.wire mark {
+  animation: underline-news var(--sweep) var(--ease);
+  background: var(--stripe);
+  color: var(--station-ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.wire-desk {
+  padding-top: var(--s5);
+  border-top: var(--outline);
+}
+.wire-desk > div {
+  justify-content: flex-start;
+  font-weight: var(--bold);
+  flex-wrap: wrap;
+}
+.wire-desk p {
+  margin-block: var(--s3);
+  min-height: 3.3em;
+  color: var(--ink-2);
+}
+.wire-desk span {
+  color: var(--stripe);
+  padding: var(--s1) var(--s3);
+  font-size: var(--sm);
+  border: 2px solid currentColor;
+  transform: rotate(-2deg);
+}
+.wire-desk span[data-proof='1'] {
+  color: var(--red);
+}
+.wire-desk span[data-proof='2'] {
+  color: var(--warning);
+}
+.wire [data-redline] {
+  color: var(--stripe);
+  min-height: var(--hit);
+  font-weight: var(--bold);
+}
+.wire [data-redline][aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.wire-copy {
+  border-left: 3px solid var(--stripe);
+  margin-top: var(--s2);
+  padding-left: var(--s4);
+}
+.wire-copy b {
+  font-size: var(--sm);
+  color: var(--stripe);
+}
+.news-trail > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s4);
+  border-top: var(--outline);
+  padding-block: var(--s5);
+}
+.news-trail > div > span {
+  font: var(--medium) var(--title)/1.2 var(--book);
+  letter-spacing: var(--book-heading);
+  color: var(--accent);
+}
+.news-trail h3 {
+  font-size: var(--story);
+  font-weight: var(--bold);
+}
+.news-trail p {
+  margin-top: var(--s2);
+  color: var(--ink-2);
+}
+@media (max-width: 1060px) {
+  .newsprint {
+    padding: var(--s4) var(--s5);
+  }
+  .wire h3 {
+    font-size: var(--title);
+  }
+  .wire {
+    padding: 0;
+  }
+  .wire blockquote {
+    font-size: var(--story);
+    margin: var(--s4) 0;
+  }
+  .wire-desk {
+    padding-top: var(--s3);
+  }
+  .bulletin-time {
+    margin-top: var(--s2);
+  }
+  .bulletin-time button {
+    min-height: var(--hit);
+    padding: var(--s2);
+    gap: var(--s2);
+  }
+}
+@media (max-width: 760px) {
+  .broadsheet {
+    grid-template-columns: 1fr;
+    max-width: 34rem;
+    margin: auto;
+  }
+  .newsprint {
+    padding: var(--s3) var(--s4);
+  }
+  .newsprint h3 {
+    margin-top: var(--s2);
+  }
+  .news-slug {
+    font-size: var(--xs);
+  }
+  .news-headline button {
+    font-size: clamp(var(--sm), 4.45cqw, 1rem);
+  }
+  .wire-desk p {
+    min-height: 0;
+  }
+  .news-mast {
+    padding-top: 0.16em;
+  }
+}
+@media (max-width: 365px) {
+  .newsprint {
+    padding-inline: var(--s3);
+  }
+  .news-headline button {
+    padding-inline: var(--s1);
+  }
+  .bulletin-time button {
+    gap: var(--s1);
+    font-size: var(--xs);
+  }
+}
+@keyframes underline-news {
+  from {
+    background-color: var(--warning);
+  }
+}

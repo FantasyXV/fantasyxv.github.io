@@ -106,7 +106,7 @@ export async function tryPiano(p: Page, url: string) {
     assert.match((await p.locator('[data-tune="1"]').getAttribute('aria-label'))!, /小節/)
     assert.equal(
       await p.locator('.manuscript [download]').getAttribute('href'),
-      '/documents/Taipei-in-Four-Tones.pdf',
+      '/documents/Taipei-at-Dusk.pdf',
     )
     await play.click()
     await p.locator('.keys .sounding').first().waitFor()

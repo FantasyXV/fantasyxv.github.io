@@ -1,4 +1,7 @@
 import { profile, type Lang } from '../content/profile'
+import { lines, routes, pathFor, stillsFor } from './tram/lines'
+import { station } from './onward'
+import { studios, harborProjects, mountainProjects } from '../content/studios'
 import { work } from '../content/projects'
 import { esc, icon, pdf, root, switchLang, url } from './html'
 
@@ -8,51 +11,121 @@ export function guide(l: Lang, path: string, html: string) {
   const t = switchLang(l)
   const home = root(l)
   const other = root(l === 'en' ? 'zh' : 'en')
-  const page = work.find((w) => url(l, w.slug) === home + path)
+  const page = [...work, ...studios].find((w) => url(l, w.slug) === home + path)
   const name = page?.title[l] ?? profile.name[l]
+  const concise: Record<string, string> = {
+    'chinese-pronunciation-master': t('Mandarin tutor', '中文語音大師'),
+    'digital-twin-factory': t('Digital twin', '數位分身工廠'),
+    research: t('Robot research', '機器人研究'),
+    'factory-layout': t('Factory layout', '工廠配置'),
+    'work-instructions': t('Instructions', '作業指導書'),
+    digits: t('Digit reader', '手寫數字辨識'),
+    'memory-benchmark': t('LLM memory', '模型記憶'),
+    delivery: t('Delivery routes', '限時配送'),
+    piguardian: 'PiGuardian',
+  }
+  const brief = page && concise[page.slug] !== name ? concise[page.slug] : undefined
   const guideName = t('Browse projects', '瀏覽作品')
   const groups = path
     ? [
-        ['demo', t('Experiment', '互動實驗')],
+        [
+          'demo',
+          page?.slug === 'chinese-pronunciation-master'
+            ? t('Pinyin', '拼音辨識')
+            : t('Experiment', '互動實驗'),
+        ],
         ['making', t('Process', '開發過程')],
         ['timeline', t('Timing', '時序分析')],
         ['evidence', t('Results', '實驗結果')],
         ['exhibition', t('Geneva', '日內瓦')],
+        ['pitch', t('Bonus pitch lab', '延伸練習')],
         ['method', t('Method', '研究方法')],
         ['outputs', t('Outputs', '研究成果')],
         ['education', t('Education', '學歷')],
       ]
     : [
         ['projects', t('Work', '作品')],
-        ['crossing', t('Taipei Loop', '小環線')],
-        ['experiments', t('Side projects', '其他實作')],
+        ['crossing', t('Tram', '電車')],
+        ['harbor', t('Tools', '工具')],
+        ['mountain', t('Experiments', '實驗')],
+        ['experiments', t('Sketchbook', '手札')],
         ['recognition', t('Recognition', '獲獎')],
         ['about', t('About', '關於我')],
       ]
   const contents = groups
     .filter(([id]) => html.includes('id="' + id + '"'))
-    .map(([id, label]) => `<a href="#${id}">${label}</a>`)
+    .map(
+      ([id, label]) =>
+        `<a href="#${id}">${label}</a>${id === 'projects' ? `<a href="${url(l, 'research')}">${t('Research', '研究')} ${icon('external')}</a>` : ''}`,
+    )
     .join('')
   const verbs: Record<string, string> = {
-    'chinese-pronunciation-master': t('Speak', '練習'),
+    'chinese-pronunciation-master': t('Decode', '解碼'),
     'digital-twin-factory': t('Edit', '編輯'),
     research: t('Test', '測試'),
     'factory-layout': t('Draw', '繪圖'),
     'ai-town': t('Visit', '拜訪'),
+    'work-instructions': t('Review', '核對'),
+    ledger: t('Balance', '試算'),
+    fieldnotes: t('Verify', '查核'),
+    hikari: t('Inspect', '查看'),
+    'video-studio': t('Cut', '剪輯'),
+    digits: t('Draw', '手寫'),
+    piguardian: t('Try', '模擬'),
+    'memory-benchmark': t('Score', '評分'),
+    'relative-dpasa': t('Compare', '比較'),
+    delivery: t('Route', '配送'),
   }
-  const chapters = work
-    .map((w, i) => {
-      const href = url(l, w.slug)
-      const current = page === w
-      const verb = verbs[w.slug] ?? t('Try', '試玩')
-      const n = String(i + 1).padStart(2, '0')
-      return `<li data-preview="/images/${w.art}.webp">
+  const groupsByLine = { taipei: work, harbor: harborProjects, mountain: mountainProjects }
+  const shelves = {
+    taipei: t('Featured', '精選'),
+    harbor: t('Tools', '工具'),
+    mountain: t('Experiments', '實驗'),
+  }
+  const tour = [
+    t(
+      'Follow a sound from pinyin to Chinese. Rewind a factory shift. Meet the neighbors in AI Town.',
+      '從聽見的拼音找出中文，讓工廠倒帶，或到 AI 小鎮見見鄰居。',
+    ),
+    t(
+      'Follow the waterfront from a lamp workshop to a cinema where you can edit the film.',
+      '沿著港邊從燈具工坊一路到戲院，動手剪出一段小短片。',
+    ),
+    t(
+      'Ride up to the observatory. Draw a digit, test a model’s memory and follow ten delivery routes.',
+      '搭到山頂天文臺，手寫數字、考考模型記憶，再追蹤十條配送路線。',
+    ),
+  ]
+  const chapters = lines
+    .map((line, k) => {
+      const entries = groupsByLine[line]
+        .map((w, i) => {
+          const href = url(l, w.slug)
+          const current = page === w
+          const verb = verbs[w.slug] ?? t('Try', '試玩')
+          const n = routes[line].code + String(i + 1).padStart(2, '0')
+          const art = 'art' in w ? '/images/' + w.art + '.webp' : station(w).view
+          const field = 'area' in w ? (w.preview?.field ?? w.area) : w.field
+          const highlight = 'area' in w ? (w.preview?.highlight ?? w.short) : w.short
+          return `<li data-preview="${art}">
       <a class="folio-name" href="${href}" ${current ? 'aria-current="page"' : ''}>
         <span class="mono">${n}</span> <span>${esc(w.title[l])}</span>
       </a>
-      ${w.preview ? `<a class="folio-demo" href="${current ? '' : href}#demo" aria-label="${verb} · ${esc(w.title[l])}">${icon('play')}${verb}</a>` : ''}
-      <template><span class="mono">${n} / ${esc((w.preview?.field ?? w.area)[l])}</span><p>${esc((w.preview?.highlight ?? w.short)[l])}</p></template>
+      ${!('area' in w) || w.preview ? `<a class="folio-demo" href="${current ? '' : href}#demo" aria-label="${verb} · ${esc(w.title[l])}">${icon('play')}${verb}</a>` : ''}
+      <template><span class="mono">${n} / ${esc(field[l])}</span><p>${esc(highlight[l])}</p></template>
     </li>`
+        })
+        .join('')
+      const scenic =
+        stillsFor(line) +
+        (line === 'taipei' ? 'street' : 'night-' + (line === 'harbor' ? 'studio' : 'dpasa')) +
+        '.webp'
+      return `<ol id="shelf-${line}" data-shelf="${line}"${k ? ' hidden' : ''}>${entries}
+       <li class="folio-line" data-preview="${scenic}">
+        <a href="${home + pathFor(line)}" class="folio-name" data-tram>${icon('tram')}<span>${routes[line].name[l]}</span> ${icon('arrow')}</a>
+        <template><span class="mono">${routes[line].name[l]}</span><p>${tour[k]}</p></template>
+       </li>
+     </ol>`
     })
     .join('')
   const cv = t('Download CV', '下載履歷')
@@ -60,7 +133,7 @@ export function guide(l: Lang, path: string, html: string) {
   return `<div hidden class="reading-line" role="navigation" aria-label="${t('On this page', '本頁章節')}">
    <div class="wrap">
      <a class="brand" href="${home}" aria-label="${profile.name[l]} · ${t('Home', '首頁')}"><img src="/favicon.svg" width="54" height="40" alt=""></a>
-     <button aria-haspopup="dialog" aria-label="${esc(name)} · ${guideName}" data-guide><span>${esc(name)}</span>${icon('chevron')}</button>
+     <button aria-haspopup="dialog" aria-label="${brief ? esc(brief) + ' · ' : ''}${esc(name)} · ${guideName}" data-guide><span>${esc(name)}</span>${brief ? `<span class="reader-brief">${esc(brief)}</span>` : ''}${icon('chevron')}</button>
      <div class="on-page">${contents}</div>
      <a href="${other + path}" data-other lang="${t('zh-Hant', 'en')}">${icon('globe')}${t('繁中', 'EN')}</a>
      <a class="reader-contact" href="#contact">${t('Contact', '聯絡')}${icon('external')}</a>
@@ -76,13 +149,13 @@ export function guide(l: Lang, path: string, html: string) {
        <a href="${home}">${icon('left')} ${profile.name[l]}</a>
        <button data-shut aria-label="${t('Close project menu', '關閉作品選單')}">${icon('close')}</button>
      </div>
-     <h2 id="directory-name">${menu}</h2>
-     <ol>${chapters}
-       <li class="folio-line" data-preview="/images/rail/street.webp">
-        <a href="${home}tram/" class="folio-name">${icon('tram')}<span>${t('Taipei Loop', '臺北小環線')}</span> ${icon('arrow')}</a>
-        <template><span class="mono">${t('Taipei Loop', '臺北小環線')}</span><p>${t('Ride a miniature tram through five of my projects.', '搭上模型電車，沿途試玩五件作品。')}</p></template>
-       </li>
-     </ol>
+     <div class="folio-title"><h2 id="directory-name">${menu}</h2>
+      <a href="${home}#index">${icon('list')}${t('All 15', '全部 15 件')}</a>
+     </div>
+     <div class="shelves" role="group" aria-label="${t('Choose a group of projects', '切換作品類別')}">
+      ${lines.map((line, k) => `<button aria-controls="shelf-${line}" aria-pressed="${!k}" data-section="${line}">${shelves[line]}</button>`).join('')}
+     </div>
+     ${chapters}
      <div class="folio-foot">
        <a href="${home}#recognition">${t('Recognition', '獲獎')}</a><a href="${home}#about">${t('About', '關於我')}</a>
        <a href="${home}#contact">${t('Contact', '聯絡')}</a>

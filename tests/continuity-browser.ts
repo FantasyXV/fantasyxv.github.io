@@ -5,7 +5,7 @@ import { root, url } from '../src/html'
 import { work } from '../content/projects'
 import { races } from '../src/tram/lab'
 import { stops } from '../src/tram/route'
-import { tones } from '../content/demos'
+import { phrases } from '../content/mandarin'
 import { journal } from '../src/town/memory'
 
 export async function tryContinuity(p: Page, base: string, l: Lang) {
@@ -19,7 +19,13 @@ export async function tryContinuity(p: Page, base: string, l: Lang) {
   const links = await find('.station .project-link').evaluateAll((nodes) =>
     nodes.map((el) => (el as HTMLAnchorElement).href),
   )
-  const encoded = ['?tone=4', '?line=' + races[2].setup, '?block=corners', '?plan=clear', '?journal=28-2-0-2']
+  const encoded = [
+    '?phrase=reading',
+    '?line=' + races[2].setup,
+    '?block=corners',
+    '?plan=clear',
+    '?journal=28-2-0-2',
+  ]
   assert.deepEqual(
     links,
     encoded.map((query, i) => path(i) + query + '#demo'),
@@ -27,9 +33,9 @@ export async function tryContinuity(p: Page, base: string, l: Lang) {
   for (let i = 0; i < stops.length; i++) {
     await p.goto(links[i])
     if (i === 0) {
-      await find('[data-tone="3"][aria-pressed=true]').waitFor()
-      assert.equal(await find('[data-han]').innerText(), tones[3].han)
-      await find('[data-tone="0"]').click()
+      await find('[data-phrase="reading"][aria-pressed=true]').waitFor()
+      assert.equal(await find('.phrase').innerText(), phrases[3].han)
+      await find('[data-phrase="ticket"]').click()
     } else if (i === 1) {
       await find('.batch-pace:visible').waitFor()
       assert.equal(parseFloat(await find('[data-duration]').innerText()), 13)
@@ -84,7 +90,7 @@ export async function tryContinuity(p: Page, base: string, l: Lang) {
     }
     await find('.language').click()
     await p.waitForURL(path(i, other) + '?*#demo')
-    if (i === 0) await find('[data-tone="0"][aria-pressed=true]').waitFor()
+    if (i === 0) await find('[data-phrase="ticket"][aria-pressed=true]').waitFor()
     if (i === 1) await find('.batch-pace:visible').waitFor()
     if (i >= 2) await find('[data-copy-demo]').waitFor()
     if (i === 2) assert.equal(await find('#move-angle').inputValue(), '-37')
@@ -96,6 +102,7 @@ export async function tryContinuity(p: Page, base: string, l: Lang) {
       )
   }
   for (const [i, key] of [
+    [0, 'phrase'],
     [2, 'block'],
     [3, 'plan'],
     [4, 'journal'],

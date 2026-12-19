@@ -1,19 +1,26 @@
 import { type Parts, pi, tau, arc, rail, brass, ink, shell, lamp, light, seeded } from './workshop.ts'
 
+import type { Line } from './district'
 const shadow = 0x141a29
 const rim = 0x63291b
 const timber = 0x983f25
 const slate = 0x575763
 
-export function plinth(p: Parts) {
+export function plinth(p: Parts, line: Line) {
   const rand = seeded(236)
+  const [band, ground, initial] =
+    line === 'harbor'
+      ? ([0x164765, 0x227d93, 'H'] as const)
+      : line === 'mountain'
+        ? ([0x1a493d, 0x354931, 'M'] as const)
+        : ([0x163341, 0x445347, 'KT'] as const)
   // Turned walnut base with inlaid brass and an enamel band.
   p.drum(0, -1.089, 0, 8.875, 0.233, rim, 1.028, 160)
   p.drum(0, -0.954, 0, 9.173, 0.095, brass, 1, 160)
   p.drum(0, -0.841, 0, 9.224, 0.135, timber, 0.993, 160)
   p.drum(0, -0.784, 0, 9.157, 0.073, rim, 0.99, 160)
   p.drum(0, -0.761, 0, 9.117, 0.044, brass, 1, 160)
-  p.drum(0, -0.518, 0, 9.067, 0.45, 0x163341, 1, 160)
+  p.drum(0, -0.518, 0, 9.067, 0.45, band, 1, 160)
   p.drum(0, -0.274, 0, 9.128, 0.05, brass, 1, 160)
   p.drum(0, -0.216, 0, 9.21, 0.077, timber, 1.012, 160)
   p.drum(0, -0.134, 0, 9.338, 0.103, rim, 1.005, 160)
@@ -46,7 +53,7 @@ export function plinth(p: Parts) {
   }
   p.drum(0, -0.018, 0, 7.836, 0.077, 0x484958, 1, 150)
   p.drum(0, 0.013, 0, 7.627, 0.045, 0x947c67, 1, 150)
-  p.drum(0, 0.028, 0, 7.314, 0.028, 0x445347, 1, 150)
+  p.drum(0, 0.028, 0, 7.314, 0.028, ground, 1, 150)
   for (let i = 0; i < 150; i++) {
     const curb = p.around((tau * i) / 150, 7.708)
     curb.box(0, 0.055, 0, 0.309, 0.136, 0.208, i % 5 === 0 ? 0xaca08d : 0x998b81)
@@ -65,7 +72,7 @@ export function plinth(p: Parts) {
     // Stone landing with the stop number in the woodwork.
     const badge = p.around(arc * i, 9.074, -0.512)
     badge.soft(0, 0, 0.047, 1.036, 0.431, 0.121, brass)
-    badge.sign(0, 0, 0.112, 0.944, 0.374, 'KT  0' + (i + 1), '#123444', '#ffd898')
+    badge.sign(0, 0, 0.112, 0.944, 0.374, initial + '  0' + (i + 1), '#123444', '#ffd898')
   }
 }
 

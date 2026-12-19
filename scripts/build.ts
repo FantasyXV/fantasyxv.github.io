@@ -1,3 +1,4 @@
+import { bank } from './branches'
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, cpSync, rmSync } from 'node:fs'
 import { build, transform } from 'esbuild'
 import { dirname } from 'node:path'
@@ -12,8 +13,12 @@ import { home } from '../src/home'
 import { guide } from '../src/guide'
 import { article, researchPage } from '../src/articles'
 import { research } from '../content/research'
+import { studios } from '../content/studios'
+import { chapters } from '../src/studies/registry'
+import { studyPage } from '../src/studies/page'
 import { projects } from '../content/projects'
 import { tram } from '../src/tram/markup'
+import { lines, pathFor } from '../src/tram/lines'
 import { title as tramTitle, description as tramSummary } from '../src/tram/route'
 
 function write(file: string, body: string) {
@@ -22,10 +27,17 @@ function write(file: string, body: string) {
 }
 rmSync('dist', { recursive: true, force: true })
 cpSync('public', 'dist', { recursive: true })
+// Keep the previously published score link working.
+copyFileSync('public/documents/Taipei-at-Dusk.pdf', 'dist/documents/Taipei-in-Four-Tones.pdf')
 const manrope = 'node_modules/@fontsource-variable/manrope'
 copyFileSync(manrope + '/files/manrope-latin-wght-normal.woff2', 'dist/fonts/manrope.woff2')
 copyFileSync(manrope + '/LICENSE', 'dist/fonts/manrope-LICENSE.txt')
 copyFileSync('node_modules/three/LICENSE', 'dist/three-LICENSE.txt')
+write(
+  'mediabunny-LICENSE.txt',
+  'Mediabunny 1.66.8 · MPL 2.0\nUnmodified source at https://www.npmjs.com/package/mediabunny/v/1.66.8\n\n' +
+    readFileSync('node_modules/mediabunny/LICENSE', 'utf8'),
+)
 write('images/junction.svg', junction())
 write('documents/stop-positions.csv', sweepCSV())
 write(
@@ -45,6 +57,8 @@ write(
   ].join('\r\n'),
 )
 write('images/rail/evening.svg', landscape())
+write('images/rail/harbor-bank.svg', bank(true))
+write('images/rail/mountain-bank.svg', bank(false))
 // The shell stays warm across chapters. Each project brings just its own
 // diagrams and controls, and the ride has its own full-page composition.
 const base = ['fonts', 'tokens', 'site']
@@ -56,6 +70,7 @@ const sheets: Record<string, string[]> = {
     'boarding',
     'fare',
     'river',
+    'branches',
     'gallery',
     'work',
     'reel',
@@ -65,13 +80,15 @@ const sheets: Record<string, string[]> = {
     'piano',
   ],
   chapter: ['instruments', 'cover', 'posters', 'chapters'],
-  voice: ['voice', 'listening'],
+  voice: ['voice', 'listening', 'recognition', 'booth'],
   line: ['line', 'timing', 'sheet', 'film'],
   town: ['town', 'postcard'],
   plan: ['plan', 'proposal'],
   reach: ['reach', 'research'],
-  tram: [...base, 'fare', 'tram'],
+  tram: [...base, 'fare', 'tram', 'interchange', 'timetable'],
 }
+for (const id of Object.keys(chapters)) sheets[id] = [id]
+sheets.study = ['study']
 const revision = createHash('sha256')
 for (const [name, files] of Object.entries(sheets)) {
   const input = files.map((file) => readFileSync('src/styles/' + file + '.css', 'utf8')).join('\n')
@@ -82,9 +99,23 @@ for (const [name, files] of Object.entries(sheets)) {
 function pageStyles(path: string, controller?: string) {
   if (controller === 'tram') return ['tram']
   if (!path) return ['site', 'home']
+  if (controller && controller in chapters) return ['site', 'chapter', 'study', controller]
   return controller ? ['site', 'chapter', controller] : ['site', 'chapter']
 }
+// One worker, loaded only on an explicit request to solve the routing case.
+const {
+  outputFiles: [program],
+} = await build({
+  entryPoints: ['src/delivery/worker.ts'],
+  bundle: true,
+  write: false,
+  minify: true,
+  target: 'es2020',
+})
+const workerName = 'swarm-' + createHash('sha256').update(program.contents).digest('hex').slice(0, 10) + '.js'
+write(workerName, program.text)
 const { metafile } = await build({
+  define: { SWARM_WORKER: JSON.stringify('/' + workerName) },
   metafile: true,
   entryPoints: { home: 'src/browser/home.ts', app: 'src/browser/app.ts', tram: 'src/tram/controller.ts' },
   bundle: true,
@@ -102,8 +133,9 @@ function preload(path: string, controller?: string) {
   const main = controller === 'tram' ? 'dist/tram.js' : path ? 'dist/app.js' : 'dist/home.js'
   const files = new Set([main])
   if (controller && controller !== 'tram') {
+    const folder = controller === 'studio' ? 'cinema' : controller === 'dpasa' ? 'search' : controller
     const entry = Object.keys(metafile.outputs).find(
-      (key) => metafile.outputs[key].entryPoint === 'src/' + controller + '/controller.ts',
+      (key) => metafile.outputs[key].entryPoint === 'src/' + folder + '/controller.ts',
     )
     if (!entry) throw new Error('Missing demo module for ' + controller)
     files.add(entry)
@@ -152,7 +184,12 @@ for (const l of ['en', 'zh'] as Lang[]) {
   }
   add('', '', profile.intro[l] + ' ' + profile.degree[l] + ' · ' + profile.university[l], home(l))
   add('research/', research.title[l], research.overview[l], researchPage(l), 'reach')
-  add('tram/', tramTitle(l), tramSummary(l), tram(l), 'tram')
+  for (const line of lines)
+    add(pathFor(line), tramTitle(l, line), tramSummary(l, line), tram(l, line), 'tram')
+  for (const p of studios) {
+    const render = chapters[p.id]
+    add('projects/' + p.slug + '/', p.title[l], p.short[l], studyPage(l, p, render(l)), p.id)
+  }
   for (const p of projects)
     add('projects/' + p.slug + '/', p.title[l], p.short[l], article(l, p), p.demo && controllers[p.demo])
 }

@@ -180,6 +180,8 @@
   gap: var(--s3);
 }
 .tone-sampler .play-all {
+  min-width: max-content;
+  white-space: nowrap;
   width: var(--tonic);
 }
 .tone-sampler .play-all .icon {
@@ -212,7 +214,8 @@
 .tone-sampler svg:not(.icon) {
   stroke: currentColor;
   fill: none;
-  stroke-width: 11;
+  stroke-width: 3;
+  height: var(--s4);
   width: 100%;
 }
 .tone-sampler [lang='zh-Latn'] {
@@ -426,6 +429,9 @@
     grid-template-columns: 0.17fr 0.17fr 0.86fr 1fr;
   }
 }
+.collection:not(.rows) .index-only {
+  display: none;
+}
 .rows .editions {
   display: contents;
 }
@@ -529,13 +535,12 @@
     --character: var(--title);
   }
   .tone-sampler .play-all {
-    width: var(--hit);
+    width: auto;
     flex-direction: column;
     line-height: var(--snug);
     justify-content: center;
     gap: var(--s1);
     font-size: var(--xs);
-    white-space: nowrap;
   }
   .tone-sampler [data-voice]:not(.play-all) {
     column-gap: var(--s2);
@@ -580,7 +585,7 @@
   }
   .tone-sampler svg:not(.icon) {
     width: var(--s7);
-    stroke-width: 14;
+    stroke-width: 3;
   }
   .tone-sampler .play-all .icon {
     width: var(--s7);

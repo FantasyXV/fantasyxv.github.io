@@ -47,14 +47,11 @@ export async function tryDrawing(p: Page) {
   assert.equal(await p.locator('[data-sketch]').getAttribute('d'), null)
   assert.ok(await p.locator('[data-clear]').isDisabled())
   const phrase = p.locator('.phrase [lang="zh-Hant"]')
-  assert.equal(await phrase.textContent(), '我愛臺灣')
+  assert.equal(await phrase.textContent(), '我要買票')
   await p.locator('[data-keep="1"]').click()
-  assert.equal(await phrase.textContent(), '我愛海灣')
-  await p.locator('[data-last="bian"]').click()
-  assert.equal(await phrase.textContent(), '我愛海邊')
+  assert.equal(await phrase.textContent(), '我要買？')
   await p.locator('[data-keep="2"]').click()
-  await p.locator('[data-last="wan"]').click()
-  assert.equal(await phrase.textContent(), '我愛臺灣')
+  assert.equal(await phrase.textContent(), '我要買票')
 }
 
 // Browser-generated tones on a virtual MediaStream only. Never request a real device.

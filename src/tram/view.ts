@@ -1,7 +1,9 @@
 import type { Lang } from '../../content/profile.ts'
 import { icon, switchLang } from '../html.ts'
 import { flight, fit, frameAt, near, ease, blend, type Frame } from './camera.ts'
-import { itinerary, stops, examples } from './route.ts'
+import { line, stops, panels, trainStops } from './platform'
+import { routes, stillsFor, type Line } from './lines'
+import { districtFor } from './district'
 import type { railway } from './world.ts'
 
 export const read = <E extends HTMLElement = HTMLElement>(selector: string) =>
@@ -10,7 +12,10 @@ const limit = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x
 
 export function view(l: Lang, visit: (index: number) => void) {
   const t = switchLang(l)
-  const list = itinerary(l)
+  let active = line,
+    loaded: Line | undefined,
+    request = 0
+  let views = trainStops(active)
   const model = read('.model')
   const tools = read('.camera-tools')
   const img = read<HTMLImageElement>('[data-still]')
@@ -39,7 +44,7 @@ export function view(l: Lang, visit: (index: number) => void) {
     zoom = 1,
     off = 0,
     slope = 0
-  let camera: Frame = frameAt(-1)
+  let camera: Frame = frameAt(-1, line)
   let journey: { from: Frame; to: Frame; start: number; length: number } | undefined
   let dusk: { from: number; to: number; start: number } | undefined
   let moon = night ? 1 : 0,
@@ -52,17 +57,17 @@ export function view(l: Lang, visit: (index: number) => void) {
     const suffix = frozen.has(current) ? '-' + frozen.get(current) : ''
     const name =
       seat !== undefined
-        ? 'view-' + stops[Math.round(seat)]
+        ? (night ? 'night-' : 'view-') + views[Math.round(seat)].dataset.station
         : current === -1
           ? night
             ? 'midnight'
-            : 'taipei'
+            : active
           : stops[current] + suffix
-    const src = '/images/rail/' + name + '.webp'
+    const src = stillsFor(active) + name + '.webp'
     if (img.getAttribute('src') !== src) img.src = src
   }
   function rest() {
-    const target = fit(frameAt(current), w / h)
+    const target = fit(frameAt(current, line), w / h)
     if (current === -1) target.angle += off
     else target.yaw += off
     target.tilt += slope
@@ -70,9 +75,16 @@ export function view(l: Lang, visit: (index: number) => void) {
     return target
   }
   function draw() {
-    if (!cab || document.hidden) return
+    if (!cab || document.hidden || loaded !== active) return
     if (seat === undefined) cab.frame(camera)
-    else cab.ride(reduce.matches ? Math.round(seat) : seat, angle, night, examples)
+    else
+      cab.ride(
+        reduce.matches ? Math.round(seat) : seat,
+        angle,
+        night,
+        routes[active].examples,
+        reduce.matches && active === 'taipei' && Math.round(seat) === 0 ? 1 : undefined,
+      )
   }
   function refresh() {
     if (id || !cab || document.hidden) return
@@ -130,20 +142,20 @@ export function view(l: Lang, visit: (index: number) => void) {
     reset()
     model.classList.remove('is-over')
     tip.hidden = true
-    img.alt = index < 0 ? alt : list[index].alt
+    img.alt = index < 0 ? alt : panels[index].dataset.alt!
     model.setAttribute('aria-label', img.alt)
     poster()
     if (!cab) return
-    const distance = Math.abs(near(camera.angle, frameAt(index).angle) - camera.angle)
+    const distance = Math.abs(near(camera.angle, frameAt(index, line).angle) - camera.angle)
     travel(instant ? 0 : Math.min(2800, 985 + distance * 883))
   }
-  function act(i: number, choice: number, progress: number) {
+  function act(i: number, choice: number, progress: number, syllable?: number) {
     frozen.set(i, choice)
-    if (!cab) {
+    if (!cab || loaded !== line) {
       if (i === current) poster()
       return
     }
-    cab.acts[i](choice, progress)
+    cab.acts[i](choice, progress, syllable)
     refresh()
   }
   function resize() {
@@ -162,7 +174,7 @@ export function view(l: Lang, visit: (index: number) => void) {
   observer.observe(model)
 
   function pose(next: number, vertical: number, moved = false) {
-    const target = frameAt(current)
+    const target = frameAt(current, line)
     off = current < 0 ? next : limit(next, -0.892 - target.yaw, 0.892 - target.yaw)
     slope = limit(vertical, 0.14 - target.tilt, 1.214 - target.tilt)
     center.querySelector('span')!.textContent = resetLabel
@@ -204,7 +216,13 @@ export function view(l: Lang, visit: (index: number) => void) {
     align.hidden = !paused || !cab
     zoomBar.hidden = !expanded || !cab
   }
-  function cinema(at?: number, freeze = false) {
+  function cinema(at?: number, freeze = false, route: Line = line) {
+    const transfer = route !== active
+    if (transfer) {
+      active = route
+      views = trainStops(route)
+      if (!stopped) void mount()
+    }
     const prev = seat
     seat = at
     const changed = paused !== freeze
@@ -222,11 +240,12 @@ export function view(l: Lang, visit: (index: number) => void) {
       read('.window-seat').hidden = !open
       document.body.classList.toggle('watching', open)
       enlarge(open)
-      if (!open) cab?.restore(frozen)
+      if (!open && loaded === line) cab?.restore(frozen)
       model.setAttribute('aria-label', open ? t('View from the tram', '電車窗景') : img.alt)
     }
     if (
       changed ||
+      transfer ||
       seat === undefined ||
       prev === undefined ||
       !reduce.matches ||
@@ -255,22 +274,33 @@ export function view(l: Lang, visit: (index: number) => void) {
   async function open() {
     canvas.addEventListener('webglcontextlost', fallback, { once: true })
     if (!window.WebGL2RenderingContext) return fallback()
+    return mount()
+  }
+  async function mount() {
+    const turn = ++request
     try {
-      const [{ railway }] = await Promise.all([
+      const [{ railway }, district] = await Promise.all([
         import('./world.ts'),
+        districtFor(active),
         document.fonts.load('bold 40px Manrope'),
         document.fonts.load('bold 40px "TC Pinyin"', 'ǎ聲音電臺機器視覺'),
       ])
-      if (stopped) return
-      cab = railway(canvas)
+      if (stopped || turn !== request) return
+      // Only one WebGL scene owns the canvas. The film changes the
+      // district at a transfer, then restores the home route on exit.
+      cab?.dispose()
+      cab = undefined
+      cab = railway(canvas, district)
+      loaded = active
+      w = h = 0
       if (moon) cab.lighting(moon)
-      frozen.forEach((j, i) => cab!.acts[i](j, 1))
+      if (active === line) cab.restore(frozen)
       seating()
       tools.hidden = false
       light.hidden = false
       resize()
       // A single arrival, then complete stillness until the visitor interacts.
-      if (seat === undefined && current < 0 && !reduce.matches) {
+      if (seat === undefined && current < 0 && !reduce.matches && turn === 1) {
         camera = { ...camera, train: camera.train - 0.862, angle: camera.angle - 0.181 }
         travel(3150)
       }
@@ -278,6 +308,7 @@ export function view(l: Lang, visit: (index: number) => void) {
       canvas.hidden = false
       img.hidden = true
     } catch (e) {
+      if (turn !== request) return
       console.warn('Showing the illustrated route', e)
       fallback()
     }
@@ -299,9 +330,14 @@ export function view(l: Lang, visit: (index: number) => void) {
   }
 
   let drag: { id: number; x: number; y: number; off: number; slope: number; moved: boolean } | undefined
+  const keys = [...document.querySelectorAll<HTMLButtonElement>('[data-dial]')]
   function aim(e: PointerEvent) {
-    if (!cab || expanded || current !== -1) return -1
-    return cab.pick((2 * e.offsetX) / w - 1, 1 - (2 * e.offsetY) / h)
+    if (!cab || seat !== undefined || loaded !== active) return -1
+    const x = (2 * e.offsetX) / w - 1,
+      y = 1 - (2 * e.offsetY) / h
+    if (current === 0 && keys.length) return cab.tune(x, y, keys.filter((k) => !k.hidden).length)
+    if (expanded || current !== -1) return -1
+    return cab.pick(x, y)
   }
   function clear() {
     tip.hidden = true
@@ -321,7 +357,8 @@ export function view(l: Lang, visit: (index: number) => void) {
       tip.hidden = index < 0
       model.classList.toggle('is-over', index >= 0)
       if (index >= 0) {
-        tip.textContent = '0' + (1 + index) + ' · ' + list[index].name + ' ↗'
+        tip.textContent =
+          current === 0 ? keys[index].title : '0' + (1 + index) + ' · ' + panels[index].dataset.name + ' ↗'
         tip.style.transform =
           'translate(' +
           Math.min(e.offsetX + 14, w - tip.offsetWidth - 8) +
@@ -347,7 +384,9 @@ export function view(l: Lang, visit: (index: number) => void) {
     if (!drag || e.pointerId !== drag.id) return
     const index = drag.moved ? -1 : aim(e)
     clear()
-    if (index >= 0) visit(index)
+    if (index < 0) return
+    if (current === 0) keys[index].click()
+    else visit(index)
   }
   canvas.onlostpointercapture = canvas.onpointercancel = clear
   canvas.onpointerleave = () => {
@@ -364,7 +403,7 @@ export function view(l: Lang, visit: (index: number) => void) {
   closer.onclick = () => magnify(0.225)
   farther.onclick = () => magnify(-0.225)
   document.addEventListener('keydown', (e) => {
-    if (!expanded || e.ctrlKey || e.metaKey || e.altKey || seat !== undefined) return
+    if (seat !== undefined || !expanded || e.ctrlKey || e.metaKey || e.altKey || seat !== undefined) return
     if (e.key === 'Escape') enlarge(false)
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
       pose(off + (e.key === 'ArrowLeft' ? -0.291 : 0.291), slope)
@@ -392,8 +431,9 @@ export function view(l: Lang, visit: (index: number) => void) {
     settle: () => travel(),
     still: reduce,
     // The saved photograph stays sharp even on a low-resolution display.
+    route: () => active,
     capture: (target: HTMLCanvasElement) => {
-      if (!cab) return false
+      if (!cab || active !== loaded) return false
       const density = Math.min(2048 / Math.max(w, h), Math.sqrt(2800000 / (w * h)))
       try {
         cab.resize(w, h, density)

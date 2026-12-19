@@ -1,3 +1,8 @@
+import * as projectTests from './studies-browser'
+import { lines, pathFor } from '../src/tram/lines'
+import { schedule } from '../src/tram/route'
+import { studios } from '../content/studios'
+import { tryConnections } from './tram-browser'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
@@ -11,6 +16,8 @@ import { tryGallery, tryPosters } from './gallery-browser'
 import { tryGo } from './go-browser'
 import { tryAlbum } from './photos-browser'
 import { tryStudies } from './sketchbook-browser'
+import { tryRecognizer } from './recognition-browser'
+import { tryPractice } from './booth-browser'
 import { tryDrawing, tryMicrophone } from './voice-browser'
 import { tryListening, tryListeningLink } from './ear-browser'
 import { tryBench, tryMotion } from './reach-browser'
@@ -26,7 +33,7 @@ const { server, url } = await preview()
 const chrome = await browser()
 const errors: string[] = []
 const measure = process.env.MEASURE_JS ? readFileSync(process.env.MEASURE_JS, 'utf8') : ''
-const paths = (l: Lang) => [root(l), ...work.map((p) => route(l, p.slug))]
+const paths = (l: Lang) => [root(l), ...[...work, ...studios].map((p) => route(l, p.slug))]
 function watch(p: Page) {
   p.setDefaultTimeout(8000)
   p.on('pageerror', (e) => errors.push(e.message))
@@ -170,13 +177,39 @@ async function layout(p: Page, l: Lang) {
       }
     }
     const dest = path.replace(/^\/(zh\/)?/, l === 'en' ? '/zh/' : '/')
+    const study = studios.find((s) => route(l, s.slug) === path)
+    let params = ''
+    if (study) {
+      await p.locator('fieldset.experiment:enabled').waitFor()
+      params = await p.locator('.language').evaluate((el: HTMLAnchorElement) => el.search)
+      const value = new URLSearchParams(params).get(study.parameter)
+      assert.ok(
+        study.values.some((k) => k === value),
+        params,
+      )
+    }
     await p.locator('.language').click()
-    assert.equal(p.url(), url + dest)
+    if (study) {
+      const next = new URL(p.url())
+      assert.equal(next.pathname, dest)
+      assert.equal(next.searchParams.get(study.parameter), new URLSearchParams(params).get(study.parameter))
+      params = next.search
+      await p.locator('fieldset.experiment:enabled').waitFor()
+    }
+    assert.equal(p.url(), url + dest + params)
     await p.locator('.language').click()
-    assert.equal(p.url(), url + path)
+    assert.equal(p.url(), url + path + params)
     if (path !== root(l)) {
+      const list = [...work, ...studios].map((s) => route(l, s.slug))
+      const [stop] = lines.flatMap((line) =>
+        schedule(l, line)
+          .filter((s) => route(l, s.slug) === path)
+          .map((s) => pathFor(line) + '#' + s.id),
+      )
+      assert.equal(await p.locator('.way-back a').first().getAttribute('href'), root(l) + stop)
+      assert.equal(await p.locator('.way-back a').last().getAttribute('href'), root(l) + '#index')
+      if (!study) assert.equal(await p.locator('.back-projects').getAttribute('href'), root(l) + '#index')
       await p.locator('.next').click()
-      const list = paths(l).slice(1)
       assert.equal(p.url(), url + list[(list.indexOf(path) + 1) % list.length])
     }
   }
@@ -200,7 +233,7 @@ async function interactions(p: Page, l: Lang) {
   }
   await p.locator('.top .browse').press('Enter')
   await p.locator('.directory:visible').waitFor()
-  assert.equal(await p.locator('.folio-demo').count(), 5)
+  assert.equal(await p.locator('.folio-demo').count(), work.length + studios.length)
   for (const [i, link] of (await p.locator('.folio-demo').all()).entries())
     assert.equal(await link.getAttribute('href'), paths(l)[i + 1] + '#demo')
   await p.keyboard.press('ArrowDown')
@@ -212,6 +245,15 @@ async function interactions(p: Page, l: Lang) {
   )
   if (l === 'en') await p.locator('.folio-art img[src$="voice-room.webp"]').waitFor()
   await audit(p, 'Project directory ' + l)
+  for (const key of ['harbor', 'mountain']) {
+    await p.keyboard.press('ArrowRight')
+    assert.equal(await p.locator('.shelves :focus').getAttribute('data-section'), key)
+    await p.keyboard.press('ArrowDown')
+    assert.equal(await p.locator('.directory ol:visible').getAttribute('data-shelf'), key)
+    assert.equal(await p.locator('.folio-name:focus').count(), 1)
+    assert.equal(await p.locator('.folio-demo:visible').count(), 5)
+    await audit(p, 'Project directory ' + key + ' ' + l)
+  }
   await p.keyboard.press('Escape')
   await p.locator('.directory').waitFor({ state: 'hidden' })
   await p.locator(l === 'zh' ? '.menu:focus' : '.browse:focus').waitFor()
@@ -285,7 +327,7 @@ async function interactions(p: Page, l: Lang) {
     await p.locator('.monitor:not([hidden])').waitFor()
     await p.waitForFunction(
       (han) => document.querySelector('[data-preview-han]')!.textContent === han,
-      ['媽', '麻', '馬', '罵'][i],
+      ['我', '要', '買', '票'][i],
     )
     assert.ok((await p.locator('[data-wave]').getAttribute('d'))!.length > 1500)
   }
@@ -317,7 +359,7 @@ async function interactions(p: Page, l: Lang) {
   await scrub.fill('9.5')
   assert.ok((await p.locator('.factory-plate .launch').getAttribute('href'))?.includes('-5-9.5-model-'))
   const checkLinks = async () => {
-    for (const link of await p.locator('.plate-actions .launch').all()) {
+    for (const link of await p.locator('.plate-actions .launch:visible').all()) {
       await link.hover()
       const [text, background] = await link.evaluate((el) => {
         const css = getComputedStyle(el)
@@ -329,8 +371,13 @@ async function interactions(p: Page, l: Lang) {
   await checkLinks()
   await p.locator('[data-view="list"]').click()
   assert.ok(p.url().endsWith('#index'))
-  assert.equal(await p.locator('.high-point:visible').count(), 5)
+  assert.equal(await p.locator('.high-point:visible').count(), work.length + studios.length)
   await checkLinks()
+  await audit(p, 'All projects ' + l)
+  assert.deepEqual(
+    await p.locator('.rows .project').evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
+    paths(l).slice(1),
+  )
   const thumbWidths = await p
     .locator('.plate-photo')
     .evaluateAll((elements) => elements.map((el) => el.clientWidth))
@@ -369,7 +416,7 @@ async function interactions(p: Page, l: Lang) {
       .locator('.tune text')
       .allTextContents()
       .then((words) => words.join('')),
-    '媽麻馬罵',
+    '我要買票',
   )
   assert.equal(await p.locator('.carriage').evaluate((el) => el.getAnimations().length), 0)
   await p.locator('.piano-pin').click()
@@ -515,8 +562,19 @@ try {
     watch(p)
     await layout(p, l)
     await interactions(p, l)
+    await tryRecognizer(p, url + paths(l)[1], audit)
     await tryLoop(p, url, l, audit)
     await tryContinuity(p, url, l)
+    await tryConnections(p, url, l, audit)
+    await p.setViewportSize(l === 'en' ? { width: 1440, height: 900 } : { width: 390, height: 844 })
+    for (const s of studios) {
+      await p.goto(url + route(l, s.slug) + '?' + s.parameter + '=' + s.values[1] + '#demo')
+      await p.locator('fieldset.experiment:enabled').waitFor()
+      await p.evaluate(() => document.fonts.ready)
+      await projectTests[s.id](p, l)
+      await audit(p, 'Interactive project ' + l + ' ' + s.id)
+    }
+    console.log(l, 'all 10 tool and experiment pages exercised.')
     await p.close()
   }
   const music = await chrome.newPage()
@@ -530,6 +588,7 @@ try {
   await music.close()
   await tryListeningLink(chrome, url + paths('en')[1])
   await tryMicrophone(chrome, url + paths('en')[1] + '#demo')
+  await tryPractice(chrome, url + paths('en')[1])
   const basic = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } })
   await basic.goto(url)
   assert.ok(await basic.locator('nav').isVisible())
@@ -538,10 +597,20 @@ try {
   assert.equal(await basic.locator('.plate-photo img:visible').count(), work.length)
   assert.equal(await basic.locator('footer [hidden]:visible').count(), 0)
   assert.equal(await basic.locator('footer a[href^="mailto:"]:visible').count(), 2)
-  assert.equal(await basic.locator('.project').count(), work.length)
+  assert.equal(await basic.locator('.project:visible').count(), work.length)
+  assert.deepEqual(
+    await basic
+      .locator('.station-strip h3 a:visible')
+      .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
+    studios.map((s) => route('en', s.slug)),
+  )
   await basic.locator('label[for=show-routes]').click()
   assert.ok(await basic.locator('.route-map').isVisible())
   assert.equal(await basic.locator('.sketch-controls:visible').count(), 0)
+  await basic.goto(url + paths('en')[1])
+  assert.equal(await basic.locator('.phrase').innerText(), '我要買票')
+  assert.ok(await basic.locator('[data-compare]').isDisabled())
+  assert.equal(await basic.locator('.asr-candidates li').count(), 10)
   await basic.goto(url + '/tram/')
   assert.equal(await basic.locator('.line-stops a:visible').count(), work.length)
   assert.ok(await basic.locator('[data-still]').isVisible())
@@ -680,7 +749,8 @@ try {
     await pending
     await route.continue()
   })
-  await phone.goto(url + '/zh/projects/factory-layout/#demo', { waitUntil: 'commit' })
+  // Wait for the render-blocking stylesheets before inspecting the static SVG.
+  await phone.goto(url + '/zh/projects/factory-layout/#demo', { waitUntil: 'domcontentloaded' })
   const sheet = phone.locator('.floor-sheet')
   await sheet.waitFor()
   await phone.evaluate(() => document.fonts.ready)

@@ -20,7 +20,7 @@ export function piano(l: Lang) {
      <svg viewBox="0 0 2172 724"></svg>
    </div>
    <div class="concert-title">
-    <h2 id="piano-title">${t('Taipei in Four Tones', '臺北四聲')}</h2>
+    <h2 id="piano-title">${t('Taipei at Dusk', '暮色臺北')}</h2>
     <p>${t('A piano étude built on the four tones of Mandarin.', '把國語四聲的高低起伏，寫成一首鋼琴小品。')}</p>
     <div class="concert-switch">
      <button data-score aria-pressed="false">${icon('play')}<span>${t('Play étude', '播放小品')}</span><span data-elapsed>0:${Math.ceil(durationOf(nocturne))}</span></button>
@@ -39,7 +39,7 @@ export function piano(l: Lang) {
         <span data-folio aria-live="polite"></span>
         <button data-later aria-label="${t('Next bars', '下一頁樂譜')}">${icon('arrow')}</button>
       </div>
-      <a download href="/documents/Taipei-in-Four-Tones.pdf" aria-label="${t('Download the score as PDF', '下載樂譜 PDF')}">${icon('download')} PDF</a>
+      <a download href="/documents/Taipei-at-Dusk.pdf" aria-label="${t('Download the score as PDF', '下載樂譜 PDF')}">${icon('download')} PDF</a>
     </div>
     <div class="systems" role="group" aria-label="${t('Play one bar of the étude', '單獨播放小品中的一個小節')}"></div>
   </div>

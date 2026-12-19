@@ -5,7 +5,10 @@ export function guide() {
   const close = dialog.querySelector<HTMLButtonElement>('[data-shut]')!
   const label = dialog.querySelector<HTMLElement>('.folio-blurb')!
   const picture = dialog.querySelector<HTMLElement>('.folio-art')!
-  const entries = [...dialog.querySelectorAll<HTMLLIElement>('[data-preview]')]
+  const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('[data-section]')]
+  const shelves = [...dialog.querySelectorAll<HTMLOListElement>('[data-shelf]')]
+  const current = dialog.querySelector<HTMLAnchorElement>('[aria-current]')?.closest('li')
+  let layer = 0
   const wide = matchMedia('(min-width: 800px) and (min-height: 580px)')
   let selected: HTMLLIElement
   function show(entry: HTMLLIElement) {
@@ -29,8 +32,17 @@ export function guide() {
     }
     frame.src = path
   }
-  const initial = dialog.querySelector('[aria-current]')?.closest('li') ?? entries[entries.length - 1]
-  for (const item of entries) {
+  function openShelf(index: number) {
+    layer = index
+    shelves.forEach((s, i) => {
+      s.hidden = i !== index
+      buttons[i].setAttribute('aria-pressed', String(i === index))
+    })
+    const shelf = shelves[index]
+    show(current && shelf.contains(current) ? current : shelf.querySelector<HTMLLIElement>('.folio-line')!)
+  }
+  buttons.forEach((b, i) => (b.onclick = () => openShelf(i)))
+  for (const item of dialog.querySelectorAll<HTMLLIElement>('[data-preview]')) {
     item.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'mouse') show(item)
     })
@@ -43,7 +55,7 @@ export function guide() {
       returnTo = button
       dialog.showModal()
       dialog.scrollTop = 0
-      show(initial)
+      openShelf(current ? shelves.indexOf(current.closest('ol')!) : 0)
       close.focus({ preventScroll: true })
     }
   }
@@ -63,6 +75,14 @@ export function guide() {
   })
   dialog.addEventListener('keydown', (event) => {
     if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
+    const side = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    if (side) {
+      event.preventDefault()
+      openShelf((layer + side + shelves.length) % shelves.length)
+      buttons[layer].focus()
+      return
+    }
+    const entries = [...shelves[layer].querySelectorAll<HTMLLIElement>('[data-preview]')]
     const index = entries.indexOf(selected)
     const next = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
     if (!next) return
@@ -77,7 +97,7 @@ export function readingLine() {
   const ribbon = document.querySelector<HTMLElement>('.reading-line')!
   const line = ribbon.querySelector('i')!
   const other = ribbon.querySelector<HTMLAnchorElement>('[data-other]')!
-  const links = [...ribbon.querySelectorAll<HTMLAnchorElement>('.on-page a,.reader-contact')]
+  const links = [...ribbon.querySelectorAll<HTMLAnchorElement>('.on-page a[href^="#"],.reader-contact')]
   const headings = links.map((a) => document.getElementById(a.hash.slice(1))!)
   const first = headings[0]
   const compact = matchMedia('(max-width: 960px), (max-height: 575px)')

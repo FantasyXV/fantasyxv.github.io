@@ -7,61 +7,61 @@ export const speech: Project = {
   preview: {
     field: bi('Team lead · Geneva Gold Medal', '專題組長 · 日內瓦發明展金牌'),
     intro: bi(
-      'Speech recognition can hide a learner’s mistakes. I trained two speech models and wrote a pinyin decoder so our tutor could point to the exact syllable to try again.',
-      '語音輸入會悄悄修正念錯的聲調。我訓練兩套語音模型，設計拼音解碼器，讓學習者知道哪一個音節需要再練一次。',
+      'I trained two models to listen to beginners reading pinyin. One picks out letters, the other whole syllables. My decoder uses both to recover the sentence and flag sounds to practice.',
+      '我讓還不會說中文的初學者照著拼音念。我訓練的兩套模型，一套聽字母，一套聽整個音節。解碼時把兩者合起來，推敲對方想說的話，也找出值得重練的音。',
     ),
     highlight: bi(
       'I led our three-person team to gold in Geneva. I’m a co-inventor on Taiwan patent I928950.',
       '我帶領三人團隊在日內瓦拿下金牌，也是臺灣發明專利 I928950 的共同發明人。',
     ),
-    action: bi('Trace your voice', '畫出我的聲調'),
+    action: bi('Hear the difference', '聽聽差在哪裡'),
   },
   title: bi('Chinese Pronunciation Master', '中文語音大師'),
   area: bi('Speech AI · Geneva gold medal', '語音 AI · 日內瓦金牌'),
   short: bi(
-    'A Mandarin tutor that shows learners exactly which sound to try again.',
-    '聽懂學習者想說的話，再指出哪個音可以重練。',
+    'A Mandarin tutor that uses pinyin to infer a beginner’s sentence and pinpoint pronunciation errors.',
+    '從初學者的語音辨識拼音，還原想說的中文，再逐字指出發音偏差。',
   ),
   intro: bi(
-    'Say “I love Taiwan” with one tone wrong. A good transcriber might still print the right sentence. A good tutor needs to hear the mistake.',
-    '「我愛臺灣」有一個字的聲調念錯了，語音輸入還是可能打出正確的句子。對學中文的人來說，被自動修掉的地方正是最需要看見的。',
+    'Some of our testers had never spoken Mandarin. They read pinyin, Mandarin written in Roman letters. Our tutor had to work out the sentence by ear.',
+    '有些來測試的人還不會說中文，只能照著拼音念。沒看過題目的語音家教，能聽懂他想說的話，再指出哪裡念錯嗎？',
   ),
   role: bi(
-    'I led our three-person team at NTPU, trained the speech models and built the pinyin decoder.',
-    '我在臺北大學擔任三人專題組長，負責訓練語音模型、設計拼音解碼器。',
+    'I led our three-person team at NTPU, designed the pinyin decoder and trained the speech models.',
+    '我在臺北大學擔任三人專題組長，設計拼音解碼演算法並訓練語音模型。',
   ),
   tools: 'Python · PyTorch · Wav2Vec2 · CTC · CNN',
   cv: bi(
-    'Led a team of three. Designed a beam search decoder for pinyin, trained speech and tone models, and collected about 2,000 recordings from 30 non-native Mandarin speakers.',
-    '擔任三人專題組長，以束搜尋設計拼音解碼器，訓練語音和聲調模型。邀請 30 位中文非母語者參與，收集約 2,000 筆錄音。',
+    'Led a team of three. Trained two speech recognizers and designed a pinyin beam search decoder to identify pronunciation errors in unscripted Mandarin. Collected about 2,000 recordings from 30 non-native speakers.',
+    '擔任三人專題組長，訓練兩套語音模型，設計拼音束搜尋解碼器，偵測自由口說的發音偏差。邀請 30 位中文非母語者參與，收集約 2,000 筆錄音。',
   ),
   story: [
     {
-      heading: bi('What did the learner mean?', '他原本想說什麼？'),
+      heading: bi('No answer key', '沒有標準答案'),
       text: bi(
-        'We wanted learners to say anything they liked. That left us without an answer key. I tried ranking sentences with BERT, but its next-sentence prediction missed the small differences in sound that mattered here.',
-        '我們希望學習者想說什麼就說什麼。少了指定的朗讀稿，系統也就沒有標準答案。我曾試著用 BERT 的下一句預測替候選句排序，卻很難靠它分辨細微的讀音差異。',
+        'In a real conversation you choose the words. If a tutor silently turns biao into 票, it loses the very sound you need help with. My decoder keeps both the sound it heard and the word you might have intended.',
+        '自由對話時，要說什麼由學習者決定。如果系統聽見 biao 就直接打出「票」，最需要練習的地方也跟著消失了。所以我的解碼器會同時保留聽到的音和你可能想說的字。',
       ),
     },
     {
-      heading: bi('Two ways to listen', '讓兩套模型一起聽'),
+      heading: bi('Two readings of the same voice', '同一段聲音，聽兩次'),
       text: bi(
-        'I trained two speech recognizers. One spells out the pinyin, letter by letter. The other picks from 404 whole syllables. By working in pinyin first, we could keep a record of the sounds even after a language model recovered the intended Chinese sentence.',
-        '我訓練了兩套拼音辨識模型。一套逐個字母拼出讀音，另一套從 404 種拼音中辨識完整音節。先保留聽見的拼音，等語言模型還原成漢字之後，就能把兩邊的讀音逐字對照。',
+        'I trained two recognizers in parallel. One spells out pinyin letter by letter, even when the spelling is unusual. The other chooses from over 400 syllables. I kept the original syllable reading separate so we could compare it with the sentence the language model recovered.',
+        '我訓練兩套並行的語音辨識模型。一套逐個字母拼出聽見的音，連不常見的拼法也能留下來。另一套從四百多個完整音節中挑選。我把原始音節另存一份，等語言模型還原漢字，再回頭逐字比對兩邊的讀音。',
       ),
     },
     {
-      heading: bi('One syllable at a time', '把一句話切成四個音'),
+      heading: bi('Where tone comes in.', '聲調是另一條線索。'),
       text: bi(
-        'I used the recognizer’s timing to cut out each syllable, then trained a separate neural network to read its mel spectrogram and identify the tone.',
-        '我用語音模型的時間資訊切出每個音節，另外訓練一個卷積神經網路，讓它從每個音節的梅爾頻譜判斷聲調。',
+        'I used the timestamps to cut out each syllable. A separate neural network reads its tone from a mel spectrogram. Here are the first 0.3 seconds of each input. Brighter colors mean more energy.',
+        '我依時間標記切出每個音節，再讓另一套卷積神經網路從梅爾頻譜判斷聲調。上圖是這兩個音輸入模型時的前 0.3 秒，顏色越亮代表能量越強。',
       ),
     },
     {
       heading: bi('How close was the transcript?', '辨識出的句子有多接近原文？'),
       text: bi(
-        'I recruited 30 non-native speakers of Mandarin and collected about 2,000 recordings. For the read-aloud study, we used edit distance to compare each transcript with the sentence on the page. The scores tell us how closely the words matched. Measuring a learner’s progress would take a different study.',
-        '我邀請了 30 位中文非母語者，收集約 2,000 筆錄音。在朗讀實驗中，團隊用編輯距離比較辨識結果和原句。分數反映文字有多接近，至於學習者練習後進步多少，還需要另外設計實驗。',
+        'I recruited 30 non-native Mandarin speakers and collected about 2,000 recordings. Some read straight from pinyin. We kept the written reference for scoring and compared the recognized text with it using edit distance. The table measures transcript similarity. Measuring learning gains would require a separate study.',
+        '我邀請 30 位中文非母語者，收集約 2,000 筆錄音，有些人完全靠拼音朗讀。研究團隊留下原文，在辨識完後用編輯距離計算相似度。表中分數反映文字有多接近，至於學習者進步多少，則需要另外設計實驗。',
       ),
     },
     {

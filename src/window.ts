@@ -6,7 +6,7 @@ import { icon, root, switchLang } from './html'
 export function studioWindow(l: Lang) {
   const t = switchLang(l)
   const pins = [
-    ['voice', t('Mandarin pronunciation', '中文發音'), 'mic'],
+    ['voice', t('Mandarin speech recognition', '中文語音辨識'), 'mic'],
     ['factory', t('Digital Twin Factory', '數位分身工廠'), 'belt'],
     ['town', t('AI Town', 'AI 小鎮'), 'houses'],
     ['robot', t('Robot task completion', '機器人任務完成判斷'), 'joint'],

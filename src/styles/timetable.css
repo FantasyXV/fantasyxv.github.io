@@ -1,0 +1,268 @@
+.seat-title [data-timetable] {
+  padding-inline: var(--s4);
+  gap: var(--s2);
+  color: var(--board);
+}
+.seat-title [data-timetable]:hover {
+  color: var(--ink);
+}
+[data-timetable] .icon {
+  width: 1em;
+}
+.timetable {
+  --fold: clamp(0.875rem, 1.7vw, 1.75rem);
+  --guide-accent: var(--burnish);
+  --tint: var(--taipei);
+
+  color: var(--print);
+  margin: auto;
+  width: min(94vw, 78rem);
+  max-width: none;
+  max-height: 92dvh;
+  border: 0;
+  padding: 0;
+  box-shadow: var(--print-shadow);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scroll-padding-top: 5.5rem;
+}
+.timetable::backdrop {
+  background: var(--scrim);
+  backdrop-filter: var(--frosted);
+}
+.timetable header {
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: var(--sheet);
+  border-bottom: var(--outline);
+  padding: var(--s4) var(--fold);
+  gap: var(--s4);
+  z-index: 1;
+}
+.timetable h2 {
+  font-size: clamp(1.55rem, 3vw, 2.375rem);
+}
+.timetable header small {
+  color: var(--ink-2);
+  font-size: var(--sm);
+  font-weight: var(--medium);
+}
+.timetable [data-fold] {
+  margin-left: auto;
+  border: var(--outline);
+  color: var(--ink);
+}
+.timetable [data-fold]:hover {
+  color: var(--sheet);
+  background: var(--ink);
+}
+.time-lines {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.time-lines section {
+  position: relative;
+  container-type: inline-size;
+  padding-bottom: var(--fold);
+}
+.time-lines section + section {
+  border-inline-start: var(--outline);
+}
+.time-lines [data-table='harbor'] {
+  --guide-accent: #095657;
+  --tint: var(--harbor);
+}
+.time-lines [data-table='mountain'] {
+  --guide-accent: #365226;
+  --tint: var(--mountain);
+}
+.time-lines h3 {
+  position: relative;
+  color: var(--guide-accent);
+  background: color-mix(in srgb, var(--tint) 56%, var(--sheet));
+  font-size: clamp(1.4rem, 7.35cqw, 2rem);
+  min-height: 33cqw;
+  display: flex;
+  align-items: center;
+  border-top: var(--s1) solid var(--guide-accent);
+  padding: var(--s4) var(--fold);
+}
+.time-lines h3 span {
+  max-width: 57%;
+  text-wrap: balance;
+}
+.time-lines img {
+  position: absolute;
+  width: 36%;
+  max-width: 10.25rem;
+  right: calc(var(--fold) / 2);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.time-lines ol {
+  list-style: none;
+  padding: var(--s3) calc(var(--fold) * 0.55) 0;
+}
+.time-lines li {
+  position: relative;
+}
+.time-lines li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: calc((var(--fold) * 0.45) + var(--s4) - var(--hair));
+  top: 50%;
+  width: var(--ring);
+  height: 100%;
+  background: var(--guide-accent);
+  pointer-events: none;
+}
+.time-lines button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  gap: var(--s3);
+  min-height: clamp(3.5rem, 7.25vh, 4.625rem);
+  width: 100%;
+  padding: var(--s2) calc(var(--fold) * 0.45);
+  font-size: clamp(0.875rem, 4.1cqw, 1rem);
+  line-height: var(--snug);
+}
+.time-lines button span {
+  background: var(--sheet);
+  border: var(--hair) solid currentColor;
+  position: relative;
+  width: var(--s7);
+  height: var(--s7);
+  display: grid;
+  place-items: center;
+  color: var(--guide-accent);
+  font-size: var(--xs);
+  border-radius: var(--circle);
+  font-weight: var(--bold);
+}
+.time-lines b {
+  font-weight: var(--medium);
+  text-wrap: balance;
+}
+.time-lines button small {
+  font-size: var(--xs);
+  color: var(--pencil);
+  font-weight: var(--medium);
+  font-variant-numeric: tabular-nums;
+}
+.time-lines button:enabled:hover {
+  color: var(--guide-accent);
+}
+.time-lines button[aria-current] {
+  color: var(--guide-accent);
+  background: color-mix(in srgb, var(--tint) 40%, transparent);
+}
+.time-lines button[aria-current] b {
+  font-weight: var(--bold);
+}
+.time-lines button:is(:hover, :focus-visible, [aria-current]) span {
+  border-color: var(--guide-accent);
+  background: var(--guide-accent);
+  color: var(--sheet);
+}
+.time-lines button:is(:hover, :focus-visible) b {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: var(--hair);
+}
+.timetable :focus-visible {
+  outline-color: var(--guide-accent);
+  outline-offset: calc(-1 * var(--ring));
+}
+@media (max-width: 882px) and (min-height: 527px), (max-width: 685px) {
+  .timetable {
+    width: min(94vw, 32rem);
+  }
+  .time-lines {
+    grid-template-columns: 1fr;
+  }
+  .time-lines section + section {
+    border-inline: 0;
+  }
+  .time-lines h3 {
+    min-height: 5rem;
+    font-size: 1.65rem;
+  }
+  .time-lines h3 span {
+    max-width: 66%;
+  }
+  .time-lines img {
+    width: 5.625rem;
+  }
+  .time-lines button {
+    min-height: 3.125rem;
+  }
+  .timetable header {
+    padding-block: var(--s2);
+    gap: var(--s2);
+  }
+  .timetable header small {
+    font-size: var(--xs);
+  }
+}
+@media (min-width: 686px) and (max-height: 526px) {
+  .timetable {
+    --fold: var(--s2);
+  }
+  .timetable header {
+    padding-block: var(--s1);
+  }
+  .time-lines h3 {
+    font-size: clamp(1.1rem, 7.25cqw, 1.375rem);
+    min-height: 3.75rem;
+    padding-block: var(--s2);
+  }
+  .time-lines img {
+    width: 4.25rem;
+  }
+  .time-lines ol {
+    padding-block-start: var(--s1);
+  }
+  .time-lines button {
+    font-size: var(--xs);
+    min-height: var(--hit);
+    gap: var(--s2);
+    padding-block: var(--s1);
+  }
+  .time-lines button small {
+    display: none;
+  }
+  .time-lines h3 span {
+    max-width: 66%;
+  }
+}
+@media (max-width: 650px) {
+  .seat-title [data-timetable] {
+    padding-inline: var(--s3);
+    gap: var(--s1);
+  }
+}
+@media (max-width: 430px) {
+  .timetable header small span {
+    display: none;
+  }
+  .timetable header {
+    gap: var(--s3);
+  }
+}
+@media (max-width: 351px) {
+  .timetable header small {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .seat-title [data-timetable] {
+    padding-inline: var(--s2);
+  }
+  .time-lines button {
+    gap: var(--s2);
+  }
+}

@@ -1,4 +1,5 @@
-import { tones } from '../content/demos'
+import { branches } from './branch'
+import { phrases } from '../content/mandarin'
 import { studioWindow } from './window'
 import { tramPass, crossing } from './pass'
 import { piano } from './piano/markup'
@@ -15,7 +16,7 @@ function collectionStage(l: Lang) {
   const t = switchLang(l)
   const pieces = [
     ['overview', t('All', '全部'), t('Run models', '啟動模型'), '', 'grid'],
-    ['voice', t('Speech', '語音'), t('Hear four tones', '聽四聲'), work[0].slug, 'mic'],
+    ['voice', t('Speech', '語音'), t('Hear both readings', '聽兩種讀法'), work[0].slug, 'mic'],
     ['factory', t('Factory', '工廠'), t('Run the line', '啟動產線'), work[1].slug, 'belt'],
     ['robot', t('Robotics', '機器人'), t('Pick & place', '抓取並放置'), work[2].slug, 'joint'],
     ['town', t('AI Town', '小鎮'), t('Meet neighbors', '鄰居見面'), work[4].slug, 'houses'],
@@ -34,8 +35,9 @@ function collectionStage(l: Lang) {
            id !== 'voice'
              ? ''
              : `<div class="model-syllables">
-       ${tones.map((tone, i) => `<button data-word="${i}" aria-label="${tone.han} · ${tone.pinyin} · ${tone.gloss[l]}"><strong lang="zh-Hant">${tone.han}</strong><span lang="zh-Latn">${tone.pinyin}</span></button>`).join('')}
-       <a href="${url(l, slug)}#audio-source" aria-label="${t('Audio by Wolfdog, CC BY-SA 4.0', '聲音來源 · Wolfdog，CC BY-SA 4.0')}" title="Wolfdog · CC BY-SA 4.0">${icon('info')}</a></div>`
+       ${[...phrases[0].han].map((han, i) => `<button data-word="${i}" aria-label="${han} · ${phrases[0].pinyin.split(' ')[i]}"><strong lang="zh-Hant">${han}</strong><span lang="zh-Latn">${phrases[0].pinyin.split(' ')[i]}</span></button>`).join('')}
+       <a href="${url(l, slug)}#demo" aria-label="${t('Speech replay with synthetic audio by Kokoro', '拼音辨識回放，Kokoro 合成語音')}" title="Kokoro">${icon('info')}</a></div>
+       <p class="listen-for">${t('Listen for biao → piao in the last syllable.', '聽聽最後一個音從 biao 變成 piao。')}</p>`
          return `<div data-story="${id}" aria-hidden="true"><span>${p.area[l]}</span>
         <h2>${p.title[l]}</h2>${words || `<p>${p.short[l]}</p>`}</div>`
        })
@@ -97,6 +99,7 @@ export function home(l: Lang) {
  </div>${collectionStage(l)}${piano(l)}
  ${gallery(l)}
  ${crossing(l)}
+ ${branches(l)}
  ${sketchbook(l)}
  <section class="recognition" id="recognition">
    <div class="lake" aria-hidden="true"><img width="2172" height="724" loading="lazy" src="/images/lake-geneva.webp" alt=""></div>
@@ -120,7 +123,7 @@ export function home(l: Lang) {
  <section class="about paper" id="about"><div class="wrap">
    <div class="biography"><h2>${t('About me', '關於我')}</h2><p>${profile.bio[l]}</p>
    <a class="incipit" hidden href="#score" aria-haspopup="dialog">
-    <span><em>${t('Taipei in Four Tones', '臺北四聲')}</em><span>${t('Open score', '看樂譜')} ${icon('arrow')}</span></span>
+    <span><em>${t('Taipei at Dusk', '暮色臺北')}</em><span>${t('Open score', '看樂譜')} ${icon('arrow')}</span></span>
     ${openingLine()}
    </a>
    <div class="text-links"><button class="play-piano" hidden aria-haspopup="dialog">${icon('music')}${t('Play piano', '彈鋼琴')}</button>

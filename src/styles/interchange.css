@@ -1,0 +1,486 @@
+/* Three routes, with one sign system on the timetable, ticket and platforms. */
+:root {
+  --taipei: #ffe2ac;
+  --harbor: #94ecdc;
+  --mountain: #d1e696;
+}
+[data-transfer='taipei'] {
+  --roundel: var(--taipei);
+}
+[data-transfer='harbor'] {
+  --roundel: var(--harbor);
+}
+[data-transfer='mountain'] {
+  --roundel: var(--mountain);
+}
+.railway:has(main[data-line='harbor']) {
+  --board: var(--harbor);
+  --punch: #072c31;
+  --lamp: #b8efda;
+  --stub: #74bfc8;
+  --mid: #1c404f;
+  --sky-glow: #d17645;
+  --active: var(--board);
+  --accent: #85decb;
+  --sky-evening: radial-gradient(ellipse at 72% 59%, #d78354, #724357 21%, #153c4c 45%, #091827 74%);
+}
+.railway:has(main[data-line='mountain']) {
+  --board: var(--mountain);
+  --punch: #162818;
+  --lamp: #e3e99d;
+  --stub: #99c99c;
+  --mid: #2d4245;
+  --sky-glow: #d87754;
+  --active: var(--board);
+  --accent: #cee983;
+  --sky-evening: radial-gradient(ellipse at 73% 73%, #dfa569, #603e4b 28%, #1e3846 48%, #091323 75%);
+}
+.line-picker,
+.pass-book,
+.line-picker a,
+.pass-book a,
+.film-links,
+.passport-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.line-picker,
+.pass-book {
+  position: static;
+  inset: auto;
+  flex-direction: row;
+  width: auto;
+  background: none;
+  gap: clamp(var(--s4), 2vw, var(--s8));
+  color: var(--ink-2);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.line-picker a,
+.pass-book a {
+  gap: var(--s2);
+  min-height: var(--hit);
+  position: relative;
+}
+.line-roundel {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  color: var(--roundel);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--hair) var(--roundel);
+  line-height: 1;
+  font-size: 0.88em;
+  font-weight: 790;
+}
+.line-picker a:after {
+  content: '';
+  position: absolute;
+  height: var(--ring);
+  inset: auto 0 0;
+  background: var(--roundel);
+  transform: scaleX(0);
+  transition: transform var(--smooth) var(--ease);
+}
+.line-picker a:is([aria-current], :hover):after {
+  transform: none;
+}
+:is(.line-picker, .pass-book) a:is([aria-current], :hover) {
+  color: var(--roundel);
+}
+:is(.line-picker, .pass-book) a:is([aria-current], :hover) .line-roundel {
+  color: var(--paper);
+  background: var(--roundel);
+}
+.railway .loop-opening .departures {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+.film-links {
+  gap: var(--s5);
+}
+.film-links .express {
+  white-space: nowrap;
+}
+.railway .film-links .express span {
+  display: inline;
+}
+.railway .film-links .express:hover,
+.railway .passport-download:hover {
+  color: var(--board);
+}
+.loop-opening .ticket-ready {
+  margin-top: var(--s2);
+}
+.railway:has([data-line='mountain']) .loop-opening h1:lang(en) {
+  font-size: min(var(--rail-banner), 7.83vw);
+}
+.railway .ticket-window {
+  overflow: auto;
+}
+.pass-book {
+  border-bottom: var(--thin);
+  margin-top: var(--s3);
+  padding-bottom: var(--s2);
+  justify-content: space-between;
+  gap: var(--s2);
+  position: relative;
+}
+.pass-book b {
+  font-size: var(--xs);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.ticket-window .departures {
+  margin-top: var(--s5);
+}
+.passport-download {
+  width: 100%;
+  margin-top: var(--s2);
+  min-height: var(--hit);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  gap: var(--s2);
+}
+.change-trains,
+.transfer-shade {
+  grid-row: 1;
+  grid-column: 1;
+  z-index: 2;
+  position: relative;
+}
+.watching .model {
+  grid-row: 1;
+  grid-column: 1;
+  min-height: 0;
+}
+.change-trains {
+  display: flex;
+  align-items: center;
+  align-self: end;
+  justify-self: end;
+  gap: var(--s3);
+  margin: var(--s6) var(--frame-slide);
+  border: var(--thin);
+  background: var(--scrim);
+  backdrop-filter: var(--frosted);
+  padding: var(--s2) var(--s4) var(--s2) var(--s3);
+  border-radius: var(--radius);
+}
+.change-trains small {
+  font-weight: var(--bold);
+  font-size: var(--xs);
+  color: var(--ink-2);
+  display: block;
+}
+.change-trains b {
+  display: block;
+  font: 520 1.57rem/1.16 var(--book);
+  margin-top: var(--s1);
+  color: var(--roundel);
+}
+.change-trains:hover {
+  color: var(--roundel);
+  border-color: currentColor;
+}
+.transfer-shade {
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 46%, var(--surface), var(--midnight));
+  z-index: 1;
+  color: var(--board);
+}
+.transfer-shade[data-to='harbor'] {
+  color: var(--harbor);
+}
+.transfer-shade[data-to='mountain'] {
+  color: var(--mountain);
+}
+.transfer-shade[data-to='taipei'] {
+  color: var(--taipei);
+}
+.transfer-shade span {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.transfer-shade .icon {
+  width: var(--s8);
+  height: auto;
+}
+.transfer-shade b {
+  font: 500 clamp(2.375rem, 4.6vw, 4.875rem)/1 var(--book);
+}
+.seat-title [data-film-title] {
+  font-weight: inherit;
+}
+@media (min-width: 911px) and (max-width: 1130px) {
+  .back-home span:last-child {
+    display: none;
+  }
+  .rail-switches {
+    gap: var(--s3);
+  }
+  .film-links {
+    gap: var(--s3);
+  }
+  .film-links .express {
+    gap: var(--s1);
+  }
+}
+@media (max-width: 910px) {
+  .railway {
+    --rail-height: 6.875rem;
+    --model-mobile: min(84vw, 39svh);
+  }
+  .rail-mast {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr var(--hit);
+    row-gap: 0;
+  }
+  .line-picker {
+    grid-column: 1/-1;
+    grid-row: 2;
+    gap: clamp(var(--s5), 6vw, var(--s10));
+    justify-content: center;
+    padding: 0;
+  }
+  .railway .loop-opening .departures {
+    align-items: center;
+    gap: var(--s2);
+    margin-top: var(--s4);
+  }
+  .railway:has([data-line='mountain']) .loop-opening h1:lang(en) {
+    font-size: var(--rail-banner);
+  }
+  .railway .loop-opening .ticket-ready {
+    margin-top: 0;
+  }
+  .railway .ride-copy {
+    padding-block: var(--s3);
+  }
+  .film-links {
+    gap: var(--s7);
+  }
+  .railway:not(.expanded):has([data-line='harbor']) {
+    --sky-evening: radial-gradient(ellipse at 53% 32%, #d78354, #204154 30%, #091827 70%);
+  }
+  .railway:not(.expanded):has([data-line='mountain']) {
+    --sky-evening: radial-gradient(ellipse at 51% 33%, #df9851, #283a47 32%, #091323 67%);
+  }
+}
+@media (max-width: 650px) {
+  .railway {
+    --rail-height: 6.375rem;
+  }
+  .seat-title [data-film-title] {
+    font-size: var(--xs);
+  }
+  .line-picker {
+    font-size: var(--sm);
+  }
+  .change-trains {
+    gap: var(--s2);
+    padding: var(--s1) var(--s3);
+    margin-bottom: var(--s9);
+  }
+  .change-trains b {
+    font-size: 1.25rem;
+  }
+  .change-trains img {
+    width: 3.875rem;
+    height: auto;
+  }
+
+  .pass-book .line-roundel {
+    display: none;
+  }
+  .pass-book a {
+    font-size: var(--sm);
+    gap: var(--s1);
+  }
+}
+@media (max-width: 395px) {
+  .line-picker {
+    gap: var(--s4);
+  }
+  .line-picker a {
+    gap: var(--s1);
+  }
+  .pass-book {
+    gap: var(--s1);
+  }
+  .pass-book a {
+    font-size: var(--xs);
+  }
+  .film-links {
+    gap: var(--s4);
+  }
+  .film-links .express {
+    gap: var(--s1);
+  }
+  .line-stops a {
+    min-width: 0;
+  }
+  .line-stops a span {
+    font-size: 0.71875rem;
+  }
+}
+@media (max-width: 353px) {
+  .line-picker {
+    font-size: var(--xs);
+  }
+  .line-stops a span {
+    font-size: 0.66875rem;
+  }
+  .seat-title [data-film-title] {
+    max-width: 6.5rem;
+    line-height: 1.1;
+  }
+  .pass-book a {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+@media (max-width: 910px) and (max-height: 790px) {
+  .railway {
+    --rail-height: 6rem;
+    --rail-nav: 4.375rem;
+    --rail-banner: clamp(2.625rem, 10vw, 4.15rem);
+    --rail-question: clamp(1.94rem, 7.4vw, 2.55rem);
+  }
+  .railway.on-platform .ride-copy {
+    padding-block: 0 var(--s2);
+  }
+  .railway .route-intro,
+  .railway .station .route-intro {
+    font-size: var(--sm);
+  }
+  .railway .station .departures,
+  .railway .options,
+  .railway .outcome:not(:empty) {
+    margin-top: var(--s2);
+  }
+  .railway .samples .choice b {
+    font-size: 1.3rem;
+  }
+  .railway .station .samples .choice {
+    padding-block: var(--s1);
+  }
+  .station h1 {
+    margin-top: 0;
+  }
+}
+@media (max-height: 526px) and (orientation: landscape) {
+  .change-trains {
+    margin-block: var(--s8);
+    padding-block: var(--s1);
+  }
+  .change-trains img {
+    display: none;
+  }
+}
+
+.window-seat[data-playing='taipei'] {
+  --board: var(--taipei);
+  --accent: #ff9461;
+  --active: #ffb388;
+  --punch: #432819;
+  --fare: linear-gradient(119deg, var(--taipei), #ffd4ab 44%, #efb36a);
+}
+.window-seat[data-playing='harbor'] {
+  --board: var(--harbor);
+  --accent: var(--harbor);
+  --active: var(--harbor);
+  --punch: #072c31;
+  --fare: linear-gradient(119deg, var(--harbor), #b8efda 44%, #74bfc8);
+}
+.window-seat[data-playing='mountain'] {
+  --board: var(--mountain);
+  --accent: var(--mountain);
+  --active: var(--mountain);
+  --punch: #162818;
+  --fare: linear-gradient(119deg, var(--mountain), #e3e99d 44%, #99c99c);
+}
+
+/* Caption the two recorded examples without pushing the animated model
+   or the playback controls up and down as syllables change. */
+.railway:not(.watching) .radio-caption {
+  display: none;
+}
+.radio-caption {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: end;
+  justify-self: center;
+  isolation: isolate;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  pointer-events: none;
+  margin-bottom: var(--s7);
+  background: var(--scrim);
+  color: var(--ink);
+  font-size: var(--title);
+  line-height: var(--snug);
+  font-weight: var(--medium);
+  padding: var(--s3) var(--s5);
+  border-radius: var(--radius);
+}
+.radio-caption b {
+  color: var(--taipei);
+}
+.radio-caption span:last-child b {
+  color: var(--harbor);
+}
+.radio-caption small {
+  font-size: var(--sm);
+  color: var(--ink-2);
+}
+.look-around ~ .radio-caption {
+  justify-self: end;
+  margin-right: var(--frame-slide);
+}
+@media (max-width: 1040px) {
+  .radio-caption {
+    font-size: var(--lead);
+    padding: var(--s2) var(--s4);
+    gap: var(--s2);
+  }
+  .look-around ~ .radio-caption {
+    justify-self: center;
+    margin: 0 0 var(--s12);
+  }
+}
+@media (max-width: 400px) {
+  .radio-caption {
+    font-size: var(--body);
+    padding: var(--s2) var(--s3);
+  }
+  .radio-caption small {
+    font-size: var(--xs);
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .radio-caption,
+  .look-around ~ .radio-caption {
+    justify-self: end;
+    font-size: var(--body);
+    margin: 0 var(--s4) var(--s6) 0;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) and (max-width: 495px) {
+  .radio-caption small {
+    display: none;
+  }
+  .radio-caption,
+  .look-around ~ .radio-caption {
+    font-size: var(--sm);
+    padding-inline: var(--s2);
+  }
+}

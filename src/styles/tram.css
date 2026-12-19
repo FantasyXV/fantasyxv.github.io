@@ -386,8 +386,59 @@
   row-gap: var(--s1);
   padding-block: var(--s3);
 }
+.radio-keys {
+  display: flex;
+  align-items: stretch;
+  margin-top: var(--s2);
+  border-bottom: var(--hair) solid var(--edge);
+}
+.radio-keys button {
+  flex: 1;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  font-size: var(--lead);
+  font-weight: var(--medium);
+  position: relative;
+  letter-spacing: var(--gentle);
+}
+.radio-keys button + button:before {
+  content: '';
+  height: 35%;
+  width: var(--hair);
+  background: var(--edge);
+  position: absolute;
+  left: 0;
+  top: 32.5%;
+}
+.radio-keys button:after {
+  content: '';
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  bottom: 0;
+  height: var(--ring);
+  border-radius: var(--pill);
+  background: currentColor;
+  opacity: 0;
+}
+.radio-keys button:is(.contrast, :hover) {
+  color: var(--board);
+}
+.radio-keys button:is(.current, .audible) {
+  color: var(--active);
+}
+.radio-keys button:is(.current, .audible, :hover):after {
+  opacity: 1;
+}
+.samples .choice.audible {
+  border-color: var(--active);
+  color: var(--active);
+}
+.samples:lang(zh-Hant) .icon {
+  grid-column: 1/-1;
+}
 .samples .choice b {
-  font: var(--medium) var(--subhead)/1 var(--book);
+  font: var(--medium) clamp(1.5rem, 1.85vw, 2.15rem)/1 var(--book);
   grid-column: 1/-1;
 }
 .samples .icon {
@@ -693,23 +744,30 @@
       100% 52%;
     background-position: 0 0;
   }
+  /* Fit the picture into the space left by the controls. A very short
+     display scrolls once the model reaches its minimum usable height. */
+  .railway:not(.expanded) #main {
+    height: calc(100svh - var(--rail-height) - var(--rail-nav));
+    min-height: min-content;
+    grid-template-rows: minmax(13rem, var(--model-mobile)) auto;
+    align-content: center;
+  }
+  .railway.on-platform:not(.expanded) #main {
+    grid-template-rows: minmax(11.625rem, 32svh) auto;
+  }
   .railway #main {
-    grid-template-rows: auto 1fr;
     justify-items: center;
     padding-inline: 0;
   }
   .rail-view:not(.expanded .rail-view) {
     width: 100%;
     position: relative;
-    height: clamp(14rem, var(--model-mobile), 38rem);
+    height: 100%;
     grid-template-rows: 1fr;
     padding: 0;
   }
   .rail-view:before {
     bottom: -3%;
-  }
-  .on-platform .rail-view:not(.expanded .rail-view) {
-    height: clamp(13rem, 33.25svh, 32rem);
   }
 
   .on-platform .model {
@@ -788,7 +846,7 @@
     padding-block: var(--s2);
   }
   .samples .choice b {
-    font-size: var(--title);
+    font-size: clamp(1rem, 4.95vw, 1.45rem);
   }
   .samples .choice {
     line-height: 1;
@@ -945,6 +1003,95 @@
   }
 }
 
+@media (max-width: 910px), (max-height: 805px) {
+  .radio-keys {
+    margin-top: 0;
+  }
+  .radio-keys button {
+    font-size: var(--body);
+  }
+  .railway .radio-keys + .outcome:not(:empty) {
+    margin-top: var(--s2);
+  }
+  .railway #speech .outcome {
+    display: block;
+    min-height: var(--hit);
+  }
+  .railway #speech .outcome strong {
+    font-size: var(--body);
+    margin-right: var(--s2);
+  }
+}
+@media (max-width: 490px) {
+  .railway #speech .route-intro {
+    font-size: var(--sm);
+  }
+  .railway #speech .departures {
+    margin-top: var(--s2);
+  }
+  .railway #speech .sample-credit {
+    margin-top: var(--s1);
+  }
+  .railway #speech .samples .choice {
+    min-width: 0;
+    column-gap: var(--s1);
+  }
+}
+@media (max-width: 365px) {
+  .railway #speech .samples {
+    gap: var(--s1);
+  }
+  .railway #speech .samples .choice {
+    font-size: var(--xs);
+  }
+}
+@media (min-width: 911px) {
+  .railway .ride-copy:has(#speech:not([hidden])) {
+    padding-block: var(--s4);
+  }
+}
+@media (min-width: 911px) and (max-height: 835px) {
+  .railway .ride-copy:has(#speech:not([hidden])) {
+    padding-block: var(--s2);
+  }
+  #speech h1 {
+    font-size: clamp(2.64rem, 4.5vw, 3.85rem);
+    margin-block: var(--s2) var(--s3);
+  }
+  #speech .samples .choice {
+    padding-block: var(--s2);
+  }
+  #speech .samples .choice b {
+    font-size: 1.55rem;
+  }
+  #speech .route-intro {
+    font-size: var(--body);
+  }
+  #speech .departures,
+  #speech .options {
+    margin-top: var(--s4);
+  }
+}
+@media (max-width: 490px) {
+  #speech .sample-credit {
+    margin-top: var(--s1);
+  }
+  #speech .samples {
+    margin-top: var(--s2);
+  }
+  .railway #speech .outcome {
+    line-height: 1.48;
+  }
+}
+@media (min-width: 911px) and (max-height: 875px) {
+  .railway .ride-copy {
+    padding-block: var(--s3);
+  }
+  .railway .station h1 {
+    font-size: clamp(2.75rem, 4.48vw, 3.95rem);
+    margin-block: var(--s2) var(--s3);
+  }
+}
 /* Window-seat film. Keep the captions off the moving picture. */
 .railway {
   --seat-gradient: linear-gradient(180deg, var(--shadows), transparent 96%);
@@ -1015,10 +1162,6 @@
 }
 .seat-title span {
   gap: var(--s3);
-}
-.seat-title i {
-  height: var(--s4);
-  border-left: var(--thin);
 }
 .seat-title button {
   min-width: var(--hit);
@@ -1123,9 +1266,6 @@
   .captions {
     grid-column: 1/-1;
     min-height: var(--film-rows);
-  }
-  .seat-title i {
-    display: none;
   }
   .seat-title span {
     font-size: 0;

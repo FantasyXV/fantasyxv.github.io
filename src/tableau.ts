@@ -1,5 +1,4 @@
-import { tones } from '../content/demos'
-import { pitch } from './models'
+import { runs } from '../content/recognition-runs'
 
 // This is the 2:1 coordinate system of the two paintings. The paper, keys,
 // rails and window frames coincide, so they share a single layer of line art.
@@ -9,20 +8,14 @@ const monitor = `<g transform="matrix(.98 -.059 .109 .99 548 328)">
     <g class="discover tune">
       <path d="M0 0H109V79H0Z" fill="var(--well)"/>
       <path d="M2 12h106M2 25h106M2 38h106M2 52h106" stroke="var(--frost)" stroke-width=".5"/>
-      ${tones
-        .map((tone, i) => {
-          const line = Array.from(
-            { length: 17 },
-            (_, j) =>
-              (j ? 'L' : 'M') +
-              (j * 1.17).toFixed(1) +
-              ' ' +
-              (62 - pitch(tone.hz, j / 16) * 0.194).toFixed(1),
-          ).join('')
-          return `<g transform="translate(${5 + i * 26} 0)">
-          <path d="${line}" stroke="var(--line)" stroke-linejoin="round" pathLength="1" stroke-width="2.5"/>
-          <text x="9" y="66" lang="zh-Hant" fill="var(--ink)" text-anchor="middle">${tone.han}</text>
-        </g>`
+      ${runs.ticket.waves[0]
+        .map((wave, i) => {
+          const line = Array.from(wave, (key, j) => {
+            const y = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'.indexOf(key) / 4
+            return 'M' + (j * 0.485).toFixed(2) + ' ' + (25 - y) + 'v' + y * 2
+          }).join('')
+          const color = i === 3 ? 'var(--accent)' : 'var(--line)'
+          return `<g transform="translate(${5 + i * 26} 0)"><path d="${line}" stroke="${color}" pathLength="1" stroke-width=".7"/><text x="9" y="66" lang="zh-Hant" fill="${color}" text-anchor="middle">${runs.ticket.han[i]}</text></g>`
         })
         .join('')}
     </g>

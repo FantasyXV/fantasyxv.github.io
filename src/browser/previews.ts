@@ -1,7 +1,8 @@
 import { type Lang } from '../../content/profile'
-import { tonePath } from '../models'
-import { tones } from '../../content/demos'
-import { player, waveform } from '../voice/player'
+import { phrases, queryFor } from '../../content/mandarin'
+import { runs } from '../../content/recognition-runs'
+import { waveform } from '../voice/player'
+import { phrasePlayer } from '../voice/playback'
 import { icon, switchLang } from '../html'
 import { encodeSetup } from '../line/setup'
 import { moment, schedule, workshop } from '../line/model'
@@ -17,67 +18,63 @@ function speech(el: HTMLElement, l: Lang) {
   const cursor = screen.querySelector<SVGPathElement>('[data-head]')!
   const all = buttons[0]
   const playLabel = all.innerHTML
-  let selected = -2,
-    item = -1
-  const voice = player(
-    (event) => {
-      if (!event) {
-        for (const btn of buttons) btn.classList.remove('playing')
-        selected = -2
-        item = -1
-        all.innerHTML = playLabel
-        cursor.style.opacity = '0'
-        return
-      }
-      const { index, at, samples } = event
-      if (item !== index) {
-        item = index
-        launch.search = '?tone=' + (index + 1)
-        const tone = tones[index]
-        screen.removeAttribute('hidden')
-        for (const btn of buttons)
-          btn.classList.toggle(
-            'playing',
-            Number(btn.dataset.voice) === index || (Number(btn.dataset.voice) === -1 && selected === -1),
-          )
-        screen.querySelector('[data-preview-han]')!.textContent = tone.han
-        screen.querySelector('[data-preview-pinyin]')!.textContent = tone.pinyin
-        screen.querySelector('[data-preview-meaning]')!.textContent = tone.gloss[l]
-        const wave = screen.querySelector('path[data-wave]')!
-        if (samples) wave.setAttribute('d', waveform(samples, 234, 42))
-        else {
-          wave.setAttribute('d', tonePath(tone.hz))
-          wave.setAttribute('transform', 'scale(.65 .58) translate(-12 -92)')
-          wave.setAttribute('style', 'stroke-width:5')
-        }
-        status.className = 'sr'
-        status.textContent = tone.pinyin + ' · ' + tone.gloss[l]
-        cursor.style.opacity = '1'
-      }
-      cursor.setAttribute('transform', 'translate(' + at * 234 + ' 0)')
-    },
-    () => {
-      status.textContent = t(
-        'Audio unavailable. Select a tone again to retry.',
-        '聲音載入失敗，請再次點選聲調。',
-      )
-      status.className = 'audio-alert'
-    },
-  )
+  const voice = phrasePlayer()
+  const p = phrases[0]
+  const pinyin = [runs.ticket.syllables[0].split(' '), p.pinyin.split(' ')]
+  let selected = -2
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)')
   for (const button of buttons)
     button.onclick = () => {
       const index = Number(button.dataset.voice)
-      if (index === -1 && selected === -1) {
+      if (index === selected) {
         voice.stop()
         return
       }
-      status.className = 'sr'
-      void voice.play(index)
-      if (status.classList.contains('audio-alert')) return
+      voice.stop()
       selected = index
-      if (index === -1) {
-        all.innerHTML = icon('stop') + '<span>' + t('Stop', '停止') + '</span>'
-      }
+      launch.search = queryFor(p)
+      if (index === -1) all.innerHTML = icon('stop') + '<span>' + t('Stop', '停止') + '</span>'
+      let last = -1
+      voice.play(
+        p,
+        index === -1 ? {} : { syllable: index },
+        (event) => {
+          if (!event) {
+            selected = -2
+            all.innerHTML = playLabel
+            cursor.style.opacity = '0'
+            for (const btn of buttons) btn.classList.remove('playing')
+            return
+          }
+          const { take, syllable, at, samples } = event
+          const key = take * 10 + syllable
+          if (last !== key) {
+            screen.removeAttribute('hidden')
+            const sound = pinyin[take][syllable]
+            for (const btn of buttons)
+              btn.classList.toggle(
+                'playing',
+                Number(btn.dataset.voice) === syllable || (btn === all && index === -1),
+              )
+            screen.querySelector('[data-preview-han]')!.textContent = p.han[syllable]
+            screen.querySelector('[data-preview-pinyin]')!.textContent = sound
+            screen.querySelector('[data-preview-meaning]')!.textContent = take
+              ? t('Reference', '參考讀音')
+              : t('Edited take', '改音版')
+            if (samples && Math.floor(last / 10) !== take)
+              screen.querySelector('path[data-wave]')!.setAttribute('d', waveform(samples, 234, 42))
+            status.className = 'sr'
+            status.textContent = p.han[syllable] + ' · ' + sound
+            cursor.style.opacity = quiet.matches ? '0' : '1'
+            last = key
+          }
+          if (!quiet.matches) cursor.setAttribute('transform', 'translate(' + at * 234 + ' 0)')
+        },
+        () => {
+          status.className = 'audio-alert'
+          status.textContent = t('Audio unavailable. Choose a word to retry.', '聲音載入失敗，請再點一次。')
+        },
+      )
     }
   tray.hidden = false
   return voice.stop

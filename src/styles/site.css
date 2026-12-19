@@ -1,8 +1,10 @@
 * {
   box-sizing: border-box;
 }
-html {
+html.follow {
   scroll-behavior: smooth;
+}
+html {
   scroll-padding-top: var(--s6);
   background: var(--paper);
 }
@@ -656,5 +658,57 @@ figure:not(.machine) figcaption {
     scroll-behavior: auto !important;
     animation: none !important;
     transition: none !important;
+  }
+}
+/* Project links are often the first page a reader sees. */
+.top .signed-brand {
+  width: auto;
+  gap: var(--s3);
+  font-size: var(--body);
+  font-weight: var(--bold);
+  letter-spacing: var(--gentle);
+  white-space: nowrap;
+}
+@media (max-width: 990px) {
+  .top:has(.signed-brand) {
+    gap: var(--s5);
+  }
+  .top .signed-brand {
+    gap: var(--s2);
+    font-size: var(--sm);
+  }
+  .signed-brand img {
+    width: var(--s7);
+  }
+  .signed-brand ~ .actions {
+    gap: var(--s2);
+  }
+  .signed-brand ~ .actions .header-contact {
+    padding-inline: var(--s3);
+  }
+}
+@media (min-width: 761px) and (max-width: 865px), (max-width: 435px) {
+  .signed-brand ~ .actions .header-contact svg,
+  .signed-brand ~ .actions .language svg {
+    display: none;
+  }
+}
+@media (max-width: 385px) {
+  .top:has(.signed-brand) {
+    gap: var(--s1);
+  }
+  .top .signed-brand {
+    font-size: var(--xs);
+    gap: var(--s1);
+  }
+  .signed-brand ~ .actions .header-contact {
+    padding-inline: var(--s2);
+  }
+  .signed-brand ~ .actions {
+    gap: var(--s1);
+  }
+  .signed-brand ~ .actions .header-contact,
+  .signed-brand ~ .actions .language {
+    font-size: var(--xs);
   }
 }

@@ -223,7 +223,7 @@ export function listenRound(l: Lang, voice: ReturnType<typeof player>, silenceMi
       show()
       hear.focus({ preventScroll: true })
     },
-    '#demo',
+    '#pitch',
     '.ear-link',
   )
   link.hidden = false

@@ -8,7 +8,7 @@ export const contours = [
 export const noteName = (midi: number) =>
   ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][midi % 12] + (Math.floor(midi / 12) - 1)
 
-// Taipei in Four Tones. An original miniature in 6/8 for the site.
+// Taipei at Dusk. An original miniature in 6/8 for the site.
 // Each bar plays one contour in the right hand above a broken chord.
 // Each phrase is a pair of [eighth-note offset, MIDI key] voices.
 type Part = [number, number][]

@@ -1,39 +1,59 @@
+import { harborProjects, mountainProjects } from '../../content/studios'
+import { work } from '../../content/projects'
+import { journalLink } from '../town/memory'
+import { routes, type Line } from './lines'
+import { exhibits } from './exhibits'
 import type { Lang } from '../../content/profile.ts'
 import { switchLang } from '../html.ts'
-import { tones } from '../../content/demos.ts'
+import { phrases, queryFor } from '../../content/mandarin'
 import { residents } from '../town/memory.ts'
 import { drawings, memories, races, trials } from './lab.ts'
 
 export const stops = ['speech', 'factory', 'robot', 'plan', 'town']
 export const count = [4, 3, 2, 2, 2]
-export const examples = [2, 2, 0, 0, 1]
-export const title = (l: Lang) => switchLang(l)('Taipei Loop', '臺北小環線')
-export const description = (l: Lang) =>
-  switchLang(l)(
-    'Ride through five of my projects. Change a Mandarin tone, speed up a factory or test a neighbor’s memory.',
-    '搭上模型電車，逛逛我做的五件作品。換個聲調、讓產線動得更快，或考考小鎮居民的記憶。',
+export const examples = routes.taipei.examples
+export const title = (l: Lang, line: Line = 'taipei') => routes[line].name[l]
+export function description(l: Lang, line: Line = 'taipei') {
+  const t = switchLang(l)
+  if (line === 'harbor')
+    return t(
+      'Follow the waterfront through five tools I built. Take apart a lamp, check a headline or cut a short film.',
+      '沿著海岸試玩我做的五套工具。拆解檯燈、查核新聞，或剪一支屬於自己的短片。',
+    )
+  if (line === 'mountain')
+    return t(
+      'Five experiments on the way to the observatory. Read a handwritten digit, test a model’s memory or delay a truck.',
+      '沿著山路前往天文臺，途中有五個實驗。辨認手寫數字、考考模型記憶，或試算貨車晚出發的影響。',
+    )
+  return t(
+    'Ride through five of my projects. Decode spoken Mandarin, speed up a factory or test a neighbor’s memory.',
+    '搭上模型電車，逛逛我做的五件作品。從拼音聽懂中文、讓產線動得更快，或考考小鎮居民的記憶。',
   )
+}
 
 export function itinerary(l: Lang) {
   const t = switchLang(l)
   return [
     {
       name: t('Speech', '語音'),
-      question: t('One syllable, four meanings', '一個音，四種意思'),
+      question: t('What did you mean?', '你想說的是？'),
       prompt: t(
-        'I led the team behind this Mandarin tutor. Play each tone and listen to how the meaning of “ma” changes.',
-        '我帶領團隊做了中文發音家教。選一個聲調，聽聽「ma」的音高怎麼改變意思。',
+        'My models turn a beginner’s spoken pinyin into Chinese. Pick a line, then tap a syllable.',
+        '我訓練兩套模型，聽初學者念拼音。選一句，再點一個音。',
       ),
       initial: [
-        t('馬 · horse', '馬 · 馬匹'),
-        t('The radio is set to mǎ, the third tone.', '收音機現在顯示第三聲 mǎ。'),
+        t('biao → piao', 'biao → piao'),
+        t(
+          'Both heard biao. The phrase 買票 (buy a ticket) points to piao.',
+          '兩套模型都先聽到 biao，從「買票」這個詞可以推敲出 piao。',
+        ),
       ],
-      controls: t('Play a tone', '播放聲調'),
-      options: tones.map((tone) => tone.pinyin),
-      next: t('Trace a tone', '畫出聲調'),
+      controls: t('Hear a phrase and its reference', '聽原音與參考讀音'),
+      options: phrases.map((p) => p.name[l]),
+      next: t('Try the decoder', '試玩拼音解碼器'),
       alt: t(
-        'A brass radio with a microphone and a Mandarin pitch display.',
-        '黃銅麥克風旁的收音機畫出華語聲調。',
+        'A brass microphone and radio. The screen aligns the sounds in pinyin with a full Chinese sentence.',
+        '黃銅麥克風旁的收音機，將辨識出的拼音與整句中文逐字對齊。',
       ),
     },
     {
@@ -121,8 +141,8 @@ export function itinerary(l: Lang) {
 export function outcome(l: Lang, station: number, choice: number) {
   const t = switchLang(l)
   if (station === 0) {
-    const tone = tones[choice]
-    return { mark: tone.han + ' · ' + tone.gloss[l], text: tone.shape[l] }
+    const p = phrases[choice]
+    return { mark: p.heard + ' → ' + p.target, text: p.summary[l] }
   }
   if (station === 1) {
     const run = races[choice]
@@ -177,3 +197,75 @@ export function outcome(l: Lang, station: number, choice: number) {
     ),
   }
 }
+
+function cityLink(i: number, j: number) {
+  if (i === 0) return queryFor(phrases[j])
+  if (i === 1) return '?line=' + races[j].setup
+  if (i === 2) return j ? '?block=corners' : '?block=center'
+  if (i === 3) return j ? '?plan=clear' : '?plan=blocked'
+  const borrower = j === 0 ? 1 : 2
+  return journalLink({ borrower, returned: false, day: 28 }, borrower)
+}
+
+// Compile the choices and links once. The tram controller reads the
+// current page's labels and results without loading every project.
+export function schedule(l: Lang, line: Line) {
+  if (line === 'taipei') {
+    const t = switchLang(l)
+    const captions = [
+      t(
+        'I trained two models to recover Chinese from a beginner’s spoken pinyin. Our tutor won gold in Geneva.',
+        '我帶隊拿下日內瓦金牌的中文家教，能從拼音推敲整句話，再指出哪個音值得重練。',
+      ),
+      t(
+        'I built a simulator and editor to test what might change on a factory floor before moving a machine.',
+        '我做了產線模擬器與編輯器，在移動機台前就能試算生產變化。',
+      ),
+      t(
+        'At NTUST I study how vision-language models decide when a robot has finished its task.',
+        '我在臺科大研究視覺語言模型如何判斷機器人已完成任務。',
+      ),
+      t(
+        'I turn written requests into editable floor plans and check that the aisles still work.',
+        '我把文字需求轉成可編輯的平面配置圖，並檢查通道是否能通行。',
+      ),
+      t(
+        'I built separate memory archives so residents can recall their own conversations days later.',
+        '我讓居民各自保存記憶，幾天後還能找回親身參與的對話。',
+      ),
+    ]
+    return itinerary(l).map((info, i) => ({
+      ...info,
+      id: stops[i],
+      slug: work[i].slug,
+      title: work[i].title[l],
+      caption: captions[i],
+      choices: info.options.map((label, j) => ({
+        ...outcome(l, i, j),
+        label,
+        query: cityLink(i, j),
+        duration: i === 1 ? races[j].duration * 156 : [1150, 0, 2640, 2310, 2650][i],
+      })),
+    }))
+  }
+  const entries = line === 'harbor' ? harborProjects : mountainProjects
+  const durations = line === 'harbor' ? [1480, 2830, 1730, 2440, 3890] : [1320, 2170, 1490, 3310, 2470]
+  return exhibits(l, line).map((info, i) => {
+    const project = entries[i]
+    return {
+      ...info,
+      id: project.id,
+      slug: project.slug,
+      title: project.title[l],
+      caption: project.short[l],
+      choices: info.options.map((label, j) => ({
+        label,
+        mark: info.results[j][0],
+        text: info.results[j][1],
+        query: '?' + project.parameter + '=' + project.values[j],
+        duration: durations[i],
+      })),
+    }
+  })
+}
+export type Stop = ReturnType<typeof schedule>[number]

@@ -2,19 +2,15 @@ import * as T from 'three'
 import { Workshop, cos, sin, rail } from './workshop.ts'
 import { plinth } from './base.ts'
 import { carriage } from './car.ts'
-import { taipei } from './taipei.ts'
-import { shop, type Act } from './shop.ts'
-import { booth } from './radio.ts'
-import { mill } from './mill.ts'
-import { robot } from './arm.ts'
-import { plan } from './layout.ts'
-import { neighbors } from './bakery.ts'
+import { shop } from './shop'
+import type { District } from './district'
 import { horizon } from './sky.ts'
 
 import type { Frame } from './camera.ts'
 import { views } from './camera.ts'
 
-export function railway(canvas: HTMLCanvasElement, hi = false) {
+export function railway(canvas: HTMLCanvasElement, district: District, hi = false) {
+  const { line, stations } = district
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -28,7 +24,11 @@ export function railway(canvas: HTMLCanvasElement, hi = false) {
   renderer.shadowMap.needsUpdate = true
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(26, 1, 0.16, 95)
-  const room = new T.HemisphereLight(0x97a7d9, 0xb36769, 1.174)
+  const room = new T.HemisphereLight(
+    line === 'harbor' ? 0xaddbff : 0x97a7d9,
+    line === 'harbor' ? 0x8e8d9a : 0xb36769,
+    1.174,
+  )
   const sun = new T.DirectionalLight(0xffb969, 3.55)
   sun.position.set(-9, 9, 1)
   sun.castShadow = true
@@ -45,7 +45,7 @@ export function railway(canvas: HTMLCanvasElement, hi = false) {
   const headlight = new T.PointLight(0xff9544, 1.48, 3.15, 2)
   const haze = (scene.fog = new T.Fog(0x574268, 15, 28))
   scene.add(room, sun, edge, bounce, street, headlight)
-  const amber = new T.Color(0xffb969),
+  const amber = new T.Color(line === 'harbor' ? 0xffda91 : 0xffb969),
     blue = new T.Color(0x94bafe)
   function lighting(moon: number) {
     sun.color.lerpColors(amber, blue, moon)
@@ -58,23 +58,20 @@ export function railway(canvas: HTMLCanvasElement, hi = false) {
     street.intensity = 4.678 + moon * 0.917
   }
   const kit = new Workshop()
-  kit.build(scene, plinth, true)
-  kit.build(scene, taipei, true)
-  const acts: Act[] = [booth, mill, robot, plan, neighbors].map((make, i) => make(kit, shop(scene, i)))
-  const initial = [
-    [2, 1],
-    [3, 8.2 / 29],
-    [0, 0.505],
-    [0, 0.63],
-    [0, 0.072],
-  ]
+  lighting(0)
+  kit.build(scene, (p) => plinth(p, line), true)
+  const turnScenery = district.landscape(kit, scene)
+  const acts = stations.map(({ make }, i) => make(kit, shop(scene, i)))
   function restore(choices: Map<number, number>) {
-    acts.forEach((act, i) => act(choices.get(i) ?? initial[i][0], choices.has(i) ? 1 : initial[i][1]))
+    acts.forEach((act, i) => {
+      const [choice, at] = stations[i].initial
+      act(choices.get(i) ?? choice, choices.has(i) ? 1 : at)
+    })
   }
   restore(new Map())
   const truck = new T.Group()
   scene.add(truck)
-  const car = kit.moving(truck, carriage)
+  const car = kit.moving(truck, (p) => carriage(p, line))
   car.position.z = rail - 0.032
 
   function resize(w: number, h: number, density = 1) {
@@ -102,6 +99,7 @@ export function railway(canvas: HTMLCanvasElement, hi = false) {
       camera.updateProjectionMatrix()
     }
     const { angle, depth, span, focus, train, tilt, yaw = 0 } = f
+    turnScenery?.(train)
     truck.rotation.y = train
     street.position.set(sin(angle) * 8.977, 3.263, cos(angle) * 8.977)
     headlight.position.set(sin(train + 0.176) * rail, 0.951, cos(train + 0.176) * rail)
@@ -121,10 +119,10 @@ export function railway(canvas: HTMLCanvasElement, hi = false) {
   }
   // A seat at the front of the car. The lens pans toward a project on
   // approach and turns back to the curved rails as the tram accelerates.
-  function ride(position: number, look: number, night: boolean, samples: number[]) {
+  function ride(position: number, look: number, night: boolean, samples: number[], stillPhase?: number) {
     if (!hills || dark !== night) {
       removeSky()
-      hills = horizon(night)
+      hills = horizon(night, line)
       scene.add(hills)
       dark = night
     }
@@ -138,20 +136,26 @@ export function railway(canvas: HTMLCanvasElement, hi = false) {
     const a = Math.min(1, Math.max(0, 1 - (Math.abs(delta) - 0.045) * 2.96))
     const weight = a * a * (3 - 2 * a)
     const direction = turn + 0.566 + (0.658 + 0.828 * delta) * weight + look
-    const slope = -0.166 + ([0.015, 0.018, -0.155, -0.324, 0.051][i] + 0.166) * weight
-    const y = 2.372 + ([1.863, 1.935, 2.161, 2.837, 1.564][i] - 2.372) * weight
+    const slope = -0.166 + (stations[i].slope + 0.166) * weight
+    const y = 2.372 + (stations[i].eye - 2.372) * weight
     camera.fov = (2 * Math.atan(Math.max(0.673, Math.min(1.104, 0.8 / camera.aspect))) * 180) / Math.PI
     camera.updateProjectionMatrix()
     camera.position.set(8.917 * sin(turn), y, 8.917 * cos(turn))
     hills.position.copy(camera.position)
     target.set(cos(direction), slope, -sin(direction)).add(camera.position)
     camera.lookAt(target)
+    turnScenery?.(turn)
     truck.rotation.y = turn - 0.186
     street.position.set(sin(turn + 0.252) * 8.977, 3.263, cos(turn + 0.252) * 8.977)
     headlight.position.set(sin(turn) * rail, 0.68, cos(turn) * rail)
     haze.near = 4.125
     haze.far = 18.15
-    acts[i](samples[i], Math.min(1, Math.max(0, 0.5 + (position - at) * 1.475)))
+    const elapsed = position - at
+    const phase =
+      stillPhase ??
+      stations[i].playhead?.((elapsed + 0.5) * 8.4) ??
+      Math.min(1, Math.max(0, 0.5 + elapsed * 1.475))
+    acts[i](samples[i], phase)
     renderer.render(scene, camera)
   }
   function dispose() {
@@ -170,6 +174,9 @@ export function railway(canvas: HTMLCanvasElement, hi = false) {
     geometry.forEach((g) => g.dispose())
     paints.forEach((m) => m.dispose())
     sun.shadow.dispose()
+    // Another district may take over the same context. Upload flags
+    // left by the old panorama are illegal for WebGL's 3D textures.
+    if (!renderer.getContext().isContextLost()) renderer.resetState()
     renderer.dispose()
   }
   // Only the front booths are clickable. Never raycast the thousands of
@@ -182,6 +189,17 @@ export function railway(canvas: HTMLCanvasElement, hi = false) {
   const ray = new T.Raycaster()
   const pointer = new T.Vector2()
   const point = new T.Vector3()
+  // Use the actual textured plane so turning or zooming never moves a
+  // letter away from the corresponding touch target.
+  const radio = scene.getObjectByName('pinyin-radio')
+  function tune(x: number, y: number, n: number) {
+    if (!radio) return -1
+    ray.setFromCamera(pointer.set(x, y), camera)
+    const hit = ray.intersectObject(radio, false)[0]?.uv
+    if (!hit) return -1
+    const u = (hit.x * 640 - 12) / (640 - 24)
+    return Math.min(n - 1, Math.max(0, Math.floor(u * n)))
+  }
   function pick(x: number, y: number) {
     ray.setFromCamera(pointer.set(x, y), camera)
     let selected = -1
@@ -201,5 +219,5 @@ export function railway(canvas: HTMLCanvasElement, hi = false) {
     })
     return selected
   }
-  return { frame, lighting, resize, dispose, pick, acts, ride, restore }
+  return { frame, lighting, resize, dispose, pick, tune, acts, ride, restore }
 }

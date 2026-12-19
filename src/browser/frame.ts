@@ -11,6 +11,14 @@ for (const image of document.querySelectorAll<HTMLImageElement>('.underprint + i
   image.onload = () => image.classList.remove('waiting-for-art')
 }
 
+// Arrive directly at a shared example. Only animate in-page links the reader follows.
+document.addEventListener(
+  'click',
+  (e) => {
+    if (e.isTrusted) document.documentElement.classList.add('follow')
+  },
+  { capture: true },
+)
 contact(t)
 const menu = document.querySelector<HTMLButtonElement>('.menu')!
 guide()

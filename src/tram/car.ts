@@ -1,10 +1,15 @@
 import { type Parts, pi, shell, ink, enamel, brass, lamp, light, flame } from './workshop.ts'
 
-const railcar = 0x123b49
-const stripe = 0xe0542d
+import type { Line } from './district'
 
 /** A wooden, single-car streetcar like the one on the desk. It travels towards +X. */
-export function carriage(p: Parts) {
+export function carriage(p: Parts, line: Line) {
+  const [railcar, stripe] =
+    line === 'harbor'
+      ? [0x007a87, 0xffce5e]
+      : line === 'mountain'
+        ? [0x902723, 0xffb648]
+        : [0x123b49, 0xe0542d]
   p.shade(0, 0.059, 0, 3.1, 1.31)
   p.shade(0, 0.078, 0, 2.66, 0.93)
   p.box(0, 0.235, 0, 1.88, 0.17, 0.53, ink)

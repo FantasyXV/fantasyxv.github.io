@@ -135,7 +135,7 @@
 @media (max-width: 880px) {
   .crossing {
     --river-row: clamp(53rem, 166vw, 74rem);
-    --river-head: clamp(3.55rem, 12vw, 5rem);
+    --river-head: clamp(2.8rem, 14.4vw, 5rem);
     padding-block: var(--s9) calc(0.342 * var(--river-row));
     min-height: 0;
     text-align: center;

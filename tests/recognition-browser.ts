@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict'
+import type { Page } from 'playwright-core'
+import { phrases } from '../content/mandarin'
+import { alignment } from '../content/ctc'
+import { air } from '../content/recognition-runs'
+
+export async function tryRecognizer(p: Page, url: string, audit?: (p: Page, part: string) => Promise<void>) {
+  const find = (selector: string) => p.locator(selector)
+  await p.goto(url + '?tone=4#demo')
+  await p.waitForURL(url + '?tone=4#pitch')
+  assert.equal(await find('[data-han]').innerText(), '罵')
+  await p.goto(url + '?phrase=reading#demo')
+  await find('[data-phrase=reading][aria-pressed=true]').waitFor()
+  for (const [i, phrase] of phrases.entries()) {
+    await find('[data-phrase]').nth(i).click()
+    const count = phrase.han.length
+    assert.equal(await find('[data-isolate]').count(), count)
+    assert.equal((await find('.asr-glyph').allTextContents()).map((x) => x.trim()).join(''), phrase.han)
+    await find('[data-difference]').click()
+    await find('[data-difference].sounding').waitFor()
+    await p.keyboard.press('Escape')
+    assert.equal(await find('[data-difference].sounding').count(), 0)
+    const frames = find('[data-frame]')
+    await frames.press('Home')
+    assert.equal(await find('.ctc-stream [data-emit]:not(.upcoming)').count(), 1)
+    await frames.press('End')
+    assert.equal(await find('.ctc-stream .upcoming').count(), 0)
+    assert.equal(await frames.inputValue(), String(alignment[phrase.key].frames - 1))
+    await find('[data-ctc]').click()
+    await find('[data-ctc].sounding').waitFor()
+    await find('[data-ctc].sounding').waitFor({ state: 'hidden' })
+    assert.equal(await find('[data-align-status]').textContent(), '')
+    assert.equal(await frames.inputValue(), String(alignment[phrase.key].frames - 1))
+    await find('[data-keep="1"]').click()
+    assert.equal(await find('.phrase').innerText(), phrase.han.replace(phrase.seal, '？'))
+    await find('[data-keep="2"]').click()
+    assert.equal(await find('.phrase').innerText(), phrase.han)
+    await find('[data-keep="3"]').click()
+    assert.equal(await find('.asr-rank tbody tr').count(), [7, 3, 2, 6][i])
+    assert.equal(await find('.asr-rank tbody tr.matched').count(), 1)
+    if (!i && audit) await audit(p, 'Decoder ' + url)
+  }
+  await find('[data-disagree]').click()
+  await find('[data-ctc].sounding').waitFor()
+  assert.ok(p.url().endsWith('#repair'), p.url())
+  assert.deepEqual(await find('.ctc-stream .variant').allTextContents(), ['g', 'yao'])
+  const chart = find('[data-frame]')
+  await chart.press('Home')
+  await chart.press('ArrowRight')
+  assert.equal(await find('.ctc-stream .variant.upcoming').count(), 2)
+  await chart.evaluate((el: HTMLInputElement) => {
+    el.value = '31'
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  assert.deepEqual(await find('.ctc-stream .variant.upcoming').allTextContents(), ['g'])
+  await chart.press('ArrowRight')
+  assert.equal(await find('.ctc-stream .variant.upcoming').count(), 0)
+  assert.equal(await find('.ctc-bar output').innerText(), '33')
+  await chart.press('End')
+  for (const [key, sum] of [
+    ['yao', '−37.56'],
+    ['yang', '−50.46'],
+    ['yaog', ''],
+  ]) {
+    await find('[data-fix=' + key + ']').click()
+    assert.deepEqual(await find('.repair-seq .total small').allTextContents(), sum ? [sum] : [])
+    assert.equal(await find('.score-guide').isVisible(), !!sum)
+  }
+  if (audit) await audit(p, 'One extra letter ' + url)
+  await find('[data-return]').click()
+  await find('[data-regular]:visible').waitFor()
+  assert.equal(await find('.ctc-stream .variant').count(), 0)
+  assert.equal(await find('.spectrum img').getAttribute('src'), '/images/pinyin/reading.webp')
+  const meter = find('#air-control')
+  await meter.press('Home')
+  for (const [i, [syllables, letters]] of air.entries()) {
+    if (i) await meter.press('ArrowRight')
+    assert.equal(await meter.inputValue(), String(i * 8))
+    assert.deepEqual(await find('.air-marks b').allTextContents(), [letters, syllables])
+  }
+  await find('[data-air-listen]').click()
+  await find('[data-air-listen].sounding').waitFor({ state: 'hidden' })
+  assert.equal(await find('[data-air-status]').textContent(), '')
+  await find('[data-compare]').click()
+  await find('[data-compare].sounding').waitFor()
+  await p.keyboard.press('Escape')
+  await find('[data-phrase=mandarin]').click()
+  await find('[data-keep="2"]').click()
+  assert.equal(await find('.phrase').innerText(), '我想學中文')
+  await find('.decoder .asr-log summary').click()
+  assert.equal(await find('[data-acoustic] .matched').count(), 1)
+  assert.equal(await find('.asr-status').textContent(), '我想學中文 · zong → zhong')
+  for (const control of [
+    '[data-book="0"]',
+    '[data-book="1"]',
+    '[data-book=pair]',
+    '[data-alone="0"]',
+    '[data-alone="1"]',
+  ]) {
+    await find(control).click()
+    await find(control + '.sounding').waitFor({ state: 'hidden' })
+    assert.equal(await find('[data-book-status]').textContent(), '')
+  }
+  await find('.book-log summary').click()
+  assert.equal(await find('.book-log[open]').count(), 1)
+  assert.ok((await find('.book-log').innerText()).includes('我要賣掉'))
+  if (audit) await audit(p, 'Two readings of mai ' + url)
+  console.log(
+    'Pinyin replays, buy and sell comparison, one-letter repairs, frame and air controls, rankings and legacy pitch link passed.',
+  )
+}

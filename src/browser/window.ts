@@ -60,7 +60,9 @@ export function studioWindow() {
     }
     studio.classList.toggle('night', turnOn)
     light.setAttribute('data-night', String(turnOn))
-    for (const a of document.querySelectorAll<HTMLAnchorElement>('.tram-pass,.board-tram,.crossing a'))
+    for (const a of document.querySelectorAll<HTMLAnchorElement>(
+      '.tram-pass,.board-tram,.crossing a,[data-tram]',
+    ))
       a.search = turnOn ? '?night=1' : ''
     document.querySelector<HTMLAnchorElement>('.language')!.search = turnOn ? '?night=1' : ''
     const name = turnOn ? t('Sunset', '夕陽') : t('Night view', '夜景')

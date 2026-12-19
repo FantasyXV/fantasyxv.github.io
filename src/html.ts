@@ -60,6 +60,7 @@ const paths = {
   collapse: 'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5',
   edit: 'm15 5 4 4M4 20l4.5-1L21 6.5 17.5 3 5 15.5Z',
   trace: 'M3 17h4V7h5v10h5v-6h4',
+  telescope: 'M19 2L22 9L9 12L7 8ZM7 9L3 11L4 13L9 12M12 12V21M6 21L12 12L18 21M15 4L17 10',
   steps: 'M3 4v16h18M3 16h5v-4h5V8h5V4h3',
   chevron: 'm6 9 6 6 6-6',
   sound: 'M3 10v4M7 6v12m5-15v18m5-14v10m4-7v4',
@@ -95,7 +96,7 @@ export function header(l: Lang, path: string) {
     other = l === 'en' ? 'zh' : 'en'
   return `<a class="skip" href="#main">${t('Skip to content', '跳至主要內容')}</a>
   <header class="top wrap" id="top">
-    <a class="brand" href="${home}" aria-label="${profile.name[l]} · ${t('Home', '首頁')}"><img src="/favicon.svg" alt="" width="54" height="40"></a>
+    <a class="brand${path ? ' signed-brand' : ''}" href="${home}" aria-label="${profile.name[l]} · ${t('Home', '首頁')}"><img src="/favicon.svg" alt="" width="54" height="40">${path ? `<span>${profile.name[l]}</span>` : ''}</a>
     <nav id="nav" aria-label="${t('Main', '主選單')}">
       <a href="${home}#projects">${t('Projects', '作品')}</a>
       <button class="browse" hidden data-guide aria-haspopup="dialog" aria-label="${t('Browse projects', '瀏覽作品')}" title="${t('Browse projects', '瀏覽作品')}">${icon('chevron')}</button>
@@ -144,7 +145,7 @@ export function footer(l: Lang) {
        <a class="card-launch" href="${contactPrint(l)}">${icon('qr')}${t('Contact card', '電子名片')}${icon('arrow')}</a>
        <a class="concert-link" href="${root(l)}#piano" hidden>
         <span class="mini-piano" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8].map(() => '<i></i>').join('')}</span>
-        <span><strong>${t('Taipei in Four Tones', '臺北四聲')}</strong>
+        <span><strong>${t('Taipei at Dusk', '暮色臺北')}</strong>
         ${t('Play the piano', '彈鋼琴')} ${icon('arrow')}</span>
        </a>
       </div>
@@ -176,7 +177,7 @@ export function page(
 ) {
   const t = switchLang(l)
   const canonical = profile.site + root(l) + path
-  const rail = path === 'tram/'
+  const rail = path.startsWith('tram/')
   const card = profile.site + socialImage(l, path.split('/').at(-2))
   const documentTitle = title
     ? title + ' — ' + profile.name[l]

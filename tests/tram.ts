@@ -1,3 +1,4 @@
+import { playhead, onAir } from '../src/tram/broadcast'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { readSetup } from '../src/line/setup'
@@ -53,6 +54,13 @@ for (const l of ['en', 'zh'] as const) {
     }
   }
 }
+// Both takes fall inside the same stop. The final frame restores the sign.
+assert.deepEqual([1.4, 2.5, 4.6, 6.5].map(onAir), [-1, 0, 1, -1])
+assert.ok(playhead(3.28) > 0.3 && playhead(3.28) < 0.5)
+assert.ok(playhead(5.38) > 0.8 && playhead(5.38) < 1)
+assert.equal(playhead(6.25), 1)
+assert.equal(examples[0], 0)
+
 // Skipping a station turns the dial along the shorter arc. A portrait
 // viewport must fit the same landmarks as a wide screen.
 for (const aspect of [0.46, 1, 1.78, 2.6]) {

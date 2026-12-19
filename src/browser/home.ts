@@ -33,8 +33,10 @@ if (view) {
   view.hidden = false
   const toggles = view.querySelectorAll<HTMLButtonElement>('[data-view]')
   const collection = document.querySelector<HTMLElement>('.collection')!
+  const heading = document.querySelector<HTMLElement>('[data-gallery-title]')!
   const applyView = (list: boolean) => {
     collection.classList.toggle('rows', list)
+    heading.textContent = (list ? heading.dataset.listTitle : heading.dataset.galleryTitle)!
     for (const tab of toggles)
       tab.setAttribute('aria-pressed', String(list === (tab.dataset.view === 'list')))
   }

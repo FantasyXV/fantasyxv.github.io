@@ -1,0 +1,443 @@
+/* Two signposted rows, in front of the harbor cranes and the foothills.
+   The illustrations and the rail positions share a single column measure. */
+.junction {
+  --crossing-ink: var(--dusk);
+  --branch-pad: clamp(2.6rem, 4.6vw, 5.4rem);
+  --branch-name: clamp(1.25rem, 1.8vw, 1.875rem);
+  --distance: clamp(1rem, 2vw, 2rem);
+  background: var(--crossing-ink);
+  overflow: clip;
+  padding-block: var(--s3) var(--branch-pad);
+}
+.spur {
+  --route-ink: #96f1e0;
+  --rail-lights: #60d7ca;
+  --rail-fog: #103344;
+  --rail-beam: #247d8b;
+  --rail-wood: #4c5865;
+  padding-block-start: var(--branch-pad);
+}
+.mountain-spur {
+  --route-ink: #d7efa3;
+  --rail-lights: #bfdb7c;
+  --rail-fog: #213339;
+  --rail-beam: #637d56;
+}
+.station-pan {
+  overflow: clip;
+  padding-block-start: var(--branch-pad);
+  margin-block-start: calc(-1 * var(--branch-pad));
+}
+.spur header,
+.spur h2 a,
+.short-ride,
+.platform-try,
+.platform-code,
+.sketch-more {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.spur header {
+  gap: var(--s6);
+  margin-bottom: var(--s4);
+  position: relative;
+  z-index: 1;
+}
+.spur h2 {
+  font-size: clamp(2.375rem, 4.2vw, 4.75rem);
+  font-weight: var(--book-weight);
+  letter-spacing: var(--book-heading);
+}
+.spur h2 .icon {
+  color: var(--route-ink);
+  width: 0.52em;
+  height: 0.52em;
+  margin-right: var(--s1);
+  transition: transform var(--smooth) var(--ease);
+}
+.spur h2 a:is(:hover, :focus-visible) .icon {
+  transform: translate(var(--s1), calc(-1 * var(--s1)));
+}
+.running-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  font: var(--book-weight) var(--lead)/1.4 var(--book);
+  color: var(--route-ink);
+  letter-spacing: var(--caps);
+}
+.running-head:before {
+  content: '';
+  height: var(--hair);
+  width: var(--s8);
+  background: currentColor;
+  opacity: 0.5;
+}
+.running-head:lang(en) {
+  letter-spacing: var(--gentle);
+}
+.spur .short-ride {
+  min-height: var(--hit);
+  margin-inline-start: auto;
+  gap: var(--s2);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  white-space: nowrap;
+}
+.short-ride span {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--medium);
+}
+.short-ride .icon {
+  width: var(--s4);
+  color: var(--route-ink);
+}
+.short-ride:hover,
+.spur h2 a:hover {
+  color: var(--route-ink);
+}
+.station-strip {
+  --stop-x: 0%;
+  --picture-height: 15.3cqw;
+  --car-width: 5.25cqw;
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+}
+.station-strip ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0;
+}
+.station-strip li {
+  text-align: center;
+  position: relative;
+  min-width: 0;
+}
+.station-strip h3 {
+  font: var(--book-weight) var(--branch-name)/1.12 var(--book);
+  letter-spacing: var(--book-heading);
+}
+.station-strip h3 a {
+  display: block;
+}
+.shopfront {
+  width: 84%;
+  height: auto;
+  object-fit: contain;
+  margin: auto;
+  transform-origin: 50% 92%;
+  filter: drop-shadow(0 var(--s2) var(--s2) var(--midnight));
+}
+.far-bank {
+  position: absolute;
+  z-index: -1;
+  max-width: none;
+  left: 50%;
+  top: calc(var(--picture-height) + var(--distance) - 24cqw);
+  transform: translateX(-50%);
+  width: 140cqw;
+  height: 25cqw;
+  object-fit: fill;
+  pointer-events: none;
+  mask: linear-gradient(transparent, #000 26%);
+}
+.spur-rails {
+  pointer-events: none;
+  position: absolute;
+  top: calc(var(--picture-height) + var(--distance));
+  left: 0;
+  right: 0;
+  height: var(--s2);
+}
+.spur-rails:before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  inset-block: 0;
+  width: 128cqw;
+  max-width: 100vw;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--rail-wood) 6px 8px, transparent 8px 10px),
+    var(--midnight);
+  border-top: 1.5px solid var(--rail-beam);
+  border-bottom: var(--hair) solid var(--rail-lights);
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.spur-rails img {
+  width: var(--car-width);
+  height: auto;
+  position: absolute;
+  pointer-events: none;
+  bottom: calc(-0.33 * var(--s2));
+  left: var(--stop-x);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 var(--s1) var(--s1) var(--midnight));
+}
+.platform-code {
+  justify-content: center;
+  gap: var(--s2);
+  color: var(--route-ink);
+  font: var(--bold) var(--xs)/1.2 var(--text);
+  letter-spacing: var(--caps);
+  margin: calc(var(--distance) + var(--s6)) auto var(--s2);
+}
+.platform-code:before,
+.platform-code:after {
+  content: '';
+  display: block;
+  background: var(--rail-beam);
+  width: var(--s4);
+  height: var(--hair);
+}
+.platform-name {
+  display: block;
+  padding-inline: var(--s2);
+  text-wrap: balance;
+}
+.platform-try,
+.sketch-more {
+  min-height: var(--hit);
+  width: fit-content;
+  max-width: 100%;
+  gap: var(--s2);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  color: var(--ink-2);
+}
+.platform-try {
+  margin-inline: auto;
+  justify-content: center;
+  text-wrap: balance;
+}
+.platform-try .icon,
+.sketch-more .icon {
+  width: var(--s4);
+  height: var(--s4);
+  color: var(--route-ink);
+}
+.station-strip li:is(:hover, :focus-within) h3,
+.platform-try:is(:hover, :focus-visible) {
+  color: var(--route-ink);
+}
+.platform-try:hover,
+.sketch-more:hover {
+  text-underline-offset: var(--s1);
+  text-decoration: underline;
+}
+.sketch-more {
+  --route-ink: var(--accent);
+  color: var(--accent);
+  margin-top: var(--s2);
+}
+@media (min-width: 801px) {
+  .station-strip:has(li:nth-child(1):is(:hover, :focus-within)) {
+    --stop-x: 10%;
+  }
+  .station-strip:has(li:nth-child(2):is(:hover, :focus-within)) {
+    --stop-x: 30%;
+  }
+  .station-strip:has(li:nth-child(3):is(:hover, :focus-within)) {
+    --stop-x: 50%;
+  }
+  .station-strip:has(li:nth-child(4):is(:hover, :focus-within)) {
+    --stop-x: 70%;
+  }
+  .station-strip:has(li:nth-child(5):is(:hover, :focus-within)) {
+    --stop-x: 90%;
+  }
+  .station-strip h3 a:focus-visible {
+    outline-offset: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spur-rails img {
+    transition: left var(--twilight) var(--rail-ease);
+  }
+  .station-strip:has(li:is(:hover, :focus-within)) .spur-rails img {
+    transition-duration: var(--drift);
+  }
+  .shopfront {
+    transition:
+      transform var(--smooth) var(--ease),
+      filter var(--smooth);
+  }
+  .station-strip li:is(:hover, :focus-within) .shopfront {
+    transform: scale(1.06) translateY(-1.8%);
+    filter: drop-shadow(0 var(--s1) var(--s4) var(--rail-fog)) brightness(1.12);
+  }
+}
+@media (min-width: 801px) and (max-width: 1000px) {
+  .platform-try {
+    font-size: var(--xs);
+    gap: var(--s1);
+  }
+  .platform-name {
+    min-height: 2.24em;
+  }
+}
+@media (max-width: 800px) {
+  .junction {
+    padding-top: 0;
+  }
+  .spur {
+    --mini-width: clamp(5rem, 27vw, 8.25rem);
+    --branch-name: clamp(1.35rem, 5.85vw, 2rem);
+    --route-margin: calc(var(--s4) + var(--mini-width));
+  }
+  .spur h2 {
+    font-size: clamp(1.75rem, 8.38vw, 3rem);
+  }
+  .spur h2 .icon {
+    width: 0.51em;
+  }
+  .spur h2 a,
+  .spur header {
+    gap: var(--s2);
+  }
+  .spur .short-ride {
+    font-size: var(--sm);
+    gap: var(--s1);
+  }
+  .station-strip {
+    --car-width: var(--s9);
+    margin: 0 auto;
+    max-width: 34rem;
+  }
+  .station-strip ol {
+    display: block;
+    position: relative;
+  }
+  .station-strip li {
+    text-align: left;
+    min-height: var(--mini-width);
+    padding-left: calc(var(--route-margin) + var(--s7));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--s3) 0;
+  }
+  .station-strip li + li {
+    margin-top: var(--s3);
+  }
+  .station-strip li + li:before {
+    content: '';
+    position: absolute;
+    top: calc(var(--s1) * -1);
+    right: 0;
+    left: calc(var(--route-margin) + var(--s7));
+    height: var(--hair);
+    background: var(--rule);
+  }
+  .station-strip li:after {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--route-margin) - var(--s1));
+    content: '';
+    width: var(--s3);
+    height: var(--s3);
+    border: var(--ring) solid var(--rail-lights);
+    background: var(--paper);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+  .platform-code {
+    justify-content: flex-start;
+    margin: 0 0 var(--s1);
+    font-size: var(--xs);
+  }
+  .platform-code:before,
+  .platform-code:after {
+    display: none;
+  }
+  .platform-name {
+    padding: 0;
+  }
+  .station-strip h3 a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--hit);
+  }
+  .station-strip .platform-code {
+    margin-inline: 0;
+  }
+  .platform-try {
+    margin-inline: 0;
+    gap: var(--s1);
+    font-size: var(--sm);
+  }
+  .station-strip li:is(:hover, :focus-within):after {
+    background: var(--route-ink);
+  }
+  .shopfront {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: var(--mini-width);
+  }
+  .spur-rails {
+    inset: 0 auto 0 var(--route-margin);
+    width: var(--s1);
+    height: auto;
+    z-index: -1;
+  }
+  .spur-rails:before {
+    left: 0;
+    transform: none;
+    inset-block: 0;
+    width: 100%;
+    border: none;
+    background: var(--rail-beam);
+    mask: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  }
+  .far-bank {
+    display: none;
+  }
+  .spur-rails img {
+    display: none;
+  }
+}
+@media (max-width: 660px) {
+  .running-head {
+    display: none;
+  }
+}
+@media (max-width: 445px) {
+  .spur h2 .icon {
+    display: none;
+  }
+}
+@media (max-width: 405px) {
+  .short-ride span:not(.sr) {
+    display: none;
+  }
+  .station-strip li {
+    padding-left: calc(var(--route-margin) + var(--s5));
+  }
+  .station-strip li + li:before {
+    left: calc(var(--route-margin) + var(--s5));
+  }
+  .platform-try {
+    font-size: var(--xs);
+  }
+}
+@media (max-width: 354px) {
+  .spur h2 {
+    font-size: 1.7rem;
+  }
+  .spur h2 a {
+    gap: var(--s1);
+  }
+  .spur .short-ride {
+    font-size: var(--xs);
+  }
+  .spur .short-ride .icon {
+    width: var(--s3);
+  }
+}

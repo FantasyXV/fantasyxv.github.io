@@ -1,3 +1,4 @@
+import { openStudy } from '../studies/boot'
 import { locale, t } from './frame'
 import { setupRobot } from './motion'
 import { attachDemo, connectFilm } from './demos'
@@ -13,7 +14,13 @@ if (voiceLab) {
   void import('../voice/controller')
     .then(({ startVoice }) => startVoice(voiceLab, locale))
     .catch((error) => {
-      console.warn('Pitch exercise unavailable', error)
+      console.warn('Speech demos unavailable', error)
+      const message = document.querySelector<HTMLElement>('.asr-status')!
+      message.classList.remove('sr')
+      message.textContent = t(
+        'The audio examples could not load. Reload to retry.',
+        '語音範例載入失敗，請重新整理頁面。',
+      )
       voiceLab.querySelector('.listen-result')!.textContent = t(
         'The pitch exercise could not load. Reload to retry.',
         '音高練習載入失敗，請重新整理頁面。',
@@ -77,3 +84,5 @@ if (lineEditor) {
 }
 const viewport = document.querySelector<HTMLElement>('[data-arm]')
 if (viewport) setupRobot(viewport, locale)
+const study = document.querySelector<HTMLElement>('[data-study]')
+if (study) void openStudy(study, locale)

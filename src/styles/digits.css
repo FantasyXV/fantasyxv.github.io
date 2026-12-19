@@ -1,0 +1,494 @@
+/* Graph paper on the left, the network's two small displays and its readout. */
+.ink-bench {
+  --phosphor: #8defd8;
+  --phosphor-dark: #112e37;
+  --phosphor-shadow: #031e24;
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(9rem, 0.49fr) minmax(16rem, 0.83fr);
+  gap: clamp(2rem, 6vw, 6.5rem);
+  align-items: center;
+  border-block: var(--outline);
+  padding-block: var(--s7);
+}
+.pad {
+  position: relative;
+  color: var(--print);
+  aspect-ratio: 1;
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(90deg, transparent 49.8%, #be66484a 49.8%, #be66484a 50.2%, transparent 50.2%),
+    linear-gradient(transparent 49.8%, #be66484a 49.8%, #be66484a 50.2%, transparent 50.2%),
+    linear-gradient(#304b721d 1px, transparent 1px), linear-gradient(90deg, #304b721d 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    5% 5%,
+    5% 5%;
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 0 var(--s6) #99715019,
+    0 3px var(--hairline),
+    0 5px var(--pen);
+}
+.pad:before,
+.pad:after {
+  content: '';
+  position: absolute;
+  border: 2px solid var(--copper);
+  width: var(--s4);
+  height: var(--s4);
+  pointer-events: none;
+}
+.pad:before {
+  top: var(--s3);
+  left: var(--s3);
+  border-right: none;
+  border-bottom: none;
+}
+.pad:after {
+  right: var(--s3);
+  bottom: var(--s3);
+  border-left: none;
+  border-top: none;
+}
+.pad svg[data-pad] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pad > [data-blank] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: var(--s2);
+  justify-content: center;
+  align-items: center;
+  font-weight: var(--medium);
+  color: var(--pencil);
+  pointer-events: none;
+}
+.pad-tools,
+.pad-tools > div,
+.teach-buttons,
+.teach-buttons label,
+.teach-buttons button,
+.label-numbers {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.pad-tools {
+  margin-top: var(--s5);
+  gap: var(--s2);
+}
+.pad-tools > div {
+  margin-right: auto;
+}
+.pad-tools button,
+.teach-buttons button:not(.btn),
+.label-numbers button {
+  min-width: var(--hit);
+  min-height: var(--hit);
+  font-weight: var(--bold);
+  font-size: var(--sm);
+}
+.pad-tools [data-numeral],
+.label-numbers button {
+  border: var(--border);
+  border-radius: var(--radius);
+}
+.pad-tools [data-numeral][aria-pressed='true'] {
+  background: var(--stripe);
+  color: var(--station-ink);
+  border-color: var(--stripe);
+}
+.pad-tools button:not(:disabled):hover,
+.teach-buttons button:not(.btn):hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.digit-cut {
+  display: grid;
+  gap: var(--s7);
+  text-align: center;
+}
+.digit-cut span {
+  display: block;
+  font-size: var(--sm);
+  color: var(--ink-2);
+  margin-top: var(--s3);
+}
+.digit-cut canvas {
+  width: 100%;
+  height: auto;
+}
+.digit-input-grid {
+  position: relative;
+  background: radial-gradient(ellipse closest-side, var(--phosphor-dark), var(--paper));
+}
+.digit-input-grid:before,
+.digit-input-grid:after {
+  position: absolute;
+  content: '';
+  height: var(--hair);
+  width: 35%;
+  top: 42%;
+  background: linear-gradient(to right, var(--rule), var(--phosphor) 91%, transparent 91%);
+  opacity: 0.7;
+}
+.digit-input-grid:before {
+  right: 102%;
+}
+.digit-input-grid:after {
+  left: 102%;
+}
+.digit-input-grid canvas {
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  background:
+    linear-gradient(90deg, transparent 94%, #17313b 94%), linear-gradient(transparent 94%, #17313b 94%);
+  background-size: calc(100% / 28) calc(100% / 28);
+  border: var(--thin);
+  box-shadow: 0 0 var(--s7) var(--phosphor-shadow);
+}
+.digit-hidden-grid canvas {
+  aspect-ratio: 2;
+}
+.digit-read {
+  min-width: 0;
+}
+.digit-ribbon {
+  display: flex;
+  gap: var(--s6);
+  align-items: center;
+}
+.digit-ribbon span {
+  font-size: var(--sm);
+  color: var(--ink-2);
+}
+.digit-ribbon strong {
+  display: block;
+  font-size: var(--title);
+  line-height: var(--snug);
+  font-weight: var(--medium);
+}
+.digit-ribbon b {
+  display: block;
+  font-weight: var(--medium);
+  font-size: clamp(6rem, 10vw, 10rem);
+  line-height: 1;
+  color: var(--phosphor);
+  letter-spacing: var(--gentle);
+}
+.digit-odds {
+  padding: 0;
+  margin: var(--s6) 0 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s2);
+  color: var(--ink-3);
+}
+.digit-odds li {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr 4.8rem;
+  gap: var(--s3);
+  font-size: var(--sm);
+  align-items: center;
+  font-weight: var(--medium);
+  line-height: 1.45;
+}
+.digit-odds i {
+  display: block;
+  background: var(--rule);
+  height: var(--s2);
+  border-radius: var(--ring);
+  overflow: hidden;
+}
+.digit-odds i b {
+  display: block;
+  background: var(--edge);
+  height: 100%;
+}
+.digit-odds .is-best i b {
+  background: var(--phosphor);
+}
+.digit-odds .is-best {
+  color: var(--phosphor);
+  font-weight: var(--bold);
+}
+.digit-odds li span:last-child {
+  text-align: right;
+}
+.digit-teach {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  align-items: center;
+  margin-top: var(--s7);
+}
+.digit-teach h3 {
+  margin-bottom: var(--s3);
+}
+.digit-teach p {
+  max-width: 55ch;
+}
+.teach-buttons {
+  gap: var(--s5);
+  flex-wrap: wrap;
+}
+.teach-buttons label {
+  font-weight: var(--medium);
+}
+.teach-buttons select {
+  font: inherit;
+  min-height: var(--hit);
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: var(--s2) var(--s4);
+}
+.teach-panel {
+  justify-self: end;
+  min-width: min(100%, 27rem);
+}
+.teach-panel [data-lesson]:not(:empty) {
+  color: var(--stripe);
+  margin-top: var(--s3);
+  font-size: var(--sm);
+}
+.digit-sum .equation,
+.digit-sum dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.digit-sum .equation {
+  color: var(--processing);
+  font-size: var(--section);
+  margin-bottom: var(--s5);
+  font-weight: var(--medium);
+  letter-spacing: var(--heading);
+  line-height: 1;
+}
+.digit-sum .equation .icon {
+  width: var(--s7);
+  height: var(--s7);
+}
+.digit-sum dl > div {
+  border-bottom: var(--outline);
+  color: var(--ink-2);
+  min-height: var(--action);
+  gap: var(--s3);
+  font-variant-numeric: tabular-nums;
+}
+.digit-sum dd {
+  font-weight: var(--bold);
+}
+.label-numbers {
+  gap: var(--s1);
+}
+.label-numbers button {
+  min-width: 0;
+  min-height: var(--hit);
+  flex: 1 1 0;
+  transition: none;
+}
+.label-numbers button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.label-numbers button:hover {
+  border-color: var(--copper);
+  box-shadow: inset 0 -3px var(--copper);
+}
+.test-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s4);
+  border-bottom: var(--outline);
+  padding-block: var(--s6);
+  margin-bottom: var(--s5);
+  font-size: var(--sm);
+}
+.test-numbers b {
+  display: block;
+  font-size: var(--subhead);
+  line-height: 1.2;
+  font-weight: var(--medium);
+  margin-top: var(--s2);
+}
+.test-numbers div:last-child b {
+  color: var(--copper);
+}
+.test-list {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s4);
+  padding: 0;
+  min-height: 13em;
+  align-content: start;
+}
+.test-list li {
+  display: grid;
+  grid-template-columns: 4rem 1fr 2rem;
+  gap: var(--s3);
+  align-items: center;
+}
+.test-list b {
+  text-align: right;
+}
+.test-list i {
+  height: var(--s2);
+  background: linear-gradient(90deg, var(--processing) 0 var(--miss), var(--hairline) var(--miss) 100%);
+}
+.digit-results {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px) {
+  .ink-bench {
+    gap: var(--s7);
+  }
+  .digit-teach {
+    grid-template-columns: 1fr minmax(21rem, 1fr);
+  }
+  .teach-buttons {
+    gap: var(--s3);
+  }
+  .teach-buttons button.btn {
+    padding-inline: var(--s4);
+  }
+  .digit-odds {
+    gap: var(--s1);
+  }
+  .digit-input-grid:before,
+  .digit-input-grid:after {
+    width: 14%;
+  }
+}
+@media (max-width: 850px) {
+  .ink-bench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+  }
+  .digit-cut {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--s8);
+    order: 3;
+    border-top: var(--outline);
+    padding-top: var(--s6);
+  }
+  .digit-input-grid {
+    width: 21%;
+  }
+  .digit-hidden-grid {
+    width: 42%;
+  }
+  .digit-input-grid:before,
+  .digit-input-grid:after {
+    display: none;
+  }
+  .digit-teach {
+    grid-template-columns: 1fr;
+  }
+  .teach-panel {
+    justify-self: start;
+  }
+}
+@media (max-width: 640px) {
+  .ink-bench {
+    grid-template-columns: minmax(0, 1fr) 5.4rem;
+    gap: var(--s5) var(--s3);
+    padding-block: var(--s6);
+  }
+  .ink-input {
+    display: contents;
+  }
+  .pad-tools {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .digit-ribbon {
+    flex-direction: column;
+    gap: var(--s3);
+    text-align: center;
+  }
+  .digit-ribbon b {
+    font-size: 5.5rem;
+  }
+  .digit-ribbon strong {
+    font-size: var(--lead);
+  }
+  .digit-ribbon span {
+    font-size: var(--xs);
+  }
+  .digit-read {
+    display: contents;
+  }
+  .digit-odds {
+    grid-column: 1/-1;
+    grid-row: 3;
+    margin: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s1) var(--s6);
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, 1fr);
+  }
+  .digit-odds li {
+    grid-template-columns: 0.9rem 1fr 3.8rem;
+    gap: var(--s2);
+    font-size: var(--xs);
+  }
+  .digit-cut {
+    gap: var(--s6);
+  }
+  .digit-input-grid {
+    width: 27%;
+  }
+  .digit-hidden-grid {
+    width: 54%;
+  }
+  .digit-sum dl > div {
+    font-size: var(--sm);
+  }
+  .teach-buttons {
+    gap: var(--s2) var(--s3);
+  }
+  .teach-buttons button:not(.btn) {
+    font-size: var(--xs);
+  }
+  .label-numbers button {
+    padding: 0;
+  }
+}
+@media (max-width: 390px) {
+  .ink-bench {
+    grid-template-columns: minmax(0, 1fr) 4.75rem;
+  }
+  .digit-odds {
+    column-gap: var(--s3);
+  }
+  .pad-tools {
+    gap: var(--s1);
+  }
+  .digit-cut span {
+    font-size: var(--xs);
+  }
+  .digit-sum .equation .icon {
+    width: var(--s5);
+    height: var(--s5);
+  }
+  .digit-ribbon b {
+    font-size: 4.5rem;
+  }
+  .label-numbers {
+    gap: 2px;
+  }
+}

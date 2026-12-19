@@ -65,9 +65,13 @@
   width: min(100%, var(--cut));
   justify-self: center;
 }
-.study-words {
+.study-words,
+.paired-mels {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+.study-words {
   text-align: center;
   margin-bottom: var(--s5);
   font: var(--medium) var(--section)/var(--printed) var(--book);
@@ -78,8 +82,51 @@
   margin-top: var(--s2);
   color: var(--accent);
 }
-.tone-photo img {
+.paired-mels img {
   width: 100%;
+  height: auto;
+}
+.paired-mels > button {
+  position: relative;
+  overflow: hidden;
+  background: var(--well);
+}
+.feedback[data-focus='0'] .paired-mels > button:first-child:after,
+.feedback[data-focus='1'] .paired-mels > button:last-child:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--time);
+  width: 2px;
+  background: var(--sheet);
+  box-shadow: 0 0 var(--s3) var(--sheet);
+}
+.paired-mels button span {
+  position: absolute;
+  top: var(--s2);
+  left: var(--s2);
+  display: grid;
+  place-items: center;
+  width: var(--s8);
+  height: var(--s8);
+  color: var(--lit);
+  background: var(--scrim);
+  border-radius: var(--circle);
+  border: var(--border);
+}
+.paired-mels .icon {
+  width: var(--s4);
+  height: var(--s4);
+}
+.paired-mels button:hover span,
+.paired-mels button.sounding span {
+  color: var(--paper);
+  background: var(--ink);
+}
+.paired-mels button:not(.sounding) .icon + .icon,
+.paired-mels .sounding .icon:first-child {
+  display: none;
 }
 .report-image figcaption,
 .scores p,
@@ -87,21 +134,28 @@
   font-size: var(--sm);
   line-height: 1.6;
 }
-.report-image figcaption {
-  padding-right: calc(var(--hit) + var(--s4));
-}
-.tone-photo .expand span {
-  top: calc(100% + var(--s3));
-  right: 0;
-  bottom: auto;
+.report-image .report-link {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--hit);
+  margin-top: var(--s4);
+  padding-block: var(--s1);
   color: var(--ink);
-  background: none;
-  border-color: var(--rule);
-  border-radius: var(--circle);
+  font-weight: var(--medium);
 }
-.tone-photo .expand:is(:focus-visible, :hover) span {
+.report-link img {
+  width: var(--s11);
+  height: auto;
+}
+.report-link .icon {
+  width: var(--s4);
+  height: var(--s4);
+  flex-shrink: 0;
+}
+.report-link:hover {
   color: var(--accent);
-  border-color: currentColor;
 }
 .report-image figcaption strong {
   font-weight: var(--bold);

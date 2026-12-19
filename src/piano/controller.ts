@@ -162,7 +162,7 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
     download.href = URL.createObjectURL(
       new Blob([midiFile(take.length ? take : nocturne)], { type: 'audio/midi' }),
     )
-    download.download = take.length ? 'My-take.mid' : 'Taipei-in-Four-Tones.mid'
+    download.download = take.length ? 'My-take.mid' : 'Taipei-at-Dusk.mid'
     download.querySelector('span')!.textContent = take.length
       ? t('Save MIDI', '下載 MIDI')
       : t('Étude MIDI', '小品 MIDI')

@@ -3,8 +3,13 @@ import type { Project } from '../../content/projects'
 import { comparison } from '../../content/demos'
 import { references } from '../../content/recognition'
 import { icon, outside, root, switchLang } from '../html'
-import { medal, photo } from '../extras'
+import { medal } from '../extras'
+import { photos } from '../../content/photos'
 import { decoder } from '../voice/decoder'
+import { bookshop } from './books'
+import { aspiration } from '../voice/recognition'
+import { edits } from '../voice/repair'
+import { signal } from '../voice/align'
 
 function scores(l: Lang) {
   const t = switchLang(l)
@@ -25,22 +30,47 @@ function scores(l: Lang) {
 export function speechEssay(l: Lang, p: Project) {
   const t = switchLang(l)
   const [problem, design, syllable, study, exhibit] = p.story
-  return `<section class="spread listening">
-    <div class="reading">
+  return `<section id="repair" class="spread listening" tabindex="-1">
+    <div class="reading" data-regular>
       <h2>${problem.heading[l]}</h2>
       <p>${problem.text[l]}</p>
       <h3>${design.heading[l]}</h3>
       <p>${design.text[l]}</p>
+      <button type="button" class="change-take" data-disagree hidden>${icon('play')} ${t('Hear the two models disagree', '聽聽兩套模型意見不一致的例子')}</button>
     </div>
-    <figure class="report-image">
-     <div class="study-words" lang="zh-Hant">
-     ${['我', '愛', '臺', '灣'].map((han, i) => `<span>${han}<small lang="zh-Latn">${['wǒ', 'ài', 'tái', 'wān'][i]}</small></span>`).join('')}
-     </div>
-     ${photo('study', 'tone-photo', l)}
-     <figcaption><strong>${syllable.heading[l]}</strong> ${syllable.text[l]}</figcaption>
-    </figure>
+    ${edits(l)}
+    ${signal(l)}
   </section>
   ${decoder(l)}
+  ${aspiration(l)}
+  <section class="spread feedback" id="books" aria-labelledby="books-title">
+    ${bookshop(l)}
+    <figure class="report-image">
+     <div class="study-words" lang="zh-Hant">
+      <span>買<small lang="zh-Latn">mǎi</small></span>
+      <span>賣<small lang="zh-Latn">mài</small></span>
+     </div>
+     <div class="paired-mels">
+      ${['buy', 'sell']
+        .map(
+          (
+            key,
+            i,
+          ) => `<button type="button" disabled data-alone="${i}" aria-label="${i ? t('Play mài alone', '單獨聽「賣」') : t('Play mǎi alone', '單獨聽「買」')}">
+       <img width="390" height="384" loading="lazy" src="/images/pinyin/${key}.webp" alt="${i ? t('Mel spectrogram of mài', '「賣」的梅爾頻譜圖') : t('Mel spectrogram of mǎi', '「買」的梅爾頻譜圖')}">
+       <span>${icon('audio')}${icon('stop')}</span>
+      </button>`,
+        )
+        .join('')}
+     </div>
+     <figcaption><strong>${syllable.heading[l]}</strong> ${syllable.text[l]}
+      <a class="report-link expand" data-photo="study" aria-haspopup="dialog" href="/images/${photos.study.file}">
+       <img width="556" height="263" loading="lazy" src="/images/${photos.study.file}" alt="">
+       ${t('Original plots from our report', '看專題報告裡的「我愛臺灣」頻譜')} ${icon('expand')}
+      </a>
+     </figcaption>
+    </figure>
+  </section>
   <section class="spread similarity" id="evidence">
     <div class="reading">
       <h2>${study.heading[l]}</h2>

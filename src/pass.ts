@@ -52,7 +52,7 @@ export function tramPass(l: Lang) {
   const t = switchLang(l)
   return `<a href="${root(l)}tram/" class="tram-pass">
    ${fare}
-   <span><small lang="${t('en', 'zh-Hant')}">${t('Taipei Loop', '臺北小環線')}</small><strong>${t('Ride the tram', '搭上電車')}</strong></span>
+   <span><small lang="${t('en', 'zh-Hant')}">${t('15 projects', '三線十五站')}</small><strong>${t('Ride the tram', '搭上電車')}</strong></span>
  </a>`
 }
 
@@ -66,12 +66,12 @@ export function crossing(l: Lang) {
      <img class="banks" loading="lazy" fetchpriority="low" src="/images/rail/banks.webp" width="1860" height="651" alt="">
    </div></div>
    <div class="wrap">
-    <div class="rail-brow"><i></i><span lang="${t('zh-Hant', 'en')}">${t('臺北小環線', 'Taipei Loop')}</span><i></i></div>
-    <h2 id="loop-name">${t('Taipei <em>Loop</em>', '臺北小環線')}</h2>
-    <p>${t('I turned these five projects into a miniature Taipei. Hop off at any stop to try one.', '我把這五件作品做成一座迷你臺北。搭上環線電車，每站都能下車玩一個小實驗。')}</p>
+    <div class="rail-brow"><i></i><span>${t('3 lines · 15 stops', '三條路線 · 十五站')}</span><i></i></div>
+    <h2 id="loop-name">${t('Taipei <em>by tram</em>', '搭電車看<em>臺北</em>')}</h2>
+    <p>${t('I built a miniature railway for my projects. Hop off in the city, by the harbor or up in the hills.', '我把作品做成沿線的車站。從臺北市區一路坐到港邊和山城，每一站都能下車試玩。')}</p>
     <div class="departures">
-     <a class="boarding" href="${link}"><span>${icon('tram')}${t('Explore the city', '進城逛逛')}</span><span>${icon('arrow')}</span></a>
-     <a class="express" hidden href="${link}#ride">${icon('play')}${t('Ride along', '看一圈')}<span>0:42</span></a>
+     <a class="boarding" href="${link}"><span>${icon('tram')}${t('Taipei Loop', '臺北小環線')}</span><span>${icon('arrow')}</span></a>
+     <a class="express" hidden href="${link}#tour">${icon('play')}${t('Ride all 15', '看完十五站')}<span>2:06</span></a>
     </div>
    </div>
  </section>`

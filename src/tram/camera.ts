@@ -1,3 +1,4 @@
+import type { Line } from './district'
 export type Frame = {
   angle: number
   tilt: number
@@ -52,7 +53,25 @@ export const views: Frame[] = [
     yaw: -0.032,
   },
 ]
-export function frameAt(index: number): Frame {
+const port: Frame[] = [
+  { ...views[0], tilt: 0.324, yaw: 0.233, focus: 1.981, span: 6.512, train: -0.329 },
+  { ...views[1], tilt: 0.266, yaw: 0.174, focus: 1.971, span: 6.484, train: arc - 0.418 },
+  { ...views[2], tilt: 0.273, yaw: -0.157, focus: 1.968, span: 6.492, train: 2 * arc - 0.352 },
+  { ...views[3], tilt: 0.25, yaw: -0.108, focus: 2.032, span: 6.778, train: 3 * arc - 0.405 },
+  { ...views[4], tilt: 0.233, yaw: 0.122, focus: 2.101, span: 6.76, train: 4 * arc - 0.355 },
+]
+const ridge: Frame[] = [
+  { ...views[0], tilt: 0.232, yaw: 0.202, focus: 2.011, span: 6.47, train: -0.379 },
+  { ...views[1], tilt: 0.287, yaw: 0.137, focus: 1.874, span: 6.531, train: arc - 0.397 },
+  { ...views[2], tilt: 0.25, yaw: -0.17, focus: 1.964, span: 6.481, train: arc * 2 - 0.315 },
+  { ...views[3], tilt: 0.491, yaw: -0.247, focus: 1.763, span: 6.451, train: arc * 3 - 0.359 },
+  { ...views[4], tilt: 0.386, yaw: 0.154, focus: 1.741, span: 6.348, train: arc * 4 - 0.361 },
+]
+export function frameAt(index: number, line: Line = 'taipei'): Frame {
+  if (line === 'mountain')
+    return index < 0 ? { ...skyline, focus: 2.106, angle: -0.666, tilt: 0.435, train: -0.735 } : ridge[index]
+  if (line === 'harbor')
+    return index < 0 ? { ...skyline, focus: 2.01, angle: -0.684, tilt: 0.429, train: -0.712 } : port[index]
   return index < 0 ? skyline : views[index]
 }
 

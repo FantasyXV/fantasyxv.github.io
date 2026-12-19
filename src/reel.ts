@@ -12,7 +12,7 @@ export function playFilm(l: Lang) {
 
 export function reel(l: Lang) {
   const t = switchLang(l)
-  const title = t('Taipei in Four Tones', '臺北四聲')
+  const title = t('From my desk in Taipei', '從臺北的書桌出發')
   return `<dialog class="reel" id="tour" aria-label="${t('Kuan-Ting Lu’s short film', '呂冠廷的作品短片')}">
     <div class="reel-top">
       <span class="book">${title}</span>
@@ -44,7 +44,7 @@ export function reel(l: Lang) {
 
 export function captions(l: Lang) {
   const stamp = (seconds: number) => '00:00:' + seconds.toFixed(3).padStart(6, '0')
-  const music = switchLang(l)('♪ Taipei in Four Tones · piano ♪', '♪ 鋼琴曲《臺北四聲》♪')
+  const music = switchLang(l)('♪ Taipei at Dusk · piano ♪', '♪ 鋼琴曲《暮色臺北》♪')
   return (
     'WEBVTT\n\n' +
     scenes

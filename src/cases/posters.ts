@@ -40,7 +40,7 @@ function studio() {
       <g class="dial-words" text-anchor="middle">
         <text x="0" y="-65" fill="#fff8e9"><tspan lang="zh-Hant" data-character></tspan><tspan dx="26" lang="zh-Latn" data-pronunciation></tspan><tspan dx="26" data-gloss fill="#96f5fd"></tspan></text>
       </g>
-      <g fill="#73ffff" transform="translate(-160 120)">
+      <g data-word-ticks fill="#73ffff" transform="translate(-160 120)">
         ${peaks.map((_, i) => `<rect x="${i * 82}" y="0" width="64" height="8" rx="4" data-syllable="${i}"/>`).join('')}
       </g>
       <rect x="-555" y="-345" width="1120" height="685" fill="url(#screen-sheen)"/>
@@ -66,7 +66,7 @@ export function cue(l: Lang, demo: Project['demo']) {
   if (!demo) return ''
   const t = switchLang(l)
   const cues = {
-    tones: [t('Hear four tones', '聽四聲'), icon('audio')],
+    tones: [t('Play synthetic pair', '聽兩段合成語音'), icon('audio')],
     line: [t('Trace a part', '追蹤零件'), icon('expand')],
     plan: [t('Send a cart', '派車通行'), icon('trace')],
     memory: [t('Float a lantern', '放天燈'), icon('lantern')],

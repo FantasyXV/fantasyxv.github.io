@@ -2,7 +2,7 @@ import * as T from 'three'
 import { type Parts, arc, lamp, ink, brass, pi, seeded, flame } from './workshop.ts'
 import { leaves } from './taipei.ts'
 
-export type Act = (choice: number, progress: number) => void
+export type Act = (choice: number, progress: number, syllable?: number) => void
 export function shop(scene: T.Scene, index: number) {
   const unit = new T.Group()
   scene.add(unit)
@@ -22,6 +22,7 @@ export function display(
   w: number,
   h: number,
   width = 512,
+  name = '',
 ) {
   const c = document.createElement('canvas')
   c.width = width
@@ -31,6 +32,7 @@ export function display(
   tex.colorSpace = T.SRGBColorSpace
   tex.anisotropy = 2
   const pane = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex }))
+  pane.name = name
   pane.position.set(x, y, z)
   parent.add(pane)
   return (draw: (d: CanvasRenderingContext2D, w: number, h: number) => void) => {

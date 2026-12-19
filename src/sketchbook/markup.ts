@@ -2,7 +2,7 @@ import { type Lang } from '../../content/profile'
 import { experiments, lampSteps } from '../../content/experiments'
 import { trips } from '../../content/route-map'
 import { photo } from '../extras'
-import { icon, switchLang } from '../html'
+import { icon, switchLang, url } from '../html'
 import { emblem, lamp } from './illustrations'
 import { bus, busLimit } from './lens'
 
@@ -113,11 +113,16 @@ function routeMap(l: Lang) {
 
 export function sketchbook(l: Lang) {
   const t = switchLang(l)
+  const demos: Record<string, [string, string]> = {
+    camera: ['piguardian', t('Try the camera', '試玩相機模擬')],
+    draft: ['work-instructions', t('Review the draft', '核對作業草稿')],
+    routes: ['delivery', t('Run the optimizer', '試算配送路線')],
+  }
   const pictures = { traffic: street, camera, draft: instructions, routes: routeMap }
   return `<section class="archive paper" id="experiments">
     ${experiments.map(({ anchor }) => `<span class="study-anchor" id="${anchor}" aria-hidden="true"></span>`).join('')}
     <div class="wrap more" role="group" aria-labelledby="study-label">
-    <h2 id="study-label">${t('Side projects', '其他實作')}</h2>
+    <h2 id="study-label">${t('Sketchbook', '實驗手札')}</h2>
     ${experiments
       .map(
         (p, i) => `
@@ -131,6 +136,7 @@ export function sketchbook(l: Lang) {
         ${pictures[p.id](l)}
         <h3>${p.title[l]}</h3>
         <p>${p.text[l]}</p>
+        ${p.id in demos ? `<a class="sketch-more" href="${url(l, demos[p.id][0])}#demo">${demos[p.id][1]} ${icon('arrow')}</a>` : ''}
       </div>`,
       )
       .join('')}

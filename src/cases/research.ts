@@ -4,7 +4,8 @@ import { icon, outside, pdf, switchLang, url } from '../html'
 import { zone } from '../reach/geometry'
 import { ruleSketch, rotations, result, sweep } from '../reach/sweep'
 import { testBench } from '../reach/markup'
-import { back, next } from './cover'
+import { next } from '../onward'
+import { back } from './cover'
 
 function arm(l: Lang) {
   const t = switchLang(l)
