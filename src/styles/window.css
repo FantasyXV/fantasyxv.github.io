@@ -8,14 +8,8 @@
 .home .language {
   color: var(--ink);
 }
-.header-contact,
 .hero-links .btn {
   border-radius: var(--pill);
-}
-.header-contact {
-  background: var(--glass);
-  border: var(--halo);
-  backdrop-filter: var(--frosted);
 }
 .hero-links .btn:not(.primary) {
   background: var(--glass);
@@ -83,7 +77,13 @@
   }
 }
 .day-art {
-  transition: opacity var(--smooth) ease-in;
+  transition: opacity var(--quick) ease-out;
+}
+.dawn .home .frames i {
+  background-image: none;
+}
+.dawn .home :is(.incipit, .crossing) em {
+  font-style: normal;
 }
 .dawn .day-art {
   opacity: 0;
@@ -144,8 +144,7 @@
 .scene-controls button,
 .honor,
 .honor strong,
-.play-piano,
-.dismiss {
+.play-piano {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -291,8 +290,8 @@
   position: relative;
   left: var(--s4);
 }
-.night .change-light svg:first-child,
-.studio:not(.night) .change-light svg:nth-child(2) {
+.change-light[data-night='true'] svg:first-child,
+.change-light:not([data-night='true']) svg:nth-child(2) {
   display: none;
 }
 .honor {
@@ -331,18 +330,6 @@
   letter-spacing: var(--gentle);
   font-size: var(--sm);
   color: var(--ink-2);
-}
-.medal-crop {
-  width: var(--medallion);
-  height: var(--medallion);
-  flex: none;
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--circle);
-  transition: transform var(--smooth) var(--ease);
-}
-.medal-crop img {
-  width: 100%;
 }
 .honor:is(:hover, :focus-visible) strong {
   color: var(--lit);
@@ -527,39 +514,9 @@
   .pin span {
     animation: appear var(--sweep) var(--smooth) var(--ease) backwards;
   }
-  dialog[open] {
-    animation: appear var(--smooth) var(--ease);
-  }
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(var(--s3));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
-.dismiss {
-  position: absolute;
-  z-index: 2;
-  right: var(--s4);
-  top: var(--s4);
-  width: var(--hit);
-  height: var(--hit);
-  border: var(--halo);
-  border-radius: var(--circle);
-  background: var(--scrim);
-}
 .play-piano {
   min-height: var(--hit);
   gap: var(--s2);
-}
-@media (max-width: 760px) {
-  .dismiss {
-    top: var(--s2);
-    right: var(--s2);
-  }
 }

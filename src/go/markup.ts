@@ -12,6 +12,7 @@ export function puzzle(l: Lang) {
         <div class="letters" aria-hidden="true">${[...'ABCDE'].map((c) => `<span>${c}</span>`).join('')}</div>
         <div class="numbers" aria-hidden="true">${[...'54321'].map((n) => `<span>${n}</span>`).join('')}</div>
         <div class="goban" role="group" aria-label="${t('Five by five Go board', '五路圍棋盤')}" aria-describedby="go-help">
+          <svg class="liberties" viewBox="0 0 500 500" aria-hidden="true" focusable="false"></svg>
           ${[...board].map((c, i) => `<button disabled tabindex="-1" data-move="${coord(i)}" class="${c === 'B' ? 'stone black' : c === 'W' ? 'stone white' : 'empty'}" aria-label="${coord(i) + ' ' + (c === 'B' ? t('Black', '黑棋') : c === 'W' ? t('White', '白棋') : t('empty', '空點'))}"></button>`).join('')}
         </div>
       </div>
@@ -26,7 +27,9 @@ export function puzzle(l: Lang) {
       </div>
     </div>
     <div class="go-actions" hidden>
+      <button data-go-learn aria-pressed="false">${icon('info')} ${t('How to play', '玩法')}</button>
       <button data-go-hint aria-pressed="false">${icon('hint')} <span>${t('Hint', '提示')}</span></button>
+      <div class="moves" hidden role="group" aria-label="${t('Review each move', '逐手複盤')}"></div>
       <button data-go-reset>${icon('reset')} ${t('Reset', '重來')}</button>
     </div>
     <p data-go-status role="status">${problems[0].prompt[l]}</p>

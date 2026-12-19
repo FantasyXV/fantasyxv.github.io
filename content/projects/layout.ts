@@ -6,8 +6,12 @@ export const layout: Project = {
   demo: 'plan',
   preview: {
     intro: bi(
-      'Move one machine. Does the cart still fit through the aisle?',
-      '挪動一台機器，搬運車還過得去嗎？',
+      'My CAD editor turns a written request into a floor plan. Move a machine and see if the cart still fits.',
+      '我把文字需求轉成可編輯的 CAD 配置圖。挪動一台機器，搬運車還過得去嗎？',
+    ),
+    highlight: bi(
+      'I built the layout generator, aisle clearance checks and DXF export.',
+      '我開發了機台配置產生器、走道淨寬檢查和 DXF 匯出功能。',
     ),
     action: bi('Draw a floor plan', '試排平面圖'),
   },

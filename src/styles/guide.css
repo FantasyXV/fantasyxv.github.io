@@ -1,0 +1,455 @@
+/* The reading line sits above the content. The same project book opens from the
+   masthead or the current title. */
+:root {
+  --reader-height: 3.65rem;
+  --reader-measure: clamp(10rem, 24vw, 26rem);
+  --folio-width: 72rem;
+  --folio-inset: clamp(1.75rem, 3.7vw, 4rem);
+  --folio-leading: clamp(3.35rem, 8.5dvh, 4.5rem);
+  --folio-entry: clamp(1.3rem, 1.95vw, 1.825rem);
+  --folio-body: clamp(1.375rem, 2.2vw, 1.975rem);
+  --folio-overlay: linear-gradient(0deg, var(--midnight), var(--scrim) 22%, transparent 68%);
+  --folio-ink: linear-gradient(135deg, var(--surface), var(--dusk));
+  --folio-depth: 0 var(--s6) var(--s14) var(--midnight);
+  --tab-inset: clamp(0.5rem, 1.45vw, 1.75rem);
+  --jump-gap: calc(var(--reader-height) + var(--s3));
+}
+html:has(.reading-line:not([hidden])) {
+  scroll-padding-top: var(--jump-gap);
+}
+/* The home chapters already have a top margin inside each illustrated scene. */
+html:has(:is(#projects, #crossing, #experiments, .study-anchor, #recognition, #about):target) {
+  --jump-gap: var(--reader-height);
+}
+.browse {
+  display: grid;
+  place-items: center;
+  width: var(--s7);
+  height: var(--hit);
+  margin-left: calc(0px - var(--s8));
+  margin-right: calc(-1 * var(--s3));
+}
+.browse .icon,
+.reading-line .icon,
+.directory .icon {
+  width: var(--s4);
+  height: var(--s4);
+}
+.browse:hover .icon {
+  transform: translateY(var(--ring));
+}
+.reading-line {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--reader-height);
+  background: var(--dusk);
+  border-bottom: var(--outline);
+  z-index: 5;
+  color: var(--ink);
+  font-size: var(--sm);
+  font-weight: var(--medium);
+  transform: translateY(-110%);
+  transition: transform var(--gate-time) var(--ease);
+  visibility: hidden;
+}
+.reading-line.in-reading {
+  transform: none;
+  visibility: visible;
+}
+.reading-line .wrap,
+.reading-line :is(a, button),
+.on-page,
+.folio-top,
+.folio-top a,
+.folio-foot,
+.folio-foot a,
+.folio li,
+.folio-name,
+.folio-demo {
+  display: flex;
+  align-items: center;
+}
+.reading-line .wrap {
+  height: 100%;
+  gap: var(--tab-inset);
+}
+.reading-line :is(a, button) {
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  font-weight: var(--bold);
+  white-space: nowrap;
+}
+.reading-line .brand {
+  justify-content: flex-start;
+  width: var(--s8);
+}
+.reading-line .brand img {
+  width: var(--s7);
+}
+.reading-line [data-guide] span {
+  max-width: var(--reader-measure);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reading-line [data-guide] .icon {
+  color: var(--active);
+}
+.reading-line [data-other] {
+  margin-left: auto;
+  min-width: var(--hit);
+}
+.reading-line .rise {
+  width: var(--hit);
+  margin-right: calc(-1 * var(--s3));
+}
+.on-page {
+  gap: var(--tab-inset);
+  padding-left: var(--tab-inset);
+  margin-left: auto;
+  color: var(--ink-2);
+}
+.on-page a {
+  min-width: var(--hit);
+}
+.reading-line [aria-current] {
+  color: var(--active);
+}
+.reading-line i {
+  position: absolute;
+  bottom: calc(-1 * var(--ring));
+  left: 0;
+  right: 0;
+  height: var(--ring);
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.directory {
+  width: min(var(--folio-width), 92vw);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--sheet);
+  box-shadow: var(--folio-depth);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+}
+.folio {
+  display: grid;
+  grid-template-columns: 0.92fr 1.22fr;
+}
+.folio-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--folio-inset);
+  background: var(--folio-ink);
+}
+.folio-art:after,
+.folio-art img {
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.folio-art:after {
+  content: '';
+  background: var(--folio-overlay);
+}
+.folio-art img[src$='voice-room.webp'] {
+  object-position: 29% center;
+}
+.folio-art img[src$='lantern-town.webp'] {
+  object-position: 44% center;
+}
+.folio-blurb span {
+  display: block;
+  color: var(--lamp);
+  margin-bottom: var(--s4);
+  text-wrap: balance;
+}
+.folio-blurb p {
+  font: var(--book-weight) var(--folio-body)/var(--snug) var(--book);
+  color: var(--ink);
+  letter-spacing: var(--gentle);
+}
+.folio-copy {
+  padding: var(--s6) var(--folio-inset) var(--s5);
+  min-width: 0;
+}
+.folio-top,
+.folio-foot {
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  color: var(--ink-2);
+}
+.folio-foot a,
+.folio-top a,
+.folio-top button {
+  min-height: var(--hit);
+  gap: var(--s2);
+}
+.folio-top button {
+  display: grid;
+  place-items: center;
+  margin-right: calc(-1 * var(--s3));
+  margin-left: auto;
+  width: var(--hit);
+}
+.folio-top .icon {
+  width: var(--s5);
+  height: var(--s5);
+}
+.folio-top a .icon {
+  width: var(--s4);
+}
+.folio-copy h2 {
+  margin-block: var(--s5) var(--s4);
+  font-size: var(--project);
+}
+.folio-copy ol {
+  padding: 0;
+  list-style: none;
+  border-bottom: var(--outline);
+}
+.folio li {
+  border-top: var(--outline);
+  gap: var(--s3);
+  position: relative;
+  min-height: var(--folio-leading);
+}
+.folio :is(a, button):hover,
+.folio .chosen .folio-name,
+.folio-name[aria-current] {
+  color: var(--accent);
+}
+.folio .folio-name {
+  flex: 1;
+  gap: var(--s4);
+  min-height: var(--folio-leading);
+  align-self: stretch;
+  font: var(--book-weight) var(--folio-entry)/var(--snug) var(--book);
+  letter-spacing: var(--book-heading);
+  padding-block: var(--s2);
+}
+.folio-name .mono,
+.folio-line .folio-name > .icon:first-child {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: var(--xs);
+  letter-spacing: var(--name-gap);
+  width: var(--s4);
+}
+.folio-name span + span:lang(en) {
+  padding-top: var(--s1);
+}
+.folio-demo {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  gap: var(--s1);
+  justify-content: flex-end;
+  color: var(--accent);
+}
+.folio-demo .icon {
+  width: var(--s3);
+}
+.folio-line .icon:last-child {
+  margin-left: auto;
+}
+.folio-foot {
+  gap: var(--s6);
+  margin-top: var(--s5);
+}
+.folio-foot a:last-child {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .directory[open] {
+    animation: open-book var(--sweep) var(--ease) both;
+  }
+  .folio-art img {
+    animation: hang-picture var(--smooth) var(--ease) both;
+  }
+  .folio-name > span + span {
+    transition: transform var(--smooth) var(--ease);
+  }
+  .folio .chosen .folio-name > span + span {
+    transform: translateX(var(--s1));
+  }
+}
+@keyframes open-book {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s5));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hang-picture {
+  from {
+    opacity: 0.58;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 1060px) {
+  .browse {
+    margin-left: calc(0px - var(--s6));
+  }
+}
+@media (max-width: 1200px) {
+  .on-page {
+    font-size: var(--xs);
+  }
+  .reading-line [data-other] .icon {
+    display: none;
+  }
+  .folio {
+    grid-template-columns: 0.78fr 1.26fr;
+  }
+}
+@media (max-width: 1040px) {
+  .reading-line .on-page {
+    display: none;
+  }
+  .reading-line [data-guide] span {
+    max-width: 49vw;
+  }
+}
+@media (max-width: 960px), (max-height: 575px) {
+  :root {
+    --reader-height: 3.25rem;
+  }
+  .reading-line .wrap {
+    gap: var(--s4);
+  }
+}
+@media (max-width: 799px), (max-height: 579px) {
+  .directory {
+    --folio-width: 37.5rem;
+    --folio-inset: clamp(1.25rem, 5vw, 2.5rem);
+    --folio-entry: clamp(1.25rem, 4.85vw, 1.75rem);
+    --folio-leading: 3.8rem;
+  }
+  .folio {
+    display: block;
+  }
+  .folio-art {
+    display: none;
+  }
+  .folio-copy {
+    padding-block: var(--s3) var(--s4);
+  }
+  .folio-copy h2 {
+    margin-block: var(--s3);
+  }
+  .folio .folio-name,
+  .folio li {
+    gap: var(--s2);
+  }
+  .folio-foot {
+    margin-top: var(--s3);
+  }
+}
+@media (max-width: 760px) {
+  .top nav .browse {
+    position: absolute;
+    margin: 0;
+    z-index: 1;
+    top: calc(var(--strip-height) / 2 - var(--hit) / 2);
+    right: var(--gutter);
+    border-radius: var(--circle);
+    width: var(--hit);
+    height: var(--hit);
+    background: var(--scrim);
+    color: var(--ink);
+    border: var(--border);
+  }
+  .top nav .browse .icon {
+    width: var(--s5);
+    height: var(--s5);
+  }
+  .reading-line [data-other] .icon,
+  .reading-line .reader-contact .icon {
+    display: none;
+  }
+}
+@media (min-width: 520px) and (max-width: 760px) and (max-height: 480px) {
+  .top nav .browse {
+    right: calc(50% + var(--s4));
+  }
+}
+@media (max-width: 640px) {
+  .reading-line .wrap {
+    gap: var(--s3);
+  }
+  .reading-line .brand {
+    width: var(--s7);
+  }
+  .reading-line .brand img {
+    width: var(--s6);
+  }
+  .reading-line [data-guide] {
+    min-width: 0;
+    gap: var(--s1);
+  }
+  .reading-line .rise {
+    display: none;
+  }
+  .reading-line [data-guide] span {
+    max-width: 40vw;
+  }
+  .reading-line .reader-contact {
+    min-width: var(--hit);
+  }
+}
+@media (max-width: 500px) {
+  .folio-foot {
+    font-size: var(--xs);
+    gap: var(--s3);
+  }
+  .folio-foot a {
+    gap: var(--s1);
+  }
+  .folio-foot a:last-child {
+    min-width: var(--hit);
+    justify-content: flex-end;
+  }
+  .folio-foot a:lang(zh-Hant) {
+    min-width: var(--hit);
+  }
+  .directory {
+    --folio-inset: var(--s5);
+  }
+}
+@media (max-width: 370px) {
+  .directory {
+    --folio-inset: var(--s4);
+    --folio-entry: 1.1875rem;
+  }
+  .reading-line .wrap {
+    gap: var(--s2);
+  }
+  .folio-name .mono,
+  .folio-line .folio-name > .icon:first-child,
+  .folio-foot .icon {
+    display: none;
+  }
+  .folio-foot {
+    gap: var(--s2);
+    flex-wrap: wrap;
+  }
+}

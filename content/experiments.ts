@@ -2,6 +2,7 @@ import { bi } from './profile'
 export const experiments = [
   {
     id: 'traffic',
+    anchor: 'fisheye',
     title: bi('Traffic through a fisheye lens', '魚眼鏡頭下的車流'),
     tab: bi('Fisheye', '魚眼鏡頭'),
     field: bi('Computer vision', '電腦視覺'),
@@ -12,6 +13,7 @@ export const experiments = [
   },
   {
     id: 'camera',
+    anchor: 'piguardian',
     title: bi('PiGuardian', 'PiGuardian 智慧相機'),
     tab: bi('PiGuardian', '智慧相機'),
     field: bi('Edge AI', '邊緣運算'),
@@ -22,6 +24,7 @@ export const experiments = [
   },
   {
     id: 'draft',
+    anchor: 'esop',
     title: bi('Drafting work instructions', '作業指導書草稿'),
     tab: bi('eSOP', '作業指導'),
     field: bi('Manufacturing', '智慧製造'),
@@ -32,12 +35,13 @@ export const experiments = [
   },
   {
     id: 'routes',
+    anchor: 'routes',
     title: bi('Routes with delivery windows', '有時限的配送路線'),
     tab: bi('Routes', '配送路線'),
     field: bi('Optimization', '最佳化'),
     text: bi(
-      'I used simplified swarm optimization to route 100 deliveries. All 30 runs reached 828.94 distance units on this benchmark. Try delaying one truck in the saved plan.',
-      '我用簡化群體最佳化演算法安排 100 個配送點，在這組測試資料上，30 次實驗的總路程都是 828.94 個距離單位。試著讓其中一輛車延遲出發，看看哪些配送會逾時。',
+      'I used simplified swarm optimization to route 100 deliveries. All 30 runs reached 828.94 distance units on this benchmark. Delay the first truck by one unit. Which stop does it miss?',
+      '我用簡化群體最佳化演算法安排 100 個配送點。這組測試資料跑了 30 次，每次總路程都是 828.94 個距離單位。試著讓第一輛車晚一個時間單位出發，哪一站會遲到？',
     ),
   },
 ] as const

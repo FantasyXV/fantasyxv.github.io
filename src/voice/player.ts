@@ -11,8 +11,10 @@ const slices = [
 ]
 export type Event = { index: number; at: number; voice: boolean; samples?: Float32Array }
 type Listener = (event: Event | null) => void
+export type Output = { update: Listener; error: () => void }
 
-export function player(update: Listener, onError: () => void) {
+export function player(defaultOutput: Listener, onError: () => void) {
+  let update = defaultOutput
   let context: AudioContext | undefined
   let decoded: Promise<AudioBuffer> | undefined
   let current: AudioScheduledSourceNode | undefined
@@ -20,14 +22,15 @@ export function player(update: Listener, onError: () => void) {
     frame = 0
 
   let media: HTMLAudioElement | undefined
-  async function useMedia(index: number, here: number) {
+  async function useMedia(ids: number[], here: number) {
     const audio = new Audio('/media/ma.mp3')
     media = audio
-    // A continuous pass uses the pauses in the original recording. A single
-    // example stops at the same sample boundary used for Web Audio.
-    if (index >= 0)
+    // An empty list plays the original with its recorded pauses. Otherwise
+    // seek to the beginning of each requested clip in the same element.
+    let n = 0
+    if (ids.length)
       audio.onloadedmetadata = () => {
-        audio.currentTime = slices[index][0]
+        audio.currentTime = slices[ids[0]][0]
       }
     await audio.play()
     if (here !== sequence) return
@@ -36,10 +39,16 @@ export function player(update: Listener, onError: () => void) {
     function read() {
       if (here !== sequence) return
       const time = audio.currentTime
-      const i = index >= 0 ? index : slices.findIndex(([, end]) => end > time)
-      if (audio.ended || i < 0 || time >= slices[i][1]) return stop()
+      const i = ids.length ? ids[n] : slices.findIndex(([, end]) => end > time)
+      if (audio.ended || i < 0) return stop()
+      if (time >= slices[i][1]) {
+        if (++n >= ids.length) return stop()
+        audio.currentTime = slices[ids[n]][0]
+        frame = requestAnimationFrame(read)
+        return
+      }
       const [start, end] = slices[i]
-      if ((i !== previous || !still) && (index >= 0 || time >= start)) {
+      if ((i !== previous || !still) && (ids.length || time >= start)) {
         previous = i
         update({ index: i, at: still ? 0 : Math.max(0, (time - start) / (end - start)), voice: true })
       }
@@ -62,6 +71,7 @@ export function player(update: Listener, onError: () => void) {
       current = undefined
     }
     update(null)
+    update = defaultOutput
   }
   async function load(ctx: AudioContext) {
     const response = await fetch('/media/ma.mp3')
@@ -69,18 +79,19 @@ export function player(update: Listener, onError: () => void) {
     return ctx.decodeAudioData(await response.arrayBuffer())
   }
   // An index of -1 plays all four examples as one continuous exercise.
-  async function play(index: number, voice = true, line?: number[]) {
+  async function play(index: number | number[], voice = true, line?: number[], output?: Output) {
     stop()
+    if (output) update = output.update
     const here = sequence
     try {
+      const ids = Array.isArray(index) ? index : index < 0 ? [0, 1, 2, 3] : [index]
       if (!window.AudioContext) {
-        await useMedia(index, here)
+        await useMedia(index === -1 ? [] : ids, here)
         return
       }
       const ctx = (context ??= new AudioContext())
       await ctx.resume()
       if (here !== sequence) return
-      const ids = index < 0 ? [0, 1, 2, 3] : [index]
       let n = 0
       const audio = voice ? await (decoded ??= load(ctx)) : undefined
       if (here !== sequence) return
@@ -143,7 +154,8 @@ export function player(update: Listener, onError: () => void) {
       console.warn('Audio playback unavailable', error)
       decoded = undefined
       stop()
-      onError()
+      if (output) output.error()
+      else onError()
     }
   }
   document.addEventListener('visibilitychange', () => {

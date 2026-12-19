@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { statSync } from 'node:fs'
+import { statSync, readFileSync } from 'node:fs'
+import { measureInk } from '../src/piano/engraving'
 import { measures, nocturne, noteName, midiFile, durationOf } from '../src/piano/score'
 import { rootFor } from '../src/piano/sound'
 
@@ -17,6 +18,19 @@ assert.deepEqual(
   [0, 1, 2, 3, 0, 1, 2, 3],
 )
 assert.equal(nocturne.length, 79)
+for (const [i, m] of measures.entries()) {
+  for (const width of [263, 426, 440]) {
+    const printed = Array.from(
+      measureInk(i, width).matchAll(/data-head="(\d+)" data-pitch="(\d+)"/g),
+      ([, id, key]) => [Number(id), Number(key)],
+    )
+    assert.deepEqual(
+      printed.sort((a, b) => a[0] - b[0]),
+      m.notes.map((n, j) => [j, n.midi]),
+    )
+  }
+}
+assert.equal(readFileSync('dist/documents/Taipei-in-Four-Tones.pdf').toString('ascii', 0, 5), '%PDF-')
 assert.equal(Math.ceil(durationOf(nocturne)), 20)
 for (const [index, note] of nocturne.entries()) {
   if (index) assert.ok(note.time >= nocturne[index - 1].time)

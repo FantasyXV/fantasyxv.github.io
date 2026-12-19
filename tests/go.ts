@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { problems } from '../content/problems'
-import { coord, group, play } from '../src/go/rules'
+import { coord, group, play, whiteLiberties } from '../src/go/rules'
 
 const points = Array.from({ length: 25 }, (_, i) => i)
 assert.equal(coord(0), 'A5')
@@ -39,13 +39,25 @@ for (const p of problems) {
   let board = start,
     previous = ''
   for (const [step, i] of p.line.entries()) {
+    const rings = whiteLiberties(board)
+    const open = new Set<number>()
+    for (const point of points)
+      if (board[point] === 'W') {
+        for (const key of group(board, point).liberties) open.add(key)
+      }
+    assert.deepEqual(new Set(rings.keys()), open)
+    for (const [key, stones] of rings) {
+      assert.ok(stones.every((s) => board[s] === 'W' && [1, 5].includes(Math.abs(s - key))))
+    }
     const next = play(board, i, step % 2 ? 'W' : 'B', previous)
     assert.ok(next)
     previous = board
     board = next.board
   }
   assert.ok(!board.includes('W'))
+  assert.equal(whiteLiberties(board).size, 0)
 }
+assert.equal(whiteLiberties(problems[1].rows.join('')).get(12)?.length, 4)
 // A ko in the corner. Repeating the previous board immediately is illegal.
 const ko = ['.WB..', 'WB...', '.....', '.....', '.....'].join('')
 const atari = play(ko, 0, 'B')

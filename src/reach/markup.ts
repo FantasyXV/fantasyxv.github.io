@@ -1,4 +1,4 @@
-import { switchLang, icon } from '../html'
+import { switchLang, icon, studyLink } from '../html'
 import type { Lang } from '../../content/profile'
 import { sample, width, height, zone, half } from './geometry'
 
@@ -73,6 +73,9 @@ export function testBench(l: Lang) {
      <div class="trial-actions">${run.map((s, i) => `<button data-trial="${i}">${icon('play')}${s}</button>`).join('')}</div>
     </div>
   </div>
-  <p class="lab-credit" data-render-status>${t('Stripes mark the overhang. This illustration uses geometry alone. All measurements come from the drawing.', '斜線標出積木底面超過目標的部分。本例只使用幾何規則，所有數字都來自圖面。')}</p>
+   <div class="demo-caption">
+     <p class="lab-credit" data-render-status>${t('Stripes mark the overhang. This illustration uses geometry alone. All measurements come from the drawing.', '斜線標出積木底面超過目標的部分。本例只使用幾何規則，所有數字都來自圖面。')}</p>
+     ${studyLink(l, t('Copy placement link', '複製積木位置連結'))}
+   </div>
  </section>`
 }

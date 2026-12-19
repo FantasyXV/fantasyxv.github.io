@@ -5,7 +5,14 @@ export const town: Project = {
   art: 'lantern-town',
   demo: 'memory',
   preview: {
-    intro: bi('What does a neighbor remember twelve days later?', '三位鄰居，一段對話。十二天後，誰還記得？'),
+    intro: bi(
+      'I gave each resident a private journal. Twelve days after a conversation, who can recall it?',
+      '我替每位居民設計了專屬日記。一段對話過了十二天，誰還記得？',
+    ),
+    highlight: bi(
+      'I built a Unity town where residents can recall conversations after a save and reload.',
+      '我在 Unity 裡讓居民各自保存記憶，讀檔後也能找回先前的對話。',
+    ),
     action: bi('Visit the town', '走進小鎮'),
   },
   title: bi('AI Town', 'AI 小鎮'),

@@ -7,8 +7,12 @@ export const speech: Project = {
   preview: {
     field: bi('Team lead · Geneva Gold Medal', '專題組長 · 日內瓦發明展金牌'),
     intro: bi(
-      'A transcriber can quietly fix the tone you got wrong. I led a team of three to build a Mandarin tutor that shows you where it happened.',
-      '語音輸入會悄悄修正念錯的聲調。學中文的人卻需要知道，自己究竟錯在哪個字。我帶著三人團隊，做了一套能逐字指出差異的發音系統。',
+      'Speech recognition can hide a learner’s mistakes. I trained two speech models and wrote a pinyin decoder so our tutor could point to the exact syllable to try again.',
+      '語音輸入會悄悄修正念錯的聲調。我訓練兩套語音模型，設計拼音解碼器，讓學習者知道哪一個音節需要再練一次。',
+    ),
+    highlight: bi(
+      'I led our three-person team to gold in Geneva. I’m a co-inventor on Taiwan patent I928950.',
+      '我帶領三人團隊在日內瓦拿下金牌，也是臺灣發明專利 I928950 的共同發明人。',
     ),
     action: bi('Trace your voice', '畫出我的聲調'),
   },

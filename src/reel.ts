@@ -4,7 +4,7 @@ import { icon, root, switchLang } from './html'
 
 export function playFilm(l: Lang) {
   const t = switchLang(l)
-  return `<a href="/media/studio.mp4" class="run-reel" id="tour">
+  return `<a href="/media/studio.mp4" class="run-reel">
      <span class="frames" aria-hidden="true"><i></i><i></i><i>${icon('play')}</i></span>
      ${t('Play film', '播放短片')}<span>0:${length}</span>
   </a>`
@@ -13,7 +13,7 @@ export function playFilm(l: Lang) {
 export function reel(l: Lang) {
   const t = switchLang(l)
   const title = t('Taipei in Four Tones', '臺北四聲')
-  return `<dialog class="reel" aria-label="${t('Kuan-Ting Lu’s short film', '呂冠廷的作品短片')}">
+  return `<dialog class="reel" id="tour" aria-label="${t('Kuan-Ting Lu’s short film', '呂冠廷的作品短片')}">
     <div class="reel-top">
       <span class="book">${title}</span>
       <span>${icon('music')} ${t('Original piano score', '原創鋼琴曲')}</span>

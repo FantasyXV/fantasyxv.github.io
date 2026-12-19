@@ -73,6 +73,13 @@
   font-weight: var(--normal);
   color: var(--ink-2);
 }
+@media (scripting: enabled) {
+  /* The poster has the final size before the motion controls attach. */
+  .robot-transport[hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+}
 .travel {
   display: grid;
   grid-template-columns: var(--control-name) minmax(0, 1fr) var(--control-name);
@@ -469,5 +476,157 @@
   }
   .research-cover .back-projects {
     margin-top: var(--s2);
+  }
+}
+
+/* The stepped line records the first legal integer position of the moving
+   block. Its vertical cursor and the two dimensioned views share one angle. */
+.stop-sketch:has(.sweep-control:not([hidden])) > div span:first-child {
+  color: var(--cyan-ink);
+}
+.stop-sketch:has(.sweep-control:not([hidden])) > div span:last-child {
+  color: var(--accent);
+}
+.sweep-control {
+  --axis-height: clamp(3.75rem, 6.5vw, 5.25rem);
+  --axis-label: 3.25rem;
+  margin: var(--s5) auto var(--s3);
+  border-top: var(--outline);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  font-variant-numeric: tabular-nums;
+}
+.sweep-control > div:first-child,
+.plot-ticks,
+.sweep-control a,
+.sweep-control label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sweep-control label,
+.sweep-control a {
+  min-height: var(--hit);
+  gap: var(--s2);
+  cursor: pointer;
+}
+.sweep-control output {
+  color: var(--accent);
+}
+.sweep-control a {
+  color: var(--ink-3);
+}
+.sweep-control a:hover {
+  color: var(--accent);
+}
+.sweep-control a svg.icon {
+  width: var(--s4);
+  height: var(--s4);
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+.stop-plot {
+  position: relative;
+  margin: var(--s4) var(--s3) 0 0;
+  padding-inline-start: var(--axis-label);
+  color: var(--ink-3);
+  font-size: var(--xs);
+  font-weight: var(--medium);
+}
+.plot-ticks {
+  margin-top: var(--s3);
+}
+.plot-ticks span:nth-child(2) {
+  position: absolute;
+  left: calc(50% + var(--axis-label) / 2);
+  transform: translateX(-50%);
+}
+.stop-plot > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(-50%);
+}
+.stop-plot > span:nth-child(2) {
+  top: var(--axis-height);
+}
+.plot-lines {
+  position: relative;
+  height: var(--axis-height);
+  border-bottom: var(--outline);
+  background: repeating-linear-gradient(
+    to right,
+    var(--rule) 0 var(--hair),
+    transparent var(--hair) 16.66667%
+  );
+}
+.stop-sketch .plot-lines svg {
+  height: 100%;
+  overflow: visible;
+  stroke: var(--accent);
+  stroke-width: var(--ring);
+}
+.plot-lines path {
+  vector-effect: non-scaling-stroke;
+}
+.plot-lines .area {
+  fill: var(--trace-fill);
+  fill-opacity: 0.64;
+  stroke: none;
+}
+.plot-lines .fixed {
+  stroke: var(--cyan-ink);
+}
+.plot-lines i {
+  position: absolute;
+  left: var(--rotation);
+  top: calc(0px - var(--s2));
+  bottom: calc(0px - var(--s2));
+  width: var(--hair);
+  background: var(--ink);
+}
+.plot-lines:after,
+.plot-lines:before {
+  content: '';
+  width: var(--s3);
+  height: var(--s3);
+  border: var(--ring) solid var(--paper);
+  background: var(--accent);
+  box-shadow: 0 0 0 var(--hair) var(--accent);
+  border-radius: var(--circle);
+  position: absolute;
+  left: var(--rotation);
+  top: var(--stop-level);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.plot-lines:before {
+  top: 0;
+  background: var(--cyan-ink);
+  box-shadow: 0 0 0 var(--hair) var(--cyan-ink);
+  z-index: 1;
+}
+.plot-lines input {
+  position: absolute;
+  margin: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+  opacity: 0;
+  z-index: 2;
+}
+.plot-lines:has(input:focus-visible) {
+  outline: var(--ring) solid var(--accent);
+  outline-offset: var(--s2);
+}
+@media (max-width: 520px) {
+  .sweep-control {
+    --axis-label: 2.875rem;
+  }
+  .sweep-control a,
+  .sweep-control label {
+    font-size: var(--xs);
+    gap: var(--s1);
   }
 }

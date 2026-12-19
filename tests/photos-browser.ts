@@ -28,6 +28,19 @@ export async function tryAlbum(p: Page) {
   }
   const src = await image.getAttribute('src')
   assert.ok(first.width < first.height)
+  await p.locator('.lightbox [data-detail]').click()
+  assert.equal(await zoom.getAttribute('aria-pressed'), 'true')
+  assert.ok((await view.evaluate((v) => v.scrollTop)) > 0)
+  await p.locator('.lightbox [data-detail]').click()
+  await inside()
+  if (await p.locator('.glass').isVisible()) {
+    const lens = p.locator('.glass-sample')
+    const center = await lens.evaluate((g) => g.getAttribute('style'))
+    await page.hover({ position: { x: 45, y: 56 } })
+    assert.notEqual(await lens.evaluate((g) => g.getAttribute('style')), center)
+    await p.mouse.move(3, 3)
+    assert.equal(await lens.evaluate((g) => g.getAttribute('style')), center)
+  }
   await p.keyboard.press('ArrowRight')
   assert.notEqual(await image.getAttribute('src'), src)
   const other = await inside()

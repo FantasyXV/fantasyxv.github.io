@@ -7,6 +7,9 @@ export async function tryTown(p: Page, l: Lang, art = true) {
   const click = (id: string) => p.locator('[data-' + id + ']').click()
   const selected = async (who: number, scene: Choice) => {
     const page = journal(l, scene, who)
+    const written = (await p.locator('.vow tspan').allTextContents()).join('')
+    assert.equal(written, scene.day === 16 ? '約定' : scene.returned ? '感謝' : '等待')
+    assert.equal(await p.locator('[data-epilogue]').isVisible(), scene.day === 28)
     assert.equal(await p.locator('blockquote').innerText(), page.words)
     assert.equal(await p.locator('[data-choice]').innerText(), page.note)
     assert.equal(await p.locator('[data-person][aria-pressed=true]').getAttribute('data-person'), String(who))
@@ -56,6 +59,12 @@ export async function tryTown(p: Page, l: Lang, art = true) {
         await click('person="' + who + '"')
         await selected(who, { ...scene, returned, day: 28 })
       }
+      await click('epilogue')
+      await p.locator('.playing-scene .near-lantern').waitFor()
+      assert.equal(await p.evaluate(() => scrollY), 0)
+      assert.ok((await p.locator('[data-report-cue]').textContent())!.includes(returned ? '感謝' : '等待'))
+      await p.keyboard.press('Escape')
+      assert.equal(await p.locator('.playing-scene').count(), 0)
       if (!returned) await click('town-day="17"')
     }
     await click('tomorrow')

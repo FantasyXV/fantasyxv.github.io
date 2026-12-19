@@ -1,0 +1,1255 @@
+/* The full exhibition shares the portfolio's paper, display typography and instrument scales.
+   This sheet is delivered only to the dedicated tram route. */
+.railway {
+  --shadows: rgb(1 8 18 / 0.78);
+  --city: #0c182b;
+  --mid: #28304a;
+  --sky-glow: #be6d55;
+  --dark-edge: #040d1b;
+  --sky-evening: radial-gradient(
+    ellipse at 74% 54%,
+    var(--sky-glow) 0%,
+    #743f40 23%,
+    var(--mid) 46%,
+    var(--city) 78%
+  );
+  --sky-night: radial-gradient(ellipse at 71% 53%, #436796 0%, #18304e 35%, #091930 68%, var(--city) 84%);
+  --sky-fade:
+    linear-gradient(90deg, var(--dusk), var(--scrim) 29%, transparent 64%),
+    linear-gradient(0deg, var(--dusk) 0%, transparent 42%, transparent 79%, var(--wash));
+  --fade-edge:
+    linear-gradient(90deg, transparent, var(--paper) 15%, var(--paper) 96%, transparent),
+    linear-gradient(0deg, transparent, var(--paper) 12%, var(--paper) 94%, transparent);
+  --project-fade:
+    linear-gradient(90deg, transparent 6%, rgb(10 18 31 / 0.2) 11%, var(--dusk) 24%),
+    linear-gradient(0deg, transparent, var(--dusk) 21%, var(--dusk) 80%, transparent);
+  --ticket-shadow: drop-shadow(0 var(--s2) var(--s5) var(--shadows));
+  --rail-pad: clamp(1.125rem, 5.7vw, 8rem);
+  --rail-banner: clamp(4.9rem, 8.8vw, 10rem);
+  --rail-question: clamp(3.1rem, 4.99vw, 5.7rem);
+  --rail-lede: clamp(1.125rem, 1.36vw, 1.4375rem);
+  --stop-heading: clamp(1.015rem, 1.18vw, 1.22rem);
+  --rail-height: clamp(4.125rem, 9svh, 5.75rem);
+  --rail-nav: clamp(5rem, 11.65svh, 8rem);
+  --side-width: 34.5%;
+  --dot-height: calc(50% - var(--s3) - var(--hair));
+  --outcome-height: 5.1rem;
+  --marquee: 0.8em;
+  --choices: clamp(2.9rem, 3.8vw, 3.35rem);
+  --full-width: 116rem;
+  --model-width: 67%;
+  --model-mobile: clamp(18rem, 92vw, 31rem);
+  --sample-cols: repeat(4, 1fr);
+  --mini-card: min(39rem, 93vw);
+  --button-face: color-mix(in srgb, var(--accent) 12%, var(--dusk));
+  --option-face: rgb(12 26 41/0.77);
+  background: var(--dusk);
+  display: grid;
+  grid-template-rows: var(--rail-height) 1fr var(--rail-nav);
+  margin-inline: auto;
+  max-width: var(--full-width);
+  min-height: 100svh;
+  isolation: isolate;
+  position: relative;
+}
+.railway:before,
+.railway:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.railway:before {
+  background: var(--sky-evening);
+}
+.railway:after {
+  background:
+    var(--sky-fade),
+    url('/images/rail/evening.svg') center/100% 100% no-repeat;
+}
+.railway.night:before {
+  background: var(--sky-night);
+}
+.railway.night .rail-view {
+  --button-face: var(--city);
+}
+.rail-mast,
+.rail-switches,
+.rail-switches > div,
+.back-home,
+.back-home span,
+.rail-tool,
+.ticket-stub,
+.rail-next,
+.project-link,
+.options,
+.choice,
+.loop-route,
+.route-overview,
+.line-stops,
+.line-stops a,
+.ride-return,
+.camera-tools,
+.camera-zoom,
+.angle-title,
+.ticket-top,
+.ticket-ready button {
+  display: flex;
+  align-items: center;
+}
+.rail-mast {
+  margin-inline: var(--rail-pad);
+  justify-content: space-between;
+  font-size: var(--sm);
+  position: relative;
+  z-index: 2;
+}
+.back-home {
+  gap: var(--s3);
+  font-weight: var(--bold);
+  min-height: var(--hit);
+}
+.back-home img {
+  width: var(--brand);
+}
+.back-home span:last-child {
+  padding-left: var(--s5);
+  margin-left: var(--s2);
+  color: var(--ink-2);
+  border-left: var(--thin);
+  gap: var(--s2);
+}
+.rail-tool,
+.angle-title,
+.ticket-stub,
+.rail-switches .language,
+.express,
+.project-link,
+.ticket-ready button {
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  min-width: var(--hit);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.rail-tool {
+  border-radius: 50%;
+}
+.rail-tool[aria-pressed='true'],
+.rail-tool:hover,
+.express .icon {
+  color: var(--active);
+}
+.rail-tool:hover {
+  background: var(--glass);
+}
+.rail-switches {
+  gap: var(--s5);
+}
+.ticket-stub {
+  padding-inline: var(--s3);
+  border: var(--thin);
+  border-radius: var(--radius);
+  color: var(--board);
+}
+.ticket-stub b {
+  font-size: var(--xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--bold);
+  color: var(--ink-2);
+  letter-spacing: var(--caps);
+  border-left: var(--thin);
+  padding-left: var(--s2);
+}
+.ticket-stub.complete {
+  background: var(--board);
+  color: var(--punch);
+}
+.ticket-stub.complete b {
+  border-left-color: currentColor;
+  color: inherit;
+}
+.railway #main {
+  display: grid;
+  align-items: center;
+  position: relative;
+  padding-inline: var(--rail-pad);
+}
+.rail-view {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--model-width);
+  display: grid;
+  grid-template-rows: 1fr var(--hit);
+  justify-items: center;
+}
+.rail-view:before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  height: 30%;
+  width: 94%;
+  background: radial-gradient(ellipse closest-side, var(--shadows), transparent);
+}
+.model {
+  view-transition-name: loop-world;
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+}
+.model canvas,
+.model img {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+}
+.model canvas {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.model.is-over canvas {
+  cursor: pointer;
+}
+.model.dragging canvas {
+  cursor: grabbing;
+}
+.model canvas:active {
+  cursor: grabbing;
+}
+.model-tip {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: var(--sm);
+  color: var(--board);
+  background: var(--dusk);
+  border: var(--thin);
+  border-radius: var(--radius);
+  padding: var(--s2) var(--s3);
+}
+.on-platform .model canvas,
+.on-platform .model img {
+  mask-image: var(--project-fade);
+  mask-composite: intersect;
+}
+.camera-tools,
+.camera-zoom {
+  justify-content: center;
+  justify-self: center;
+  border-radius: var(--pill);
+  position: relative;
+  z-index: 1;
+}
+.camera-tools > .rail-tool {
+  color: var(--ink-2);
+}
+.angle-title {
+  font-size: var(--xs);
+  font-weight: var(--medium);
+  color: var(--ink-2);
+  padding-inline: var(--s2);
+}
+.angle-title .icon {
+  color: var(--active);
+}
+.camera-tools button[data-wide] {
+  margin-left: var(--s3);
+}
+.camera-tools button[data-wide]:before {
+  content: '';
+  position: absolute;
+  transform: translateX(calc(var(--hit) / -2));
+  height: var(--s4);
+  border-left: var(--thin);
+}
+.camera-tools > button:disabled {
+  opacity: 0.52;
+}
+.render-note {
+  font-size: var(--sm);
+  color: var(--ink-3);
+  align-self: center;
+  position: relative;
+}
+.ride-copy {
+  position: relative;
+  width: var(--side-width);
+  align-self: center;
+  padding-block: var(--s7);
+}
+.loop-opening h1 {
+  margin-block: var(--s6) var(--s5);
+  font-size: var(--rail-banner);
+  line-height: 0.968;
+  text-wrap: balance;
+  font-weight: var(--loop-weight);
+  letter-spacing: var(--loop-letters);
+}
+.loop-opening h1 em {
+  color: var(--board);
+}
+.loop-opening h1:lang(zh-Hant) {
+  line-height: var(--tight);
+  font-size: var(--name);
+}
+.route-intro {
+  letter-spacing: var(--gentle);
+  line-height: var(--reading);
+  font-size: var(--stop-heading);
+}
+.loop-opening .route-intro {
+  font-size: var(--rail-lede);
+  max-width: 33ch;
+}
+.ticket-ready {
+  margin-top: var(--s5);
+  font-size: var(--sm);
+}
+.ticket-ready button {
+  color: var(--board);
+  display: inline-flex;
+}
+.station h1 {
+  font-size: var(--rail-question);
+  letter-spacing: var(--book-heading);
+  line-height: var(--printed);
+  margin-block: var(--s3) var(--s4);
+}
+.ride-copy h1:focus {
+  outline: none;
+}
+.station .rail-brow {
+  min-height: var(--hit);
+  gap: var(--s2);
+}
+.station .rail-brow .icon {
+  width: var(--s4);
+}
+.station .rail-brow > span {
+  display: grid;
+  place-items: center;
+  border: var(--hair) solid currentColor;
+  border-radius: 50%;
+  width: var(--s7);
+  height: var(--s7);
+  font-size: var(--xs);
+  font-variant-numeric: tabular-nums;
+  margin-right: var(--s1);
+  flex-shrink: 0;
+}
+.options {
+  align-items: stretch;
+  margin-top: var(--s5);
+  gap: var(--s2);
+}
+.choice {
+  background: var(--option-face);
+  border: var(--hair) solid var(--edge);
+  border-radius: var(--radius);
+  flex: 1;
+  justify-content: center;
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  min-height: var(--choices);
+  padding: var(--s1) var(--s2);
+  line-height: var(--snug);
+}
+.choice:hover {
+  border-color: var(--active);
+}
+.choice[aria-pressed='true'] {
+  color: var(--board);
+  border-color: var(--board);
+  background: var(--button-face);
+  box-shadow: inset 0 0 0 var(--hair) currentColor;
+}
+.choice:active {
+  transform: var(--press);
+}
+.samples .choice {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  justify-items: center;
+  column-gap: var(--s1);
+  row-gap: var(--s1);
+  padding-block: var(--s3);
+}
+.samples .choice b {
+  font: var(--medium) var(--subhead)/1 var(--book);
+  grid-column: 1/-1;
+}
+.samples .icon {
+  width: var(--sm);
+  height: var(--sm);
+}
+.samples .choice[aria-pressed='true'] .icon {
+  color: var(--active);
+}
+.outcome {
+  text-wrap: pretty;
+  min-height: var(--outcome-height);
+  align-content: start;
+  display: grid;
+  gap: var(--s1);
+  font-size: var(--sm);
+  color: var(--ink-2);
+  line-height: var(--reading);
+}
+.outcome:not(:empty) {
+  margin-top: var(--s4);
+}
+.outcome strong {
+  font-size: var(--lead);
+  color: var(--board);
+  font-weight: var(--bold);
+}
+.sample-credit,
+.pass-summary,
+.save-note {
+  font-size: var(--xs);
+  color: var(--ink-3);
+  margin-top: var(--s2);
+}
+.sample-credit a {
+  text-decoration: underline;
+  text-underline-offset: 0.21em;
+  color: var(--ink-2);
+}
+.sample-credit .icon {
+  width: var(--s3);
+  height: var(--s3);
+}
+.railway .rail-next {
+  gap: var(--s4);
+  padding-inline: var(--s5);
+  font-size: var(--sm);
+}
+.rail-next .icon,
+.express .icon,
+.project-link .icon,
+.ride-return .icon {
+  width: var(--s4);
+}
+.station .departures {
+  margin-top: var(--s6);
+}
+.loop-route {
+  position: relative;
+  inset: auto;
+  padding-inline: var(--rail-pad);
+  gap: var(--margin);
+  justify-content: space-between;
+  font-size: var(--sm);
+  color: var(--ink-2);
+  font-weight: var(--bold);
+  align-self: center;
+}
+.route-overview,
+.ride-return,
+.line-stops a {
+  gap: var(--s2);
+  justify-content: center;
+  min-width: var(--hit);
+  flex-shrink: 0;
+}
+.line-stops {
+  flex: 1;
+  align-items: stretch;
+  position: relative;
+}
+.line-stops:before,
+.line-stops:after {
+  position: absolute;
+  display: block;
+  content: '';
+  left: 10%;
+  right: 10%;
+  top: var(--dot-height);
+  border-top: var(--hair) solid var(--edge);
+  pointer-events: none;
+}
+.line-stops:after {
+  border-color: var(--board);
+  transform-origin: left;
+  transform: scaleX(var(--distance, 0));
+  transition: transform var(--fade) var(--ease);
+}
+.line-stops a {
+  flex: 1;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+  line-height: var(--snug);
+  gap: var(--s2);
+  min-height: var(--line-up);
+}
+.line-stops i {
+  width: var(--s7);
+  height: var(--s7);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dusk);
+  border: var(--border);
+  font-style: normal;
+  font-size: var(--xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  transition:
+    background var(--smooth),
+    border-color var(--smooth);
+}
+.railway .loop-route a[aria-current] {
+  color: var(--board);
+}
+.line-stops a:hover i,
+.line-stops a.punched i {
+  color: var(--board);
+  border-color: currentColor;
+}
+.railway .line-stops a[aria-current] i {
+  background: var(--board);
+  border-color: transparent;
+  color: var(--punch);
+}
+.line-stops .punched i:after {
+  content: '';
+  position: absolute;
+  width: var(--s2);
+  height: var(--s2);
+  border-radius: 50%;
+  background: var(--led);
+  border: var(--ring) solid var(--dusk);
+  transform: translate(var(--s3), calc(0px - var(--s3)));
+}
+.railway.expanded {
+  overflow: hidden;
+}
+.expanded .rail-view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 5;
+  background: var(--sky-evening);
+  padding-bottom: var(--s4);
+}
+.expanded.night .rail-view {
+  background: var(--sky-night);
+}
+.expanded .model {
+  width: 100%;
+  margin: 0;
+}
+.expanded .model canvas {
+  touch-action: none;
+  mask: none;
+}
+.expanded .camera-zoom {
+  position: absolute;
+  right: var(--rail);
+  top: var(--rail);
+  background: var(--glass);
+}
+.expanded .camera-tools {
+  background: var(--glass);
+}
+.loop-route .line-stops a.punched i:after {
+  animation: punch-in var(--sweep) var(--ease);
+}
+@keyframes punch-in {
+  0% {
+    box-shadow: 0 0 0 var(--s4) var(--frost);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.ticket-window {
+  width: var(--mini-card);
+  max-width: 100%;
+  padding: var(--pad);
+  border: var(--outline);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius);
+}
+.ticket-window::backdrop {
+  background: var(--scrim);
+  backdrop-filter: var(--frosted);
+}
+.ticket-top {
+  justify-content: space-between;
+  margin-bottom: var(--s5);
+}
+.ticket-top h2 {
+  font-size: var(--subhead);
+}
+.ticket-window canvas {
+  width: 100%;
+  filter: var(--ticket-shadow);
+}
+.save-note input {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: var(--border);
+  padding: var(--s2);
+  min-height: var(--hit);
+}
+.pass-summary {
+  font-size: var(--sm);
+  color: var(--ink-2);
+  margin-top: var(--s4);
+}
+.save-note:empty {
+  margin-top: 0;
+}
+.railway:has(.ticket-window[open]) {
+  overflow: hidden;
+}
+
+@media (min-width: 911px) and (max-width: 1220px) {
+  .railway {
+    --rail-pad: clamp(1.5rem, 4vw, 3rem);
+    --side-width: 37%;
+    --model-width: 61%;
+    --rail-banner: clamp(4.75rem, 9vw, 7.5rem);
+    --rail-question: clamp(2.9rem, 4.6vw, 4rem);
+  }
+  .railway .departures {
+    gap: var(--s4);
+  }
+  .boarding span,
+  .boarding span + span {
+    padding-inline: var(--s3);
+  }
+  .railway .choice {
+    padding-inline: var(--s1);
+  }
+}
+@media (min-width: 911px) and (max-height: 760px) {
+  .railway {
+    --rail-height: 4rem;
+    --rail-nav: 4.75rem;
+    --rail-question: clamp(2.65rem, 4.75vw, 4rem);
+  }
+  .ride-copy {
+    padding-block: var(--s3);
+  }
+  .route-intro {
+    font-size: var(--body);
+  }
+  .station h1 {
+    margin-block: var(--s2) var(--s3);
+  }
+  .station .departures,
+  .options {
+    margin-top: var(--s4);
+  }
+  .outcome {
+    min-height: var(--s10);
+  }
+  .samples .choice {
+    padding-block: var(--s2);
+  }
+  .outcome:not(:empty) {
+    margin-top: var(--s2);
+  }
+}
+@media (max-width: 910px) {
+  .railway {
+    --rail-pad: var(--gutter);
+    --rail-banner: clamp(3rem, 11vw, 5.125rem);
+    --rail-question: clamp(2.1875rem, 7.5vw, 3.375rem);
+    --rail-height: 4.25rem;
+    --rail-nav: 5.25rem;
+    --choices: 2.9rem;
+    --side-width: min(100%, 34rem);
+    --sky-fade: linear-gradient(0deg, var(--dusk) 0%, var(--dusk) 44%, transparent 76%, var(--glass));
+    --sky-evening: radial-gradient(ellipse at 52% 30%, var(--sky-glow), var(--mid) 35%, var(--city) 65%);
+    --sky-night: radial-gradient(ellipse at 52% 28%, var(--mid), var(--city) 46%);
+    --project-fade:
+      linear-gradient(180deg, transparent, var(--paper) 12%, var(--paper) 86%, transparent),
+      linear-gradient(90deg, transparent, var(--paper) 7%, var(--paper) 93%, transparent);
+    --model-mobile: min(87vw, 42svh);
+  }
+  .railway:after {
+    background-size:
+      100% 100%,
+      100% 52%;
+    background-position: 0 0;
+  }
+  .railway #main {
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    padding-inline: 0;
+  }
+  .rail-view:not(.expanded .rail-view) {
+    width: 100%;
+    position: relative;
+    height: clamp(14rem, var(--model-mobile), 38rem);
+    grid-template-rows: 1fr;
+    padding: 0;
+  }
+  .rail-view:before {
+    bottom: -3%;
+  }
+  .on-platform .rail-view:not(.expanded .rail-view) {
+    height: clamp(13rem, 33.25svh, 32rem);
+  }
+
+  .on-platform .model {
+    width: 100%;
+    margin: 0;
+  }
+  .railway:not(.expanded) .camera-tools {
+    position: absolute;
+    right: var(--s3);
+    bottom: 0;
+    flex-direction: column;
+  }
+  .railway:not(.expanded) .camera-tools button:not([data-wide]),
+  .railway:not(.expanded) .camera-tools button[data-wide]:before {
+    display: none;
+  }
+  .railway:not(.expanded) .camera-tools button[data-wide] {
+    background: var(--glass);
+    border: var(--thin);
+  }
+  .render-note {
+    position: absolute;
+    bottom: 0;
+    left: var(--rail-pad);
+    font-size: var(--xs);
+  }
+  .ride-copy {
+    padding: var(--s5) var(--rail-pad) var(--s6);
+  }
+  .railway .loop-opening {
+    text-align: center;
+  }
+  .loop-opening .rail-brow {
+    font-size: var(--body);
+    margin-inline: auto;
+  }
+  .loop-opening h1 {
+    margin-block: var(--s4) var(--s2);
+    line-height: var(--tight);
+  }
+  .loop-opening h1:lang(zh-Hant) {
+    font-size: var(--rail-banner);
+  }
+  .loop-opening .route-intro {
+    font-size: var(--body);
+    max-width: 42ch;
+    margin-inline: auto;
+    line-height: var(--hero-line);
+  }
+  .loop-opening .departures {
+    margin-top: var(--s5);
+    justify-content: center;
+  }
+  .station h1 {
+    margin-block: var(--s1) var(--s2);
+  }
+  .loop-opening h1 {
+    font-size: var(--rail-banner);
+  }
+  .station .route-intro {
+    font-size: var(--body);
+    line-height: var(--hero-line);
+  }
+  .options,
+  .outcome:not(:empty),
+  .station .departures {
+    margin-top: var(--s3);
+  }
+  .station .departures {
+    justify-content: space-between;
+  }
+  .railway .choice {
+    min-height: var(--hit);
+  }
+  .station .samples .choice {
+    padding-block: var(--s2);
+  }
+  .samples .choice b {
+    font-size: var(--title);
+  }
+  .samples .choice {
+    line-height: 1;
+  }
+  .railway .outcome {
+    display: block;
+    min-height: var(--hit);
+  }
+  .railway .outcome strong {
+    display: inline;
+    font-size: var(--body);
+    margin-right: var(--s2);
+  }
+  .ride-return,
+  .back-home span:last-child {
+    display: none;
+  }
+  .loop-route {
+    gap: var(--s3);
+    padding-inline: var(--rail);
+    font-size: var(--sm);
+  }
+  .route-overview {
+    flex-direction: column;
+    gap: var(--s2);
+  }
+  .route-overview .icon {
+    height: var(--s7);
+  }
+  .rail-switches {
+    gap: var(--s2);
+  }
+  .railway .departures {
+    gap: var(--s4);
+  }
+  .boarding span,
+  .boarding span + span {
+    padding-inline: var(--s3);
+  }
+  .railway.on-platform .ride-copy {
+    padding-block: var(--s1) var(--s4);
+  }
+  .railway.expanded .model canvas {
+    mask: none;
+  }
+}
+@media (max-width: 620px) {
+  .railway {
+    --rail-pad: var(--s5);
+    --rail-height: 3.9375rem;
+    --rail-nav: 4.875rem;
+    --line-up: 3.1875rem;
+  }
+  .railway .ticket-stub {
+    padding-inline: var(--s2);
+  }
+  .ticket-stub span,
+  .rail-switches .language .icon {
+    display: none;
+  }
+  .back-home {
+    gap: var(--s2);
+  }
+  .back-home img {
+    width: var(--s7);
+  }
+  .rail-mast {
+    margin-inline: var(--s4);
+  }
+  .loop-route {
+    font-size: var(--xs);
+    gap: var(--s1);
+    padding-inline: var(--s2);
+  }
+  .line-stops a,
+  .route-overview {
+    letter-spacing: var(--gentle);
+    gap: var(--s1);
+  }
+  .line-stops:before,
+  .line-stops:after {
+    top: calc(50% - var(--s2) - var(--ring));
+  }
+  .railway .departures {
+    gap: var(--s3);
+  }
+  .boarding span + span {
+    padding-inline: var(--s2) var(--s3);
+  }
+  .railway .boarding,
+  .railway .choice {
+    font-size: var(--sm);
+  }
+  .railway .ticket-window {
+    padding: var(--s4);
+  }
+  .ticket-stub b {
+    padding-left: 0;
+    border: none;
+  }
+  .ticket-stub {
+    gap: var(--s1);
+  }
+}
+@media (max-width: 445px) {
+  .back-home span:first-of-type {
+    display: none;
+  }
+  .back-home span:last-child {
+    display: flex;
+    gap: var(--s1);
+    padding-left: 0;
+    border: none;
+    margin-left: 0;
+  }
+  .rail-switches {
+    gap: 0;
+  }
+  .rail-mast {
+    margin-inline: var(--s3);
+  }
+  .rail-switches .language {
+    margin-right: var(--s2);
+  }
+  .railway .choice {
+    padding-inline: var(--s1);
+  }
+}
+@media (max-width: 365px) {
+  .railway {
+    --rail-pad: var(--s3);
+    --rail-height: 3.625rem;
+  }
+  .back-home span:last-child .icon {
+    display: none;
+  }
+  .rail-mast {
+    margin-inline: var(--s2);
+  }
+  .railway .rail-next {
+    padding-inline: var(--s3);
+  }
+  .railway .departures {
+    gap: var(--s2);
+  }
+  .railway .boarding span:first-child .icon {
+    display: none;
+  }
+  .railway .line-stops a {
+    letter-spacing: var(--track);
+  }
+  .railway .loop-route {
+    padding-inline: var(--s1);
+  }
+}
+
+/* Window-seat film. Keep the captions off the moving picture. */
+.railway {
+  --seat-gradient: linear-gradient(180deg, var(--shadows), transparent 96%);
+  --film-rows: clamp(9.5rem, 19vh, 12rem);
+  --frame-slide: clamp(1rem, 3.6vw, 4.5rem);
+  --seat-title: clamp(1.75rem, 2.36vw, 2.875rem);
+  --seat-text: clamp(0.95rem, 1.19vw, 1.25rem);
+}
+.express span {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  font-size: var(--xs);
+}
+.watching .rail-view:before,
+.watching .camera-tools,
+.watching .render-note,
+.watching .camera-zoom button:not([data-photo]) {
+  display: none;
+}
+.railway.watching .rail-view {
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--dusk);
+  padding: 0;
+}
+.watching .model canvas {
+  cursor: default;
+  pointer-events: none;
+  touch-action: pan-y;
+}
+.watching .model img {
+  object-fit: cover;
+  mask: none;
+}
+.watching .camera-zoom {
+  z-index: 2;
+  right: calc(var(--frame-slide) + var(--hit) + var(--s3));
+  top: var(--s4);
+  background: var(--glass);
+}
+.window-seat {
+  width: 100%;
+  padding: var(--s6) var(--frame-slide) var(--s3);
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--s6);
+  min-height: var(--film-rows);
+}
+.seat-title,
+.seat-title span,
+.seat-title button,
+.lap,
+.captions h2 {
+  display: flex;
+  align-items: center;
+}
+.seat-title {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  min-height: var(--s12);
+  background: var(--seat-gradient);
+  gap: var(--s3);
+  padding: var(--s4) var(--frame-slide) var(--s9);
+  font-weight: var(--bold);
+  font-size: var(--sm);
+}
+.seat-title span {
+  gap: var(--s3);
+}
+.seat-title i {
+  height: var(--s4);
+  border-left: var(--thin);
+}
+.seat-title button {
+  min-width: var(--hit);
+  height: var(--hit);
+  gap: var(--s2);
+  background: var(--glass);
+  border-radius: var(--pill);
+  justify-content: center;
+}
+.seat-title [data-music] {
+  margin-left: auto;
+  margin-right: calc(var(--hit) + var(--s3));
+  padding-inline: var(--s4);
+}
+.seat-title [aria-pressed='true'] {
+  color: var(--board);
+}
+.captions h2 {
+  font-size: var(--seat-title);
+  gap: var(--s3);
+  line-height: var(--tight);
+}
+.captions h2 span {
+  font: var(--bold) var(--sm)/1 var(--text);
+  letter-spacing: var(--caps);
+  color: var(--active);
+}
+.captions p {
+  margin-top: var(--s1);
+  max-width: 90ch;
+  font-size: var(--seat-text);
+  line-height: var(--hero-line);
+}
+.lap {
+  grid-column: 1/-1;
+  gap: var(--s1);
+  font-size: var(--sm);
+  margin-top: var(--s3);
+  font-variant-numeric: tabular-nums;
+}
+.lap input {
+  flex: 1;
+  min-width: 0;
+  touch-action: none;
+  appearance: none;
+  background: linear-gradient(90deg, var(--accent) var(--covered, 0), var(--edge) var(--covered, 0)) no-repeat
+    center/100% var(--ring);
+  height: var(--hit);
+  margin-inline: var(--s3);
+  cursor: pointer;
+}
+.lap input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--board);
+  width: var(--s4);
+  height: var(--s4);
+  border-radius: 50%;
+}
+.lap input::-moz-range-thumb {
+  background: var(--board);
+  width: var(--s4);
+  height: var(--s4);
+  border: 0;
+  border-radius: 50%;
+}
+.music-note {
+  font-size: var(--sm);
+  color: var(--warning);
+}
+.music-note:empty {
+  display: none;
+}
+@media (max-width: 910px) {
+  .railway .express span {
+    display: none;
+  }
+  .window-seat {
+    padding-block: var(--s4) var(--s1);
+  }
+  .captions p {
+    font-size: var(--sm);
+  }
+}
+@media (max-width: 650px) {
+  .seat-title {
+    font-size: var(--xs);
+    gap: var(--s1);
+  }
+  .seat-title span {
+    gap: var(--s2);
+  }
+  .seat-title [data-music] {
+    padding: 0;
+  }
+  .seat-title [data-music] span {
+    display: none;
+  }
+  .window-seat {
+    padding: var(--s4) var(--s4) max(var(--s2), env(safe-area-inset-bottom));
+    column-gap: var(--s1);
+  }
+  .captions {
+    grid-column: 1/-1;
+    min-height: var(--film-rows);
+  }
+  .seat-title i {
+    display: none;
+  }
+  .seat-title span {
+    font-size: 0;
+  }
+  .seat-title span img {
+    width: var(--s7);
+  }
+  .captions h2 {
+    font-size: var(--title);
+    min-height: var(--s8);
+  }
+  .railway .window-seat .rail-next {
+    min-height: var(--hit);
+    gap: var(--s2);
+    padding-inline: var(--s3);
+  }
+  .window-seat .rail-next {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .lap {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0;
+    gap: 0;
+  }
+  .lap input {
+    position: absolute;
+    top: calc(0px - var(--hit) / 2);
+    left: 0;
+    width: 100%;
+    margin: 0;
+  }
+  .window-seat {
+    position: relative;
+  }
+  .watching .seat-title {
+    position: fixed;
+  }
+  .timecode {
+    display: none;
+  }
+  .watching .model {
+    height: 100%;
+  }
+  .watching .camera-zoom {
+    position: fixed;
+  }
+  .music-note {
+    grid-column: 1/-1;
+  }
+  .railway.watching {
+    --film-rows: 7rem;
+    --title: 1.5rem;
+  }
+}
+@media (max-height: 526px) and (orientation: landscape) {
+  .watching .window-seat {
+    min-height: 0;
+    padding-top: var(--s2);
+    row-gap: 0;
+  }
+  .watching .captions {
+    min-height: 0;
+    grid-column: 1;
+  }
+  .watching .captions h2 {
+    font-size: var(--title);
+  }
+  .watching .captions p,
+  .watching .seat-title span {
+    display: none;
+  }
+  .watching .window-seat [data-visit] {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: var(--hit);
+  }
+  .watching .lap {
+    margin-top: 0;
+  }
+  .watching .lap input {
+    min-width: var(--hit);
+  }
+  .watching .seat-title {
+    justify-content: flex-end;
+  }
+}
+
+.watching .model.look-around canvas {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.watching .model.look-around canvas:active {
+  cursor: grabbing;
+}
+.railway.watching:has(.camera-zoom[hidden]) .seat-title [data-music] {
+  margin-right: 0;
+}
+.model [data-align] {
+  position: absolute;
+  inset: auto 0 var(--s7);
+  margin-inline: auto;
+  padding-inline: var(--s4);
+  width: max-content;
+  max-width: 100%;
+  min-height: var(--hit);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  gap: var(--s2);
+  background: var(--glass);
+  border: var(--thin);
+  border-radius: var(--pill);
+  display: flex;
+  align-items: center;
+}
+.model.dragging [data-align] {
+  opacity: 0;
+}
+@media (max-height: 490px) {
+  .model [data-align] {
+    bottom: var(--s6);
+    left: var(--s4);
+    margin: 0;
+  }
+}

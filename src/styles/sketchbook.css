@@ -2,15 +2,19 @@
    even if the interactive scripts fail to load. The drawings share one grid
    area so switching a subject never shifts the page below. */
 .archive {
-  padding-block: var(--plate-gap) var(--space);
-  margin-top: calc(-1 * var(--hair));
+  padding-block: var(--spread) var(--space);
+  position: relative;
+}
+.study-anchor {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--hair);
+  height: var(--hair);
 }
 .more {
-  border-top: var(--outline);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--plate-art));
   gap: 0 var(--plate-gap);
-  padding-top: var(--plate-gap);
   align-content: start;
 }
 .more h2 {
@@ -118,7 +122,8 @@
   isolation: isolate;
 }
 .street img,
-.street svg {
+.street canvas,
+.street .bus-layer {
   pointer-events: none;
   position: absolute;
   inset: 0;
@@ -129,6 +134,49 @@
   cursor: ew-resize;
   touch-action: pan-y pinch-zoom;
   user-select: none;
+}
+.camera-top {
+  position: absolute;
+  inset: var(--s3) var(--s3) auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.camera-top button {
+  display: inline-flex;
+  gap: var(--s2);
+  align-items: center;
+  justify-content: center;
+  color: var(--lit);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  background: var(--tint);
+  min-width: var(--hit);
+  min-height: var(--hit);
+  border: var(--halo);
+  border-radius: var(--radius);
+  pointer-events: auto;
+}
+.camera-top button:not(:disabled):hover {
+  color: var(--lamp);
+  background: var(--midnight);
+}
+.camera-top button:focus-visible {
+  outline-color: var(--lamp);
+}
+.camera-top button[data-straighten] {
+  padding-inline: var(--s3);
+}
+.camera-top button[data-drive] {
+  border-radius: var(--circle);
+}
+@media (max-width: 575px) {
+  .camera-top {
+    inset: var(--s2) var(--s2) auto;
+  }
+  .camera-top button[data-straighten] {
+    padding-inline: var(--s2);
+  }
 }
 .sketch-controls {
   display: flex;
@@ -203,6 +251,9 @@
   --cx: 46%;
   --cy: 11.6%;
   background: var(--console);
+}
+.study-tab:not(:has(:checked)) + .study-plate .wiring img {
+  display: none;
 }
 .wiring[data-detail='1'] {
   --cx: 21%;
@@ -533,5 +584,131 @@
   }
   #bus-value {
     min-width: 0;
+  }
+}
+
+/* Keep the same map and departure control when going from the full plan
+   to the close view of one truck's deliveries. */
+.delivery-view {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  align-items: flex-end;
+}
+.route-map .districts {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.connected .route-map .districts {
+  height: calc(100% - var(--hit));
+}
+.follow-trip,
+.follow-trip button,
+[data-fleet] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.follow-trip {
+  width: 100%;
+  gap: var(--s1);
+}
+.follow-trip input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: var(--hit);
+  accent-color: var(--warning);
+  cursor: ew-resize;
+}
+.follow-trip button,
+[data-fleet] {
+  gap: var(--s2);
+  color: var(--lit);
+  font: inherit;
+  font-weight: var(--bold);
+  min-height: var(--hit);
+  min-width: var(--hit);
+  border: var(--thin);
+  border-radius: var(--radius);
+  font-size: var(--sm);
+}
+.follow-trip button {
+  padding-inline: var(--s3);
+  background: var(--console-light);
+}
+.follow-trip button .icon {
+  color: var(--warning);
+}
+.follow-trip button:hover,
+[data-fleet]:hover {
+  color: var(--warning);
+  background: var(--console-light);
+}
+.follow-trip :focus-visible,
+[data-fleet]:focus-visible {
+  outline-color: var(--warning);
+}
+.following .running-route {
+  visibility: inherit;
+}
+.following [data-route]:not(.selected) {
+  opacity: var(--surround);
+}
+.following .selected polyline {
+  stroke-width: var(--street);
+  stroke-dasharray: calc(3 * var(--street)) calc(2 * var(--street));
+}
+.following .selected circle {
+  r: calc(2.4 * var(--street));
+}
+.following .selected circle.miss {
+  stroke-width: calc(1.24 * var(--street));
+  r: calc(3.2 * var(--street));
+}
+.following [data-trail] {
+  stroke-width: calc(1.4 * var(--street));
+}
+.following [data-van] {
+  filter: drop-shadow(0 0.08px 0.06px var(--well));
+}
+.following .follow-trip button {
+  padding: 0;
+  border: none;
+  background: none;
+}
+.following .visit div:last-child {
+  padding-block: 0;
+}
+.following .visit div:last-child dd:nth-child(2):not(.late) {
+  color: var(--cad-edge);
+}
+[data-fleet] {
+  padding-inline: var(--s2);
+  border: none;
+}
+@media (max-width: 760px) {
+  .follow-trip button,
+  [data-fleet] {
+    gap: var(--s1);
+    padding-inline: var(--s2);
+  }
+}
+@media (max-width: 575px) {
+  .follow-trip button,
+  [data-fleet] {
+    font-size: var(--xs);
+    padding-inline: var(--s1);
+  }
+  .following .follow-trip {
+    margin-inline: calc(0px - var(--s1)) 0;
+    gap: 0;
+  }
+  .visit dd {
+    font-size: var(--sm);
   }
 }

@@ -1,0 +1,210 @@
+/* The three cuts of the paper share a coordinate system of 2000 × 700. */
+.crossing {
+  --river-head: clamp(4.125rem, 6.67vw, 7rem);
+  --river-row: max(100vw, 75rem);
+  --river-mask: linear-gradient(to bottom, transparent, var(--paper) 19%);
+  --river-frame: linear-gradient(90deg, var(--dusk), var(--glass) 32%, transparent 57%);
+  --rail-shade: 0 var(--hair) var(--s1) var(--midnight), 0 var(--ring) var(--s2) var(--paper);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  min-height: calc(0.35 * var(--river-row));
+  padding-block: var(--s8) calc(0.148 * var(--river-row));
+  background: var(--dusk);
+}
+.crossing :is(h2, p, .boarding, .rail-brow) {
+  position: relative;
+}
+.crossing .express:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(0.142 * var(--river-row));
+}
+.crossing .express:hover,
+.crossing .express:focus-visible {
+  color: var(--board);
+}
+.crossing :is(p, .express) {
+  text-shadow: var(--rail-shade);
+}
+.crossing:has(.express:is(:hover, :focus-visible)) .night-train {
+  filter: drop-shadow(0 0 var(--s2) var(--lamp));
+}
+.crossing h2 {
+  margin-block: var(--s5) var(--s2);
+  letter-spacing: var(--loop-letters);
+  font-weight: var(--loop-weight);
+  font-size: var(--river-head);
+}
+.crossing em {
+  color: var(--board);
+}
+.crossing h2:lang(zh-Hant) {
+  font-size: var(--display);
+  margin-block: var(--s3) var(--s5);
+}
+.crossing p {
+  font-size: var(--story);
+  letter-spacing: var(--gentle);
+  line-height: var(--hero-line);
+  max-width: min(35ch, 39vw);
+  color: var(--ink);
+}
+.crossing p:lang(zh-Hant) {
+  max-width: min(22em, 39vw);
+}
+.crossing .departures {
+  margin-top: var(--s6);
+  gap: var(--s7);
+}
+.crossing .express {
+  gap: var(--s2);
+  min-height: var(--hit);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.crossing .express .icon {
+  color: var(--lamp);
+  width: var(--s4);
+}
+.crossing .express span {
+  font-weight: var(--medium);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.river-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.river {
+  position: absolute;
+  width: var(--river-row);
+  mask: linear-gradient(to bottom, transparent, var(--paper) 9%);
+  aspect-ratio: 20/7;
+  bottom: 0;
+  left: 64%;
+  transform: translateX(-64%);
+}
+.river img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.river .night-train {
+  width: 36.6%;
+  height: auto;
+  top: 58.142857%;
+  transition: filter var(--smooth);
+  left: 44%;
+}
+.river .banks {
+  left: -2%;
+  width: 104%;
+  max-width: none;
+}
+@media (max-width: 1050px) {
+  .crossing {
+    --line-up: var(--action);
+  }
+  .crossing .departures {
+    gap: var(--s5);
+  }
+  .crossing .boarding {
+    font-size: var(--sm);
+  }
+  .crossing .boarding span {
+    padding-inline: var(--s4);
+  }
+  .crossing .boarding span + span {
+    padding-inline: var(--s3);
+  }
+  .river:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--river-frame);
+  }
+}
+@media (max-width: 880px) {
+  .crossing {
+    --river-row: clamp(53rem, 166vw, 74rem);
+    --river-head: clamp(3.55rem, 12vw, 5rem);
+    padding-block: var(--s9) calc(0.342 * var(--river-row));
+    min-height: 0;
+    text-align: center;
+  }
+  .crossing h2 {
+    margin-block: var(--s4) var(--s1);
+  }
+  .crossing .rail-brow {
+    font-size: var(--body);
+    margin-inline: auto;
+  }
+  .crossing h2:lang(zh-Hant) {
+    font-size: var(--section);
+    margin-block: var(--s3) var(--s4);
+  }
+  .crossing p {
+    max-width: min(37ch, 100%);
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .crossing p:lang(zh-Hant) {
+    max-width: 22em;
+  }
+  .crossing .departures {
+    margin-top: var(--s5);
+    justify-content: center;
+  }
+  .river {
+    left: 50%;
+    transform: translateX(-66%);
+    mask: var(--river-mask);
+  }
+  .river .night-train {
+    left: 50%;
+  }
+  .crossing .express:after {
+    inset: auto 0 0;
+    height: calc(0.34 * var(--river-row));
+  }
+  .river:after {
+    display: none;
+  }
+}
+@media (max-width: 430px) {
+  .crossing .departures {
+    gap: var(--s4);
+  }
+  .crossing .boarding span + span {
+    display: none;
+  }
+  .crossing .boarding span {
+    padding-inline: var(--s4);
+  }
+}
+@media (max-width: 345px) {
+  .crossing .express span {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .crossing .boarding {
+    mask: none;
+    border: var(--border);
+  }
+  .river {
+    display: none;
+  }
+  .crossing {
+    min-height: 0;
+    padding-block: var(--s9);
+  }
+}

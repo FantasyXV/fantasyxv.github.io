@@ -11,15 +11,16 @@ import {
   place,
   review,
   room,
-  type Drawing,
   type Station,
 } from './geometry'
 import { machines, reserved } from './sheet'
 import { cameraControl } from './preview'
 import { exportDxf } from './drawing'
 import { connectProposal, coordinates, footprintDetail } from './proposal'
+import { type Edit, readDrawing, encodeDrawing } from './setup'
+import { demoLink } from '../browser/demo-link'
+import { fillTrack } from '../browser/slider'
 
-type Edit = { plan: Drawing; id: number }
 const initial = (): Edit => ({ plan: generate(300), id: 6 })
 const directions: Record<string, number[]> = { left: [-10, 0], right: [10, 0], up: [0, -10], down: [0, 10] }
 
@@ -40,7 +41,9 @@ export function startDrawing(el: HTMLElement, l: Lang) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const past: Edit[] = [],
     future: Edit[] = []
-  let state = initial(),
+  const code = new URLSearchParams(location.search).get('plan')
+  const restored = code === null ? undefined : readDrawing(code)
+  let state = restored ?? initial(),
     checks = review(state.plan),
     frame = 0
   const detail = document.querySelector<HTMLElement>('.selection-detail')!
@@ -137,6 +140,7 @@ export function startDrawing(el: HTMLElement, l: Lang) {
     stop()
     const { plan, id } = state
     range.value = String(plan.aisle / 100)
+    fillTrack(range)
     find('output').textContent = metres(plan.aisle)
     range.setAttribute('aria-valuetext', metres(plan.aisle))
     if (
@@ -337,5 +341,6 @@ export function startDrawing(el: HTMLElement, l: Lang) {
     find('.draft').scrollIntoView({ block: 'start' })
   })
   for (const group of el.querySelectorAll<HTMLElement>('[inert]')) group.inert = false
+  demoLink(l, () => '?plan=' + encodeDrawing(state), code !== null && !restored)
   refresh()
 }

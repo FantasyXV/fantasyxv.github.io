@@ -1,4 +1,10 @@
 export type Note = { midi: number; time: number; duration: number; strength: number }
+export const contours = [
+  ['mā', 'M2 4H38'],
+  ['má', 'M2 15L38 3'],
+  ['mǎ', 'M2 10Q13 23 23 14L38 2'],
+  ['mà', 'M2 3L38 17'],
+]
 export const noteName = (midi: number) =>
   ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][midi % 12] + (Math.floor(midi / 12) - 1)
 
@@ -6,7 +12,7 @@ export const noteName = (midi: number) =>
 // Each bar plays one contour in the right hand above a broken chord.
 // Each phrase is a pair of [eighth-note offset, MIDI key] voices.
 type Part = [number, number][]
-const bars: { bass: Part; tune: Part }[] = [
+export const bars: { bass: Part; tune: Part }[] = [
   {
     bass: [
       [0, 48],
@@ -161,7 +167,7 @@ function compose() {
         strength: (0.92 - 0.053 * i) * (bar === 7 ? 0.86 - 0.065 * i : 1),
       })
     }
-    return { notes: notes.sort((a, b) => a.time - b.time), start, shape: bar % 4 }
+    return { notes: notes.sort((a, b) => a.time - b.time), start, unit, shape: bar % 4 }
   })
 }
 export const measures = compose()

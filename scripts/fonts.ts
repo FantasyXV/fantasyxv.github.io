@@ -1,7 +1,7 @@
 // Optional, after "npm run build". The Pages build uses committed WOFF2
 // subsets. Use Python with fonttools and brotli to refresh them locally.
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { copyFileSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { browser } from './chromium'
 import { preview } from './preview.mjs'
@@ -26,7 +26,7 @@ function make(source: string, file: string, letters: string) {
       '--flavor=woff2',
       '--no-hinting',
       '--no-recalc-timestamp',
-      '--layout-features=kern,liga',
+      '--layout-features=kern,liga,locl,ccmp,tnum,pnum',
     ],
     { stdio: 'inherit' },
   )
@@ -36,16 +36,23 @@ function make(source: string, file: string, letters: string) {
 // Header titles use Ming type. Collect even the headings in closed dialogs.
 const { server, url } = await preview()
 const chrome = await browser()
-let titles = '一二三四聲'
-let shared = '一二三四聲'
+let titles = '一二三四聲約定感謝等待臺北小環線'
+let shared = titles
+let sharedText = '繁中媽麻馬罵'
+// All the signs drawn into WebGL textures use the same compact font
+// as the English pages. Load them before rendering the miniature.
+for (const key of ['radio', 'bakery', 'layout', 'mill', 'arm']) {
+  sharedText += chinese(readFileSync('src/tram/' + key + '.ts', 'utf8'))
+}
 let all = ''
+let latin = ''
 try {
   const page = await chrome.newPage({ javaScriptEnabled: false })
   const routes = readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)
   for (const [, link] of routes) {
     const path = new URL(link).pathname
     await page.goto(url + path)
-    const text = await page.evaluate(() => {
+    const { words, body } = await page.evaluate(() => {
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
       let words = ''
       while (walk.nextNode()) {
@@ -54,10 +61,14 @@ try {
         if (style.fontFamily.startsWith('Newsreader') || node.parentElement!.matches('nav > a'))
           words += node.textContent
       }
-      return words
+      return { words, body: document.body.textContent ?? '' }
     })
-    titles += chinese(text)
-    if (!path.startsWith('/zh/')) shared += chinese(text)
+    titles += chinese(words)
+    latin += body.replace(/[^\u00a0-\u00ff\u2010-\u203a]/gu, '')
+    if (!path.startsWith('/zh/')) {
+      shared += chinese(words)
+      sharedText += chinese(body)
+    }
   }
 } finally {
   await chrome.close()
@@ -70,7 +81,24 @@ for (const dir of ['content', 'src']) {
 }
 // Printed headings in the CV use the same Ming type as the site.
 titles += chinese(readFileSync('scripts/cv.ts', 'utf8'))
-make(sans, 'tc-sans-small', '繁中' + abc + abc.toUpperCase())
+make(sans, 'tc-sans-small', sharedText + abc + abc.toUpperCase())
 make(serif, 'tc-serif-small', shared + abc + abc.toUpperCase())
 make(serif, 'tc-headings', titles)
 make(sans, 'tc-reading', all + titles)
+
+// Retain both weight and optical size, including italic titles and score
+// markings. Keep all ASCII letters available for new names and projects.
+const book = 'node_modules/@fontsource-variable/newsreader/'
+const ascii = Array.from({ length: 95 }, (_, i) => String.fromCodePoint(i + 32)).join('')
+const punctuation = ' –—“”‘’·…°'
+make(
+  book + 'files/newsreader-latin-standard-normal.woff2',
+  'newsreader',
+  ascii + punctuation + latin + abc + abc.toUpperCase(),
+)
+make(
+  book + 'files/newsreader-latin-standard-italic.woff2',
+  'newsreader-italic',
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,?!-' + punctuation,
+)
+copyFileSync(book + 'LICENSE', 'public/fonts/newsreader-LICENSE.txt')

@@ -4,36 +4,39 @@ const focal = 515
 export const roadY = 61
 export const busLimit = 655
 
-export function onFilm(x: number, y: number) {
-  const k = focal / Math.hypot(focal, x, y)
+// Both lenses cover the full bus route. The overhead view keeps the road at one scale.
+export const scale = 0.57
+export function onFilm(x: number, y: number, flat = 0) {
+  const k = ((1 - flat) * focal) / Math.hypot(focal, x, y) + flat * scale
   return [x * k, y * k]
 }
 
-export function onRoad(screenX: number) {
+export function onRoad(screenX: number, flat = false) {
+  if (flat) return Math.round(screenX / scale)
   const x = Math.max(-440, Math.min(440, screenX))
   return Math.round((x * Math.hypot(focal, roadY)) / Math.sqrt(focal * focal - x * x))
 }
 
-type Point = [number, number]
+export type Point = [number, number]
 // Subdivide the straight edges before projecting so the lanes and the roof
 // follow the same curve. Reuse exactly this projection in the built SVG.
-export function filmPath(points: Point[], close = true) {
-  let d = ''
+export function subdivide(points: Point[], emit: (x: number, y: number) => void) {
   for (let i = 0; i < points.length; i++) {
     const a = points[i],
       b = points[(i + 1) % points.length]
-    const n =
-      i === points.length - 1 && !close
-        ? 1
-        : Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 27))
-    for (let j = 0; j < n; j++) {
-      const pos = onFilm(a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n)
-      d += (d ? ' ' : 'M') + pos[0].toFixed(1) + ',' + pos[1].toFixed(1)
-    }
+    const n = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 27))
+    for (let j = 0; j < n; j++) emit(a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n)
   }
-  return d + (close ? 'Z' : '')
 }
-export function paint(x: number, y: number, w: number, h: number, color: string, bevel = 0) {
+export function filmPath(points: Point[], flat = 0) {
+  let d = ''
+  subdivide(points, (x, y) => {
+    const pos = onFilm(x, y, flat)
+    d += (d ? ' ' : 'M') + pos[0].toFixed(1) + ',' + pos[1].toFixed(1)
+  })
+  return d + 'Z'
+}
+export function rectangle(x: number, y: number, w: number, h: number, bevel = 0) {
   const r = Math.min(bevel, w / 2, h / 2)
   const corners: Point[] = r
     ? [
@@ -52,17 +55,17 @@ export function paint(x: number, y: number, w: number, h: number, color: string,
         [x + w, y + h],
         [x, y + h],
       ]
-  return `<path fill="${color}" d="${filmPath(corners)}"/>`
+  return corners
 }
 
-export function busWidth(x: number) {
-  const span = (pos: number) => onFilm(pos + 96, roadY)[0] - onFilm(pos - 96, roadY)[0]
+export function busWidth(x: number, flat = 0) {
+  const span = (pos: number) => onFilm(pos + 96, roadY, flat)[0] - onFilm(pos - 96, roadY, flat)[0]
   return Math.round((100 * span(x)) / span(0))
 }
 
-export function bus(x: number) {
+export function bus(x: number, flat = 0) {
   const r = (u: number, v: number, w: number, h: number, color: string, bevel = 0) =>
-    paint(x + u, roadY + v, w, h, color, bevel)
+    `<path fill="${color}" d="${filmPath(rectangle(x + u, roadY + v, w, h, bevel), flat)}"/>`
   const glass = '#162e38',
     gold = '#ffc24f'
   let shapes = r(-104, -22, 196, 65, '#091525ad', 10) + r(-96, -29, 192, 58, '#923526', 6)

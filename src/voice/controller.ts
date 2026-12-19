@@ -4,6 +4,9 @@ import { pitchWave } from './wave'
 import { icon, switchLang } from '../html'
 import { startDecoder } from './decoder'
 import { player, waveform } from './player'
+import { monitor } from './monitor'
+import { listenRound } from './listening'
+import { translateDemo } from '../browser/demo-link'
 import { listen, seconds } from './microphone'
 import { trace } from './pitch'
 import { abscissa, brush, ceiling, curve, floor, guide, ordinate, stroke } from './plot'
@@ -96,6 +99,11 @@ export function startVoice(root: HTMLElement, l: Lang) {
     result.textContent = ''
     if (canSynthesize) sound.querySelector('span')!.textContent = t('Play pitch', '播放音高')
   }
+  function silenceMic() {
+    if (recording) reset()
+  }
+  monitor(l, voice, silenceMic)
+  listenRound(l, voice, silenceMic)
   choose.forEach(
     (button, i) =>
       (button.onclick = () => {
@@ -296,6 +304,9 @@ export function startVoice(root: HTMLElement, l: Lang) {
     if (document.hidden) leave()
   })
   for (const button of choose) button.disabled = false
+  const tone = new URLSearchParams(location.search).get('tone')
+  if (tone && /^[1-4]$/.test(tone)) choose[Number(tone) - 1].click()
+  translateDemo(() => '?tone=' + (selected + 1))
   get('.voice-actions').hidden = false
   startDecoder(document.querySelector<HTMLElement>('.decoder')!, l)
 }

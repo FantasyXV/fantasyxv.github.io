@@ -14,6 +14,8 @@ const types = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.pdf': 'application/pdf',
+  '.csv': 'text/csv; charset=utf-8',
+  '.vcf': 'text/vcard; charset=utf-8',
   '.mp4': 'video/mp4',
   '.bib': 'text/plain; charset=utf-8',
   '.mp3': 'audio/mpeg',

@@ -3,7 +3,11 @@ import { icon, switchLang } from '../html'
 import { defaults, moment, production, schedule, visitLog, workshop, type Kind, type Line } from './model'
 import { batches, encodeSetup, intervals, readSetup, settings, stationLimit } from './setup'
 import { timing } from './timing'
+import { showRunSheet } from './sheet'
 import { stationName, workshopView } from './view'
+import { showWatch } from './watch'
+import { translateDemo } from '../browser/demo-link'
+import { fillTrack } from '../browser/slider'
 
 export function startLine(host: HTMLElement, l: Lang) {
   const t = switchLang(l)
@@ -174,6 +178,7 @@ export function startLine(host: HTMLElement, l: Lang) {
   }
   function partLog() {
     const trace = run.parts[focusPart - 1]
+    showWatch(l, trace)
     unit.value = paceUnit.value = String(focusPart)
     if (!figure.hidden) pace.plot(run, reference, focusPart, endTime())
     get('[data-track-title]').textContent = track.open
@@ -198,9 +203,9 @@ export function startLine(host: HTMLElement, l: Lang) {
     setting.min = '0'
     setting.step = '1'
     setting.max = String(values.length - 1)
-    setting.value = String(values.indexOf(value))
-    const index = +setting.value
-    setting.style.setProperty('--fill', (index * 100) / (values.length - 1) + '%')
+    const index = values.indexOf(value)
+    setting.value = String(index)
+    fillTrack(setting)
     const text = kind === 'buffer' ? String(value) : sec(value)
     get('[data-cycle-label]').textContent =
       kind === 'conveyor'
@@ -366,7 +371,7 @@ export function startLine(host: HTMLElement, l: Lang) {
     choose(+row.dataset.i!)
     go(+row.querySelector<HTMLElement>('[data-arrival]')!.dataset.arrival!)
   }
-  key('csv').onclick = () => {
+  function downloadVisits() {
     const file = URL.createObjectURL(new Blob([visitLog(run)], { type: 'text/csv;charset=utf-8' }))
     const link = document.createElement('a')
     link.href = file
@@ -374,6 +379,7 @@ export function startLine(host: HTMLElement, l: Lang) {
     link.click()
     setTimeout(() => URL.revokeObjectURL(file), 1000)
   }
+  key('csv').onclick = downloadVisits
   const expand = key('expand')
   function fit(open: boolean) {
     const text = open ? t('Close expanded view', '關閉放大檢視') : t('Expand editor', '放大編輯器')
@@ -428,9 +434,25 @@ export function startLine(host: HTMLElement, l: Lang) {
       })
     )
   }
+  const runURL = () => location.origin + location.pathname + search() + '#demo'
+  key('sheet').onclick = () => {
+    pause()
+    showRunSheet(l, run, reference, runURL(), downloadVisits, (id) => {
+      const visits = run.parts[id - 1].visits
+      const wait = visits.find((v) => v.leave > v.end)
+      focusPart = id
+      selected = (wait ?? visits[0]).station
+      panel()
+      partLog()
+      go(wait?.end ?? visits[0].start)
+      const focus = figure.hidden ? bar : pace.scrub
+      focus.focus({ preventScroll: true })
+      get('.line-player').scrollIntoView({ block: 'center', behavior: 'instant' })
+    })
+  }
   share.onclick = async () => {
     pause()
-    const link = location.origin + location.pathname + search() + '#demo'
+    const link = runURL()
     try {
       await navigator.clipboard.writeText(link)
       linkMessage(t('Link copied at ', '已複製連結，時間 ') + sec(at))
@@ -438,10 +460,7 @@ export function startLine(host: HTMLElement, l: Lang) {
       linkMessage(t('Copy this link', '請手動複製'), link)
     }
   }
-  const language = document.querySelector<HTMLAnchorElement>('.language')!
-  language.addEventListener('click', () => {
-    if (location.hash === '#demo') language.search = search()
-  })
+  translateDemo(search)
   showTiming(restored?.view === 'timing')
   if (code !== null && !restored)
     linkMessage(t('This setup is invalid. The original workshop is open.', '設定無效，已開啟原始產線。'))

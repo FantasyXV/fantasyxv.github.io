@@ -1,17 +1,13 @@
-import { filmPath, paint } from './lens'
-
-// An original overhead street illustration. Everything here is static, so it
-// ships as a lazy SVG image. The only moving object is drawn in lens.ts.
-export function junction() {
-  let art = ''
+import { filmPath, rectangle, type Point } from './lens'
+// The printed illustration and both views of the interactive lens use
+// the same traffic, roofs and trees in road coordinates.
+export function scenery(draw: (color: string, points: Point[]) => void) {
   let seed = 78
   const random = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 2 ** 32
-  const rect = (...args: Parameters<typeof paint>) => {
-    art += paint(...args)
+  const rect = (x: number, y: number, w: number, h: number, color: string, bevel = 0) => {
+    draw(color, rectangle(x, y, w, h, bevel))
   }
-  const shape = (color: string, ...pts: [number, number][]) => {
-    art += `<path fill="${color}" d="${filmPath(pts)}"/>`
-  }
+  const shape = (color: string, ...pts: Point[]) => draw(color, pts)
   const stripe = '#ccdbd6',
     road = '#254456',
     curb = '#b8c9bf',
@@ -175,6 +171,12 @@ export function junction() {
     rect(x - 11, y - 8, 27, 12, '#87bbb6', 5)
     rect(x - 4, y - 8, 12, 10, '#fff8ca', 4)
   }
+}
+export function junction() {
+  let art = ''
+  scenery((color, pts) => {
+    art += `<path fill="${color}" d="${filmPath(pts)}"/>`
+  })
   return `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="460" viewBox="-440 -230 880 460">
   <defs><radialGradient id="v"><stop offset=".5" stop-color="#253142" stop-opacity="0"/><stop offset="1" stop-color="#051c31" stop-opacity=".42"/></radialGradient></defs>
   <rect x="-440" y="-230" width="880" height="460" fill="#193443"/>${art}<rect x="-440" y="-230" width="880" height="460" fill="url(#v)"/></svg>`

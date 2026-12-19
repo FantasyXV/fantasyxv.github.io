@@ -1,6 +1,8 @@
 import { tones } from '../content/demos'
 import { studioWindow } from './window'
+import { tramPass, crossing } from './pass'
 import { piano } from './piano/markup'
+import { openingLine } from './piano/engraving'
 import { gallery } from './work'
 import { photo, medal } from './extras'
 import { puzzle } from './go/markup'
@@ -8,7 +10,7 @@ import { education, profile, type Lang } from '../content/profile'
 import { work } from '../content/projects'
 import { sketchbook } from './sketchbook/markup'
 import { awards } from '../content/recognition'
-import { icon, outside, pdf, switchLang, url } from './html'
+import { esc, icon, outside, pdf, switchLang, url } from './html'
 function collectionStage(l: Lang) {
   const t = switchLang(l)
   const pieces = [
@@ -63,11 +65,21 @@ function collectionStage(l: Lang) {
 }
 export function home(l: Lang) {
   const t = switchLang(l)
+  const cues = [
+    [t('Mandarin AI tutor', 'AI 家教'), 'voice'],
+    [t('factory', '模擬工廠'), 'factory'],
+    [t('robots', '機器人'), 'robot'],
+  ]
+  const introduction = cues.reduce(
+    (copy, [phrase, key], i) =>
+      copy.replace(phrase, `<a data-cue="${key}" href="${url(l, work[i].slug)}">${phrase}</a>`),
+    esc(profile.intro[l]),
+  )
   return `<div class="hero"><div class="wrap">
    <div class="intro">
      <div class="identity"><span lang="${t('zh-Hant', 'en')}">${profile.name[l === 'en' ? 'zh' : 'en']}</span><span class="mono">${profile.city[l]}</span></div>
      <h1>${profile.name[l]}</h1>
-     <p class="lead">${profile.intro[l]}</p>
+     <p class="lead">${introduction.replaceAll('. ', '. <br>')}</p>
      <a class="honor" data-photo="medal" href="/images/geneva-gold.jpg" aria-haspopup="dialog">
        <span class="medal-crop"><img alt="" width="174" height="174" src="/images/medal-preview.jpg"></span>
        <span><strong>${t('Geneva Gold Medal · 2026', '日內瓦發明展金牌 · 2026')} ${icon('expand')}</strong>
@@ -81,11 +93,13 @@ export function home(l: Lang) {
        <a class="btn" href="${pdf(l)}" download>${icon('download')} ${t('Download CV', '下載履歷')}</a></div>
    </div></div>
    ${studioWindow(l)}
+   ${tramPass(l)}
  </div>${collectionStage(l)}${piano(l)}
  ${gallery(l)}
+ ${crossing(l)}
  ${sketchbook(l)}
  <section class="recognition" id="recognition">
-   <div class="lake"><img width="2172" height="724" loading="lazy" src="/images/lake-geneva.webp" alt=""></div>
+   <div class="lake" aria-hidden="true"><img width="2172" height="724" loading="lazy" src="/images/lake-geneva.webp" alt=""></div>
    <div class="honors-head wrap"><span class="mono">${t('Geneva, Switzerland · March 2026', '瑞士日內瓦 · 2026 年 3 月')}</span>
     <h2>${t('Recognition', '獲獎與肯定')}</h2>
     <p>${t('I led our three-person team and presented ', '我帶領三人團隊開發')}<a href="${url(l, work[0].slug)}">${work[0].title[l]}</a>${t(' to the judges in Geneva.', '，並在日內瓦向評審介紹我們的研究。')}</p></div>
@@ -98,14 +112,18 @@ export function home(l: Lang) {
        (
          a,
          i,
-       ) => `<li><span class="mono ${i > 0 && awards[i - 1].date === a.date ? 'same-year' : ''}">${a.date}</span>
+       ) => `<li${a.photo ? ` data-keepsake="${a.photo}"` : ''}><span class="mono ${i > 0 && awards[i - 1].date === a.date ? 'same-year' : ''}">${a.date}</span>
     <div><h3>${a.href ? outside(a.href, a.title[l]) : a.title[l]}</h3><p>${a.note[l]}</p></div></li>`,
      )
      .join('')}</ol></div>
  </section>
  <section class="about paper" id="about"><div class="wrap">
    <div class="biography"><h2>${t('About me', '關於我')}</h2><p>${profile.bio[l]}</p>
-   <div class="text-links"><button class="play-piano" id="piano" hidden aria-haspopup="dialog">${icon('music')}${t('Play piano', '彈鋼琴')}</button>
+   <a class="incipit" hidden href="#score" aria-haspopup="dialog">
+    <span><em>${t('Taipei in Four Tones', '臺北四聲')}</em><span>${t('Open score', '看樂譜')} ${icon('arrow')}</span></span>
+    ${openingLine()}
+   </a>
+   <div class="text-links"><button class="play-piano" hidden aria-haspopup="dialog">${icon('music')}${t('Play piano', '彈鋼琴')}</button>
     <a href="${url(l, 'research')}">${t('Research', '我的研究')} ${icon('arrow')}</a>${outside(profile.github, 'GitHub')}</div>
    </div>
    ${puzzle(l)}

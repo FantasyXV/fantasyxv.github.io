@@ -233,6 +233,19 @@
   border-color: var(--accent);
   background: var(--console-light);
 }
+.town-actions .options button {
+  gap: var(--s2);
+}
+.town-actions .options button[aria-pressed='true']:before {
+  content: '';
+  box-sizing: border-box;
+  width: var(--s2);
+  height: var(--s3);
+  transform: rotate(44deg) translateY(calc(-1 * var(--ring)));
+  border: solid currentColor;
+  border-width: 0 var(--ring) var(--ring) 0;
+  flex-shrink: 0;
+}
 .town-actions [data-tomorrow] {
   flex-shrink: 0;
   background: var(--accent);
@@ -422,7 +435,7 @@
     min-width: fit-content;
     white-space: nowrap;
   }
-  .fork:has(.options[hidden]) + button {
+  .fork:has(.options[hidden]):has([data-epilogue][hidden]) + button {
     grid-column: 1/-1;
     width: fit-content;
   }

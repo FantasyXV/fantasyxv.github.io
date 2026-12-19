@@ -1,6 +1,6 @@
 /* The paper spreads have their own rhythm and are usable without scripts. */
 .projects {
-  padding-top: var(--spread);
+  padding-block: var(--spread);
 }
 .section-head {
   justify-content: space-between;
@@ -86,11 +86,24 @@
   color: var(--ink-2);
   margin-bottom: var(--s6);
 }
-.work-field:before {
+.work-field b {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--caps);
+}
+.work-field b:after {
   content: '';
   width: var(--s7);
   height: var(--hair);
-  background: var(--pen);
+  background: currentColor;
+}
+.high-point {
+  display: none;
 }
 .plate-copy h3 {
   font-family: var(--book);
@@ -203,8 +216,12 @@
   width: 100%;
 }
 .tone-sampler [lang='zh-Latn'] {
+  font-family: 'TC Pinyin', var(--text);
   text-align: left;
   line-height: var(--snug);
+}
+.monitor [data-preview-pinyin] {
+  font-family: 'TC Ming', var(--book);
 }
 .tone-sampler button.playing {
   color: var(--accent);
@@ -368,8 +385,8 @@
   .edition .work-field {
     margin-bottom: var(--s3);
   }
-  .edition .work-field:before {
-    display: none;
+  .edition .work-field b:after {
+    width: var(--s5);
   }
   .edition .plate-copy h3 {
     font-size: var(--record);
@@ -443,32 +460,65 @@
 .rows .plate .plate-copy {
   display: grid;
   padding: 0;
-  grid-template-columns: 1fr auto;
-  column-gap: var(--s4);
+  grid-template-columns: 1.12fr 1fr var(--thumb-art);
+  column-gap: var(--gap);
   align-items: center;
   border: none;
 }
 .rows .plate .work-field {
   margin: 0 0 var(--s2);
+  grid-column: 1;
 }
-.rows .work-field:before {
-  display: none;
+.rows .work-field b:after {
+  width: var(--s4);
 }
 .rows .plate .plate-copy h3 {
   grid-column: 1;
-  font-size: var(--record);
+  font-size: var(--catalog-head);
   line-height: var(--printed);
   text-wrap: initial;
 }
 .rows .plate .plate-actions {
-  grid-area: 1/2/3/3;
+  grid-area: 1/3/3/4;
   margin: 0;
+}
+.rows .plate .high-point {
+  grid-area: 1/2/3/3;
+  display: block;
+  font-size: var(--catalog-story);
+  line-height: var(--reading);
+  margin: 0;
+  max-width: var(--caption);
+}
+.rows .plate .plate-actions {
+  justify-content: flex-end;
+}
+.rows .plate .launch {
+  gap: var(--s2);
 }
 .rows .plate-actions .launch {
   padding: 0;
   background: none;
   min-height: var(--hit);
   color: var(--accent);
+}
+@media (min-width: 761px) {
+  .collection.rows .plate {
+    grid-template-columns: var(--catalog-art) minmax(0, 1fr);
+  }
+}
+@media (min-width: 761px) and (max-width: 1130px) {
+  .rows .plate .plate-copy {
+    grid-template-columns: 1fr max-content;
+  }
+  .rows .plate .high-point {
+    grid-area: 3/1/4/2;
+    margin-top: var(--s1);
+    max-width: var(--measure);
+  }
+  .rows .plate .plate-actions {
+    grid-area: 1/2/4/3;
+  }
 }
 @media (max-width: 1150px) {
   .projects {
@@ -610,6 +660,19 @@
   .rows .plate .plate-copy h3 {
     font-size: var(--title);
   }
+  .rows .plate .high-point {
+    margin-top: var(--s2);
+    text-wrap: pretty;
+  }
+  .collection.rows .plate {
+    align-items: start;
+  }
+  .rows .plate .plate-art {
+    align-self: start;
+  }
+  .rows .plate .plate-actions {
+    justify-content: flex-start;
+  }
   .rows .plate .plate-actions {
     margin-bottom: calc(-1 * var(--s2));
   }
@@ -642,5 +705,208 @@
   }
   .edition .plate-photo:hover img {
     transform: scale(1.03);
+  }
+}
+
+/* The locator moves with the projected centre of the fifth part. */
+.factory-plate .plate-art,
+.bench-sampler {
+  container-type: inline-size;
+}
+.bench-sampler [data-find-part] {
+  pointer-events: auto;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  left: var(--bench-inset);
+  top: var(--bench-inset);
+  min-height: var(--hit);
+  padding: 0 var(--s3);
+  border-radius: var(--radius);
+  border: var(--halo);
+  color: var(--lit);
+  background: var(--glass);
+  font-size: var(--sm);
+  font-weight: var(--medium);
+}
+.bench-sampler [data-find-part]:is(:hover, :focus-visible, .located) {
+  color: var(--dusk);
+  background: var(--locate);
+  border-color: var(--locate);
+}
+.bench-sampler [data-find-part]:focus-visible {
+  outline-color: var(--lit);
+}
+.bench-sampler [data-find-part] .icon {
+  width: var(--s4);
+}
+.bench-sampler .bench-readout {
+  left: auto;
+  right: var(--bench-inset);
+  top: var(--bench-inset);
+  min-height: var(--hit);
+  gap: var(--s4);
+  font-size: var(--sm);
+  filter: var(--ticket-drop);
+}
+.part-mark {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --point: 50%;
+  transform: translate(calc(-1 * var(--point)), calc(-100% - var(--marker-pole)));
+  background: var(--dusk);
+  color: var(--lit);
+  border: var(--thin);
+  height: var(--marker-lozenge);
+  white-space: nowrap;
+  font-size: var(--xs);
+  font-weight: var(--bold);
+  padding-inline: var(--s2);
+}
+.part-mark.held {
+  background: var(--locate);
+  border-color: var(--locate);
+  color: var(--dusk);
+}
+.part-mark.near-start {
+  --point: 28%;
+}
+.part-mark.near-end {
+  --point: 76%;
+}
+.part-mark:before,
+.part-mark:after {
+  left: var(--point);
+}
+.part-mark:before {
+  transform: translateX(-50%);
+  content: '';
+  position: absolute;
+  top: 100%;
+  height: var(--marker-pole);
+  width: var(--ring);
+  background: var(--locate);
+}
+.part-mark:after {
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--marker-pole));
+  height: var(--s2);
+  width: var(--s2);
+  transform: translate(-50%, -50%);
+  border-radius: var(--circle);
+  background: var(--locate);
+  border: var(--hair) solid var(--dusk);
+}
+.bench-footer [data-when] {
+  min-width: var(--s10);
+  height: var(--hit);
+  margin: 0 var(--s4);
+  flex: 1;
+  cursor: pointer;
+  accent-color: var(--accent);
+  appearance: none;
+  background: linear-gradient(
+      90deg,
+      var(--accent) 0 var(--played, 0%),
+      var(--track-sleep) var(--played, 0%) 100%
+    )
+    no-repeat center / 100% var(--ring);
+}
+.bench-footer [data-when]::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: var(--circle);
+  background: var(--accent);
+}
+.bench-footer [data-when]::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: none;
+  border-radius: var(--circle);
+  background: var(--accent);
+}
+@media (forced-colors: active) {
+  .bench-footer [data-when],
+  .bench-footer [data-when]::-webkit-slider-thumb {
+    appearance: auto;
+  }
+}
+@container (max-width:490px) {
+  .bench-sampler [data-find-part] {
+    font-size: var(--xs);
+    padding-inline: var(--s2);
+    gap: var(--s1);
+  }
+  .bench-sampler .bench-readout {
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: var(--xs);
+    gap: 0;
+  }
+  .bench-sampler .bench-readout span {
+    gap: var(--s1);
+  }
+  .bench-sampler .part-mark {
+    padding-inline: var(--s1);
+    --marker-pole: var(--s4);
+  }
+  .bench-sampler .part-mark.near-start {
+    --point: 23%;
+  }
+}
+@media (max-width: 1000px) {
+  .bench-footer [data-when] {
+    margin-inline: 0;
+  }
+}
+@container (max-width:490px) {
+  .bench-footer {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 var(--s2);
+    padding-top: 0;
+  }
+  .bench-footer [data-when] {
+    grid-area: 1/1/2/3;
+    width: 100%;
+    margin: calc(-1 * var(--hit) / 2) 0 calc(-1 * var(--s2));
+    z-index: 1;
+  }
+  .bench-footer [data-when]::-webkit-slider-thumb {
+    box-shadow: 0 0 0 var(--ring) var(--sheet);
+  }
+  .bench-footer [data-when]::-moz-range-thumb {
+    box-shadow: 0 0 0 var(--ring) var(--sheet);
+  }
+  .bench-footer [data-batch] {
+    min-width: var(--hit);
+  }
+  .bench-footer .mill-options {
+    gap: var(--s1);
+  }
+  .bench-footer .mill-options button {
+    min-width: var(--hit);
+  }
+}
+@container (max-width:625px) {
+  .bench-sampler .part-mark {
+    transform: translate(calc(-1 * var(--point)), var(--marker-pole));
+  }
+  .bench-sampler .part-mark:before {
+    top: auto;
+    bottom: 100%;
+  }
+  .bench-sampler .part-mark:after {
+    top: calc(-1 * var(--marker-pole));
+  }
+}
+@container (min-width:625.01px) {
+  .part-mark.near-end {
+    --marker-pole: var(--s6);
   }
 }

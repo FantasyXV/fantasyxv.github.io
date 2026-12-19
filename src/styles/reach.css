@@ -183,13 +183,6 @@
   color: var(--lamp);
   font-weight: var(--bold);
 }
-.position input {
-  width: 100%;
-  margin: 0;
-  height: var(--hit);
-  accent-color: var(--accent);
-  cursor: ew-resize;
-}
 .trial-band {
   grid-area: rules;
   align-items: center;

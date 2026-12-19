@@ -1,0 +1,299 @@
+/* The paper ticket in the corner of the painting belongs to the same tram
+   as the miniature by the window. Either one takes you to the loop. */
+.tram-pass {
+  position: absolute;
+  bottom: var(--paper-edge);
+  right: max(var(--gutter), (100% - var(--page)) / 2);
+  width: var(--ticket-width);
+  aspect-ratio: 328/96;
+  display: block;
+  z-index: 1;
+  color: var(--ticket-ink);
+  transform: rotate(-4deg);
+  transform-origin: 85% 50%;
+  filter: var(--ticket-drop);
+  transition: transform var(--sweep) var(--hand-press);
+  container-type: inline-size;
+}
+.tram-pass > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.tram-pass > span {
+  position: absolute;
+  inset: 17% 25% 13% 30%;
+  background: var(--ticket-paper);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--s1);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tram-pass small {
+  font: var(--bold) var(--ticket-kicker)/1 var(--text);
+  letter-spacing: var(--fare-letters);
+  text-transform: uppercase;
+  color: var(--ticket-print);
+  margin-left: var(--fare-letters);
+}
+.tram-pass strong {
+  font: var(--medium) var(--ticket-title)/var(--snug) var(--book);
+  font-variation-settings: var(--ticket-optics);
+  letter-spacing: var(--book-heading);
+}
+.tram-pass:lang(zh-Hant) strong {
+  letter-spacing: var(--fare-letters);
+}
+.tram-pass:lang(zh-Hant) span {
+  inset-block: 12%;
+  gap: var(--s1);
+}
+.tram-pass:is(:hover, :focus-visible),
+.hero:has(.board-tram:hover) .tram-pass {
+  color: var(--ticket-ink);
+  transform: translateY(calc(-1 * var(--s2))) rotate(1.25deg) scale(1.045);
+}
+.tram-pass:active {
+  transform: translateY(var(--s1)) rotate(-2deg);
+}
+.tram-pass:is(:hover, :focus-visible) .headlamp,
+.hero:has(.board-tram:hover) .tram-pass .headlamp {
+  fill: var(--lit);
+}
+.board-tram {
+  position: absolute;
+  width: 8%;
+  height: 6%;
+  min-width: var(--hit);
+  min-height: var(--s7);
+  left: 68.7%;
+  top: 69.3%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.hero:has(:is(.tram-pass, .board-tram):is(:hover, :focus-visible)) .carriage {
+  filter: var(--pin-halo);
+}
+.hero .scene-controls {
+  top: calc(var(--bar) + var(--s5));
+  bottom: auto;
+}
+.intro .lead [data-cue] {
+  color: var(--ink);
+  text-decoration: underline dotted var(--ink-link) var(--hair);
+  text-underline-offset: var(--s1);
+  transition: color var(--smooth);
+}
+.pin span {
+  color: var(--pin-print);
+  border-color: var(--pin-print);
+  background: var(--scrim);
+  box-shadow: var(--pin-shade);
+}
+.home .hero .lead a:is(:hover, :focus-visible),
+.hero:has([data-studio='voice']:is(:hover, :focus-visible)) [data-cue='voice'],
+.hero:has([data-studio='factory']:is(:hover, :focus-visible)) [data-cue='factory'],
+.hero:has([data-studio='robot']:is(:hover, :focus-visible)) [data-cue='robot'] {
+  color: var(--active);
+  text-decoration-color: currentColor;
+}
+.hero:has([data-cue='voice']:is(:hover, :focus-visible)) .pin[data-studio='voice'] span,
+.hero:has([data-cue='factory']:is(:hover, :focus-visible)) .pin[data-studio='factory'] span,
+.hero:has([data-cue='robot']:is(:hover, :focus-visible)) .pin[data-studio='robot'] span {
+  background: var(--lamp);
+  color: var(--dusk);
+  transform: scale(1.2);
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .hero .scene-controls {
+    top: calc(var(--bar) + var(--s3));
+  }
+  .hero .tram-pass {
+    width: min(27vw, var(--ticket-width));
+    bottom: var(--s10);
+  }
+}
+@media (max-width: 358px), (min-width: 761px) and (max-width: 980px) {
+  .intro .lead br {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    --ticket-width: min(47%, 13rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero .studio {
+    height: var(--studio-phone);
+    grid-area: 1/1;
+  }
+  .hero .panorama {
+    top: var(--s6);
+    width: min(146%, 50rem);
+  }
+  .hero .piano-pin {
+    top: 90.5%;
+    left: 60.6%;
+  }
+  .hero > .wrap {
+    padding-top: var(--s1);
+  }
+  .intro h1:lang(zh-Hant) {
+    margin-block: var(--s3) var(--s2);
+  }
+  .intro .lead {
+    margin-block-end: 0;
+  }
+  .intro .affiliation {
+    margin-bottom: var(--s1);
+  }
+  .intro .affiliation > div > span > span {
+    text-wrap: pretty;
+  }
+  .intro .honor {
+    margin-top: var(--s3);
+  }
+  .hero .scene-controls {
+    top: auto;
+    bottom: var(--s2);
+  }
+  .scene-controls button {
+    padding-inline: var(--s2);
+  }
+  .scene-controls .change-light:after {
+    left: var(--s2);
+  }
+  .tram-pass:lang(zh-Hant) span {
+    gap: 0;
+  }
+  .tram-pass {
+    position: relative;
+    grid-area: 1/1;
+    align-self: end;
+    inset: auto;
+    margin: 0 0 var(--s2) var(--gutter);
+    transform: rotate(-2.25deg);
+    transform-origin: 30% 50%;
+  }
+  .tram-pass > span {
+    gap: 0;
+  }
+  .tram-pass:is(:hover, :focus-visible) {
+    transform: rotate(0);
+  }
+  .hero:has(.board-tram:hover) .tram-pass {
+    transform: rotate(0);
+  }
+}
+@media (max-width: 395px) {
+  .hero .scene-controls em {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .tram-pass small {
+    letter-spacing: var(--narrow-fare);
+    margin-left: 0;
+  }
+}
+@media (max-width: 358px) {
+  .hero {
+    --ticket-width: 49%;
+  }
+}
+.scene-controls b,
+.scene-controls em {
+  font: inherit;
+}
+.actions .scene-controls {
+  position: static;
+  border: none;
+  background: none;
+  backdrop-filter: none;
+}
+.actions .scene-controls button {
+  padding-inline: 0;
+}
+.actions .scene-controls {
+  gap: var(--s6);
+}
+.actions .scene-controls .change-light:after {
+  display: none;
+}
+/* A resize lays out the narrow masthead a frame before matchMedia moves the switches. */
+@media (max-width: 980px) {
+  .actions .scene-controls {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .scene-controls button:hover {
+    color: var(--active);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tram-pass {
+    animation: offer-ticket var(--fly-in) var(--smooth) var(--ease) backwards;
+  }
+}
+@keyframes offer-ticket {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s6)) rotate(2deg);
+  }
+}
+
+.tram-peek {
+  display: none;
+}
+@media (min-width: 981px) {
+  .tram-peek {
+    display: grid;
+    position: absolute;
+    inset: 0;
+    place-items: center end;
+    isolation: isolate;
+    background: var(--preview-halo);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--sweep) var(--ease);
+  }
+  .ready-to-ride .tram-peek:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      var(--preview-wash),
+      url('/images/rail/evening.svg') center bottom / 100% 84% no-repeat;
+  }
+  .studio.night .tram-peek {
+    background: var(--preview-night);
+  }
+  .tram-peek img {
+    position: absolute;
+    width: min(var(--preview-width), 65%);
+    height: 79%;
+    object-fit: contain;
+    right: max(2.8%, (100% - var(--page) - var(--s10)) / 2);
+    bottom: 14%;
+    transform: translateY(var(--s11)) scale(0.83);
+    opacity: 0;
+    transition:
+      opacity var(--smooth),
+      transform var(--drift) var(--ease);
+  }
+  .hero:has(:is(.tram-pass, .board-tram):is(:hover, :focus-visible)) .ready-to-ride .tram-peek {
+    opacity: 1;
+    transition-delay: var(--quick);
+  }
+  .hero:has(:is(.tram-pass, .board-tram):is(:hover, :focus-visible)) .ready-to-ride .tram-peek img {
+    opacity: 1;
+    transform: none;
+    transition-delay: var(--quick);
+    view-transition-name: loop-world;
+  }
+}

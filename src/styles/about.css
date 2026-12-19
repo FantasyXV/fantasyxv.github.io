@@ -273,8 +273,11 @@
   border-color: currentColor;
 }
 .go-actions {
-  grid-area: 3/2;
+  grid-area: 4/1/5/3;
   align-self: start;
+  gap: var(--s6);
+  border-top: var(--outline);
+  padding-top: var(--s1);
 }
 .go-actions button[aria-pressed='true'] {
   color: var(--accent);
@@ -287,11 +290,11 @@
   height: var(--s4);
 }
 [data-go-status] {
-  grid-area: 3/1;
+  grid-area: 3/1/4/3;
   font-size: var(--body);
   line-height: var(--hero-line);
-  min-height: 4.5em;
-  padding-top: var(--s2);
+  min-height: 3.8em;
+  padding-bottom: var(--s2);
 }
 @media (max-width: 1140px) {
   .about > .wrap {
@@ -301,14 +304,8 @@
   .biography .text-links {
     column-gap: var(--s4);
   }
-  .go-actions {
-    grid-area: 4/1/5/3;
-    gap: var(--s6);
-  }
   [data-go-status] {
-    grid-column: 1/-1;
-    padding-top: 0;
-    min-height: 3em;
+    min-height: 4.65em;
   }
 }
 @media (max-width: 960px) {
@@ -427,5 +424,193 @@
   }
   .training h3 + span {
     order: -1;
+  }
+}
+
+/* Join an open point to every adjacent White stone. The board and the
+   five-by-five field of buttons share the same coordinate system. */
+.liberties {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--burnish);
+}
+.liberties path {
+  stroke: currentColor;
+  stroke-width: 6;
+  fill: none;
+}
+.liberties .silk {
+  stroke: var(--beacon);
+  stroke-width: 11;
+}
+.liberty {
+  fill: var(--beacon);
+  stroke: currentColor;
+  stroke-width: 6;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.puzzle [data-go-reset] {
+  margin-left: auto;
+}
+.go-actions button:hover:not(:disabled) {
+  color: var(--accent);
+}
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  min-width: 0;
+}
+.moves button {
+  border-bottom: var(--ring) solid transparent;
+  padding-inline: var(--s1);
+}
+.moves button[aria-pressed='true'] {
+  border-color: currentColor;
+}
+.moves button:not(:first-child)::before {
+  content: '';
+  width: var(--s4);
+  height: var(--s4);
+  border-radius: var(--circle);
+  box-shadow: 0 var(--hair) var(--ring) var(--pen);
+}
+.moves .dark-move::before,
+.taken.dark-move {
+  background: var(--slate);
+}
+.moves .light-move::before,
+.taken.light-move {
+  background: var(--shell);
+}
+.goban .taken {
+  position: absolute;
+  inset: 6.5%;
+  border-radius: var(--circle);
+  box-shadow: var(--stone-shadow);
+  pointer-events: none;
+  animation: collect var(--sweep) var(--ease) both;
+}
+.go-tools .captured {
+  color: var(--accent);
+}
+@keyframes collect {
+  0% {
+    transform: none;
+  }
+  26% {
+    transform: translateY(-10%) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(35%, -45%) scale(0.56);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .liberty {
+    animation: mark-opening var(--sweep) var(--ease);
+  }
+  @keyframes mark-opening {
+    from {
+      opacity: 0;
+      transform: scale(0.58);
+    }
+    60% {
+      transform: scale(1.12);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 419px) {
+  .moves {
+    gap: var(--s1);
+  }
+  .puzzle .moves button {
+    padding-inline: var(--hair);
+    gap: var(--s1);
+  }
+  .go-actions {
+    gap: var(--s3);
+  }
+}
+@media (max-width: 349px) {
+  .go-actions {
+    gap: var(--s1);
+  }
+  .moves {
+    gap: 0;
+  }
+  .go-actions button[data-go-reset] .icon {
+    display: none;
+  }
+}
+
+.biography .incipit {
+  display: block;
+  color: var(--print);
+  margin-top: var(--s6);
+  max-width: var(--wide);
+}
+.incipit > span,
+.incipit > span span {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--accent);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.incipit > span {
+  justify-content: space-between;
+}
+.incipit em {
+  font: italic 480 var(--title)/var(--printed) var(--book);
+  color: var(--ink);
+  letter-spacing: var(--book-heading);
+}
+.incipit em:lang(zh-Hant) {
+  font-style: normal;
+  letter-spacing: var(--caps);
+}
+.incipit > svg {
+  width: 100%;
+  margin-top: var(--s1);
+  display: block;
+}
+.biography .incipit:is(:hover, :focus-visible) :is(em, [data-head]) {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .incipit > svg > g:nth-last-child(-n + 4) {
+    transition: color var(--sweep);
+  }
+  .biography .incipit:is(:hover, :focus-visible) [data-head] {
+    stroke: var(--accent);
+    transition: color var(--smooth);
+  }
+  .biography .incipit:is(:hover, :focus-visible) g:nth-last-child(3) > [data-head] {
+    transition-delay: var(--quick);
+  }
+  .biography .incipit:is(:hover, :focus-visible) g:nth-last-child(2) > [data-head] {
+    transition-delay: var(--smooth);
+  }
+  .biography .incipit:is(:hover, :focus-visible) g:last-child > [data-head] {
+    transition-delay: var(--sweep);
+  }
+}
+@media (max-width: 365px) {
+  .incipit em {
+    font-size: var(--lead);
+  }
+  .incipit > span span {
+    gap: var(--s1);
   }
 }

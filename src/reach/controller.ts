@@ -1,6 +1,9 @@
 import { switchLang } from '../html'
 import type { Lang } from '../../content/profile'
-import { inspect, move, stopAt, sample, zone, half, type Placement } from './geometry'
+import { inspect, move, stopAt, sample, zone, half, placementFrom, type Placement } from './geometry'
+import { demoLink } from '../browser/demo-link'
+import { fillTrack } from '../browser/slider'
+import { trackSketch } from './sweep'
 import type { inspectionView } from './scene'
 
 export function startBench(el: HTMLElement, l: Lang) {
@@ -23,7 +26,9 @@ export function startBench(el: HTMLElement, l: Lang) {
   ]
   find('[data-corners]').innerHTML = corners.map(() => '<circle r="1.2"/>').join('')
   const dots = el.querySelectorAll('[data-corners] circle')
-  let place = { ...sample },
+  const code = new URLSearchParams(location.search).get('block')
+  const restored = code === null ? undefined : placementFrom(code)
+  let place = restored ?? { ...sample },
     tilt = 0
   let trial = 0,
     turn = 0
@@ -64,9 +69,14 @@ export function startBench(el: HTMLElement, l: Lang) {
     const endY = horizontal ? py : zone * Math.sign(py)
     find('[data-hint]').setAttribute('d', `M${px} ${project(py)}L${endX} ${project(endY)}`)
   }
+  const sketch = trackSketch(l, (angle) => {
+    cancel()
+    update({ ...place, angle })
+  })
   function update(next: Placement) {
     place = next
     paint()
+    sketch(place.angle)
     const { margin, inside } = inspect(place)
     const gap = Math.abs(margin)
     const distance = gap < 1e-9 ? '0' : gap < 0.05 ? '<0.1' : String(Number(gap.toFixed(1)))
@@ -83,6 +93,7 @@ export function startBench(el: HTMLElement, l: Lang) {
     inputs.forEach((input, i) => {
       const v = place[input.dataset.axis as keyof Placement]
       input.value = String(v)
+      fillTrack(input)
       values[i].value = (v > 0 ? '+' : '') + v + (i === 2 ? '°' : ' mm')
       input.setAttribute('aria-valuetext', values[i].value)
     })
@@ -97,7 +108,7 @@ export function startBench(el: HTMLElement, l: Lang) {
       '保持目前角度，沿中線從右往左移動，每步 1 mm。',
     )
   }
-  function compare(i: number) {
+  function compare(i: number, immediate = false) {
     cancel()
     const { angle } = place
     const goal = stopAt(angle, i)
@@ -106,7 +117,7 @@ export function startBench(el: HTMLElement, l: Lang) {
     b.classList.add('current')
     find('.verdict').setAttribute('aria-busy', 'true')
     function tick(now: number) {
-      const f = motion.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 1450))
+      const f = immediate || motion.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 1450))
       const x = Math.round(goal + (74 - goal) * (1 - f) ** 2)
       update({ angle, x, y: 0 })
       if (f < 1 && x > goal) trial = requestAnimationFrame(tick)
@@ -220,10 +231,14 @@ export function startBench(el: HTMLElement, l: Lang) {
           flat()
         })
     },
-    { rootMargin: '280px' },
+    { rootMargin: '96px' },
   )
   observer.observe(svg)
   for (const node of el.querySelectorAll<HTMLElement>('[inert]')) node.inert = false
-  cancel()
-  update(place)
+  demoLink(l, () => '?block=' + [place.x, place.y, place.angle].join(','), code !== null && !restored)
+  if (code === 'center' || code === 'corners') compare(code === 'center' ? 0 : 1, true)
+  else {
+    cancel()
+    update(place)
+  }
 }

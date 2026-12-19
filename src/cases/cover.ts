@@ -1,4 +1,5 @@
 import { coverDrawing } from '../prints'
+import { illustration, cue } from './posters'
 import { work, type Project } from '../../content/projects'
 import type { Lang } from '../../content/profile'
 import { icon, root, switchLang, url } from '../html'
@@ -17,9 +18,9 @@ export function cover(l: Lang, p: Project) {
   const [go, read] = p.demo ? actions[p.demo] : ['', t('Read the story', '看設計過程')]
   const film = p.demo === 'line'
   return `<div class="cover cover-${p.demo ?? 'story'}">
-  <div class="cover-art" style="view-transition-name:art-${p.slug}">${coverDrawing(p)}<img alt="" src="/images/${p.art}.webp" width="1774" height="887" fetchpriority="high"></div>
+  <div class="cover-art" style="view-transition-name:art-${p.slug}">${coverDrawing(p)}<img alt="" src="/images/${p.art}.webp" width="1774" height="887" fetchpriority="high">${illustration(p.demo)}</div>
   <div class="wrap cover-copy">
-    ${back(l)}
+    ${back(l)}${cue(l, p.demo)}
     <header class="opening">
      <div class="front-title">
       ${

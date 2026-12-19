@@ -123,6 +123,7 @@ export function gallery(stage: HTMLElement) {
       }
       if (syllable !== event.index) {
         syllable = event.index
+        link.search = '?tone=' + (syllable + 1)
         words.forEach((word, i) => word.classList.toggle('current', i === syllable))
         status.className = 'sr'
         status.textContent = tones[syllable].pinyin

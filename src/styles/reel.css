@@ -157,7 +157,7 @@
   outline: var(--ring) solid var(--active);
   opacity: 1;
 }
-@media (max-width: 940px) {
+@media (min-width: 761px) and (max-width: 940px) {
   .view-toggle button {
     padding: 0;
   }
@@ -183,7 +183,23 @@
     display: none;
   }
 }
+@media (max-width: 535px) {
+  .view-toggle .icon {
+    display: none;
+  }
+  .view-toggle button {
+    padding-inline: var(--s2);
+  }
+}
+@media (max-width: 413px) {
+  .run-reel > span:last-child {
+    display: none;
+  }
+}
 @media (max-width: 385px) {
+  .work-tools .view-toggle button {
+    padding-inline: var(--s1);
+  }
   .frames {
     height: var(--s7);
     width: 4.25rem;

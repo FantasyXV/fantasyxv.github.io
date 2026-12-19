@@ -89,12 +89,12 @@
   transition: opacity var(--smooth);
 }
 .carriage {
-  transform: translate(-211px, -14px);
+  transform: rotate(-4deg);
 }
-.panorama:has([data-studio='voice']:is(:hover, :focus-visible)) .tune,
+.hero:has(:is([data-studio='voice'], [data-cue='voice']):is(:hover, :focus-visible)) .tune,
 .panorama:has([data-studio='town']:is(:hover, :focus-visible)) .windowsill,
-.panorama:has([data-studio='factory']:is(:hover, :focus-visible)) .design-trace,
-.panorama:has([data-studio='robot']:is(:hover, :focus-visible)) .trace-arm,
+.hero:has(:is([data-studio='factory'], [data-cue='factory']):is(:hover, :focus-visible)) .design-trace,
+.hero:has(:is([data-studio='robot'], [data-cue='robot']):is(:hover, :focus-visible)) .trace-arm,
 .panorama:has(.board-pin:is(:hover, :focus-visible)) .next-stone,
 .panorama:has(.piano-pin:is(:hover, :focus-visible)) .nocturne {
   opacity: 1;
@@ -109,7 +109,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* Complete the opening pass in under five seconds. No idle loop. */
   .carriage {
-    animation: arrive 4050ms 260ms cubic-bezier(0.12, 0.26, 0.45, 1) forwards;
+    animation: arrive var(--travel) var(--gate-time) var(--rail-ease) both;
   }
   .tower {
     animation: beacon var(--pulse) ease-in-out 2;
@@ -120,8 +120,10 @@
   .audio-head {
     animation: preview-audio 3170ms var(--smooth) ease-in-out;
   }
-  .panorama:has([data-studio='voice']:is(:hover, :focus-visible)) .tune path[pathLength],
-  .panorama:has([data-studio='factory']:is(:hover, :focus-visible)) .design-trace > path[pathLength] {
+  .hero:has(:is([data-studio='voice'], [data-cue='voice']):is(:hover, :focus-visible)) .tune path[pathLength],
+  .hero:has(:is([data-studio='factory'], [data-cue='factory']):is(:hover, :focus-visible))
+    .design-trace
+    > path[pathLength] {
     stroke-dasharray: 1;
     animation: ink-in var(--fade) var(--attack, 0ms) var(--ease) backwards;
   }
@@ -138,10 +140,10 @@
     transform-origin: 0 0;
     animation: answer var(--sweep) var(--ease);
   }
-  .panorama:has([data-studio='factory']:is(:hover, :focus-visible)) .paper-carton {
+  .hero:has(:is([data-studio='factory'], [data-cue='factory']):is(:hover, :focus-visible)) .paper-carton {
     animation: transfer 1750ms var(--smooth) ease forwards;
   }
-  .panorama:has([data-studio='robot']:is(:hover, :focus-visible)) .trace-tool {
+  .hero:has(:is([data-studio='robot'], [data-cue='robot']):is(:hover, :focus-visible)) .trace-tool {
     offset-path: path('M1008 368C1031 310 1104 327 1104 386');
     animation: trace-tool 1320ms ease forwards;
   }

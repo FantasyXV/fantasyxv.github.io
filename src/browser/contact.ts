@@ -1,8 +1,19 @@
 import type { switchLang } from '../html'
+import { sceneLink } from './scene-link'
 
 export function contact(t: ReturnType<typeof switchLang>) {
   document.querySelector<HTMLElement>('.concert-link')!.hidden = false
   const footer = document.querySelector('footer')!
+  const card = document.querySelector<HTMLDialogElement>('.name-card')!
+  const launch = footer.querySelector<HTMLAnchorElement>('.card-launch')!
+  const show = sceneLink(card, ['#card'], () => card.showModal(), '#contact', '.card-launch')
+  launch.href = '#card'
+  launch.setAttribute('aria-haspopup', 'dialog')
+  launch.onclick = (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    show('#card')
+  }
   const clock = footer.querySelector<HTMLTimeElement>('[data-taipei]')!
   const hands = clock.querySelectorAll('path')
   const label = clock.querySelector('span')!

@@ -72,6 +72,13 @@ export type Run = {
   block: { at: number; id: number; station: number } | null
 }
 
+export function changedLine(run: Run, reference: Run) {
+  return (
+    run.line.feed !== reference.line.feed ||
+    JSON.stringify(run.line.stations) !== JSON.stringify(reference.line.stations)
+  )
+}
+
 export function schedule(line: Line): Run {
   const steps = line.stations.flatMap(({ kind, sections = 1, value }, station) => {
     if (kind === 'buffer' && !value) return []

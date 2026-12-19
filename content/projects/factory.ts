@@ -5,10 +5,14 @@ export const factory: Project = {
   art: 'factory-floor',
   demo: 'line',
   preview: {
-    field: bi('Manufacturing simulation', '製造模擬'),
+    field: bi('Manufacturing · Simulation & scheduling', '智慧製造 · 模擬與排程'),
     intro: bi(
-      'The belt stops eight seconds in. What’s holding up part U5? Change the mill speed and run the batch again.',
-      '輸送帶跑了八秒就停了。零件 U5 在等什麼？試著調整銑床的加工時間，讓整批零件再跑一次。',
+      'I built a simulator that lets you rewind a shift and follow any part. Find U5 when the belt stops at eight seconds. What changes with a faster mill?',
+      '我開發的工廠模擬器能倒帶重播整個班次，追蹤任一零件。輸送帶在第八秒停下來了。找到 U5，看看換一台快一點的銑床會有什麼不同。',
+    ),
+    highlight: bi(
+      'In my simulated shift, an earlier delivery lifted the forecast for on-time completions from 52 to 66 of 72 orders.',
+      '在我模擬的班次中，提早到料讓 72 張工單中的預估準時完工數由 52 張增至 66 張。',
     ),
     action: bi('Edit the line', '開啟產線編輯器'),
   },

@@ -6,6 +6,14 @@ export const half = 14,
   height = 132
 export type Placement = { x: number; y: number; angle: number }
 export const sample: Placement = { x: 18, y: -3, angle: 0 }
+export function placementFrom(code: string): Placement | undefined {
+  if (code === 'center' || code === 'corners')
+    return { x: stopAt(0, code === 'center' ? 0 : 1), y: 0, angle: 0 }
+  if (!/^-?\d{1,2},-?\d{1,2},-?\d{1,2}$/.test(code)) return
+  const [x, y, angle] = code.split(',').map(Number)
+  if (Math.abs(x) > 76 || Math.abs(y) > 38 || Math.abs(angle) > 45) return
+  return { x, y, angle }
+}
 export function radius(angle: number) {
   const a = (angle * Math.PI) / 180
   return half * (Math.abs(Math.cos(a)) + Math.abs(Math.sin(a)))

@@ -1,0 +1,569 @@
+/* The light pass mimics object-fit: cover and shares the painting's exact
+   crop. Both fields change focus together when the visitor listens. */
+.cover-art {
+  container-type: size;
+  --dial-han: 5.125rem;
+  --dial-word: 4.25rem;
+  --dial-gloss: 2.94rem;
+}
+.light-pass {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+@supports (width: 1cqh) {
+  .light-pass {
+    display: block;
+    top: var(--focus-y, 50%);
+    left: var(--focus-x, 50%);
+    transform: translate(calc(-1 * var(--focus-x, 50%)), calc(-1 * var(--focus-y, 50%)));
+    width: max(100cqw, 200cqh);
+    height: max(100cqh, 50cqw);
+    max-width: none;
+  }
+}
+.cover-art img.waiting-for-art + .light-pass {
+  display: none;
+}
+.cover .cue {
+  position: absolute;
+  top: var(--s4);
+  right: max(var(--gutter), (100% - var(--page)) / 2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  font-size: var(--sm);
+  line-height: var(--snug);
+  font-weight: var(--bold);
+  min-height: var(--hit);
+  padding-inline: var(--s3) var(--s4);
+  background: var(--glass);
+  color: var(--lit);
+  border: var(--hair) solid var(--frost);
+  border-radius: var(--pill);
+}
+.cue-icon,
+.cue-stop {
+  display: grid;
+  place-items: center;
+}
+.cue .icon {
+  width: var(--symbol);
+  height: var(--symbol);
+  color: var(--lamp);
+}
+.cue .cue-stop,
+.playing-scene .cue-icon {
+  display: none;
+}
+.playing-scene .cue-stop {
+  display: grid;
+}
+.playing-scene .cue,
+.cover .cue:not(:disabled):hover {
+  color: var(--lamp);
+  border-color: currentColor;
+  background: var(--scrim);
+}
+@media (max-width: 760px) {
+  .cover .cue {
+    top: var(--s2);
+    gap: var(--s2);
+  }
+}
+@media (max-width: 365px) {
+  .cover .cue {
+    padding-inline: var(--s2);
+    font-size: var(--xs);
+    gap: var(--s1);
+  }
+  .cue .icon {
+    width: var(--s4);
+    height: var(--s4);
+  }
+}
+
+.cover-tones.playing-scene .cover-art {
+  --focus-x: 81.5%;
+}
+.cover-tones .cue:lang(en) {
+  min-width: var(--s14);
+}
+.cover-tones .cue:lang(zh-Hant) {
+  min-width: var(--s12);
+}
+.cover-tones .cover-art {
+  --open-sky: 0.82;
+}
+.cover-tones .cover-art:after {
+  background:
+    radial-gradient(
+      ellipse var(--cover-dim) at max(var(--gutter), (100% - var(--page)) / 2) calc(var(--bar) + var(--s7)),
+      var(--glass) 10%,
+      transparent 75%
+    ),
+    linear-gradient(
+      to bottom,
+      var(--dusk),
+      var(--glass) var(--bar),
+      transparent calc(var(--bar) + var(--s9))
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(var(--bar) + var(--poster-height) * var(--open-sky)),
+      var(--print-veil) calc(var(--bar) + var(--poster-height)),
+      var(--tint) 79%,
+      var(--paper) 99%
+    );
+}
+.oscilloscope {
+  opacity: 0;
+}
+.playing-scene .oscilloscope {
+  opacity: 1;
+}
+.peaks ellipse {
+  opacity: 0;
+}
+.dial-words {
+  font: var(--bold) var(--dial-word) var(--text);
+  letter-spacing: var(--gentle);
+}
+.dial-words [data-character] {
+  font: var(--bold) var(--dial-han) var(--book);
+}
+.dial-words [data-gloss] {
+  font-size: var(--dial-gloss);
+}
+[data-syllable] {
+  opacity: 0.22;
+}
+[data-syllable].speaking {
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .cover .cover-art {
+    --cover-dim: 11rem 3.6rem;
+    --cover-top: linear-gradient(to bottom, var(--dusk), var(--tint) 13%, transparent 27%);
+  }
+  .cover-tones .cover-art {
+    --open-sky: 0.7;
+    --dial-han: 4.625rem;
+    --dial-word: 3.88rem;
+  }
+  .cover-tones .dial-words {
+    transform: translateY(7px);
+  }
+  .cover-tones [data-syllable] {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .cover-tones .cue:lang(en) {
+    min-width: 8.7rem;
+  }
+}
+@media (max-width: 365px) {
+  .cover-tones .cue:lang(en) {
+    min-width: 8rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover-tones .cover-art img {
+    transition: object-position var(--smooth) var(--ease);
+  }
+  .cover-tones .light-pass {
+    transition:
+      transform var(--smooth) var(--ease),
+      left var(--smooth) var(--ease);
+  }
+  .peaks ellipse {
+    animation: listen-through var(--twilight) ease-out 1 both;
+  }
+  .peaks ellipse:nth-child(2) {
+    animation-delay: var(--sweep);
+  }
+  .peaks ellipse:nth-child(3) {
+    animation-delay: var(--fade);
+  }
+  .peaks ellipse:nth-child(4) {
+    animation-delay: var(--twilight);
+  }
+  @keyframes listen-through {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    27% {
+      opacity: 0.92;
+    }
+  }
+  .oscilloscope {
+    transition: opacity var(--smooth);
+  }
+}
+
+/* Brief illustrated sequences. The active layer is non-interactive and
+   clears itself after a single pass. */
+.cover-art {
+  --running-time: 4.65s;
+  --ruler-type: 2.52rem;
+}
+.light-pass [data-run] {
+  display: none;
+}
+.playing-scene .light-pass [data-run] {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playing-scene [data-run] {
+    animation: unroll var(--running-time) both;
+  }
+  @keyframes unroll {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    7%,
+    91% {
+      opacity: 1;
+    }
+  }
+}
+.cover-plan .cover-art {
+  --open-sky: 0.76;
+}
+.cover-plan .cue {
+  min-width: 8.75rem;
+}
+.cover-plan .cue:lang(zh-Hant) {
+  min-width: 8rem;
+}
+.cad-callout {
+  color: var(--beacon);
+  font: var(--bold) var(--ruler-type) var(--text);
+  letter-spacing: var(--gentle);
+}
+.cad-cart {
+  transform: matrix(0.61, -0.067, 0.107, 0.55, 960, 322);
+}
+.centre-line {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .centre-line {
+    animation: mark-track 3.45s 1 both;
+  }
+  .centre-line use:first-child {
+    stroke-dasharray: 1;
+    animation: trace-track var(--twilight) var(--ease) both;
+  }
+  @keyframes mark-track {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    18%,
+    64% {
+      opacity: 0.83;
+    }
+  }
+  @keyframes trace-track {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .playing-scene .centre-line {
+    visibility: hidden;
+  }
+  .playing-scene .cad-cart {
+    animation: travel-lane var(--running-time) cubic-bezier(0.25, 0.15, 0.3, 1) both;
+  }
+  .playing-scene .cad-callout {
+    animation: dimension-line var(--running-time) both;
+  }
+  @keyframes travel-lane {
+    0% {
+      transform: matrix(0.692, -0.077, 0.121, 0.631, 1018, 620);
+    }
+    59%,
+    100% {
+      transform: matrix(0.61, -0.067, 0.107, 0.55, 960, 322);
+    }
+  }
+  @keyframes dimension-line {
+    0%,
+    43% {
+      opacity: 0;
+    }
+    61%,
+    100% {
+      opacity: 1;
+    }
+  }
+}
+
+/* The first instrument reads the current editor trace, including buffer
+   time. Amber sectors are waits, cyan sectors show transport and work. */
+.cover-line .cover-art {
+  --open-sky: 0.78;
+  --trace-number: 2.95rem;
+  --trace-label: 2.17rem;
+  --queue-time: 3.35s;
+}
+.cover-line .cue {
+  min-width: 8.5rem;
+}
+.cover-line.playing-scene .cover-art {
+  --focus-x: 78%;
+}
+.inspection-lights {
+  opacity: 0;
+}
+.inspection-watch {
+  color: var(--line);
+  font: var(--bold) var(--trace-label) var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--gentle);
+}
+.inspection-watch text {
+  fill: currentColor;
+}
+.clock-idle {
+  color: var(--locate);
+}
+.clock-live {
+  color: var(--line);
+}
+.inspection-watch [data-watch-part] {
+  font-size: var(--trace-number);
+  color: var(--lit);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover-line .cover-art img {
+    transition: object-position var(--smooth) var(--ease);
+  }
+  .cover-line .light-pass {
+    transition:
+      transform var(--smooth) var(--ease),
+      left var(--smooth) var(--ease);
+  }
+  .inspection-lights {
+    opacity: 1;
+  }
+  .near-light,
+  .far-light {
+    animation: signal-lamp 1.95s ease-in-out both var(--smooth);
+  }
+  .near-light {
+    animation-delay: var(--twilight);
+  }
+  @keyframes signal-lamp {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    38% {
+      opacity: 0.82;
+    }
+    49% {
+      opacity: 0.51;
+    }
+    62% {
+      opacity: 0.96;
+    }
+  }
+  .playing-scene :is(.near-light, .far-light) {
+    animation-play-state: paused;
+  }
+  .playing-scene .inspection-lights {
+    visibility: hidden;
+  }
+  .playing-scene .sweep-hand {
+    animation: time-part var(--queue-time) linear both var(--sweep);
+  }
+  .playing-scene .tray-edge {
+    stroke-dasharray: 1;
+    animation: trace-track var(--twilight) var(--ease) both;
+  }
+  .playing-scene .ray {
+    animation: check-tray var(--twilight) ease-in-out 3 both;
+  }
+  @keyframes time-part {
+    from {
+      transform: rotate(0);
+    }
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes check-tray {
+    0%,
+    100% {
+      opacity: 0.28;
+    }
+    50% {
+      transform: translateY(25px);
+      opacity: 1;
+    }
+  }
+}
+
+.cover-memory .cover-art {
+  --open-sky: 0.78;
+  --running-time: 5.86s;
+  --vow-size: 3.43rem;
+}
+.cover-memory .cue {
+  min-width: 9.9rem;
+}
+.cover-memory .cue:lang(zh-Hant) {
+  min-width: 7rem;
+}
+.cover-memory.playing-scene .cover-art {
+  --focus-x: 67.5%;
+}
+.vow {
+  font: var(--bold) var(--vow-size) var(--book);
+  fill: var(--burnish);
+}
+.windows circle,
+.petal {
+  opacity: 0;
+}
+.playing-scene .windows circle {
+  opacity: 0.31;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover-memory .cover-art img {
+    transition: object-position var(--sweep) var(--ease);
+  }
+  .cover-memory .light-pass {
+    transition:
+      transform var(--sweep) var(--ease),
+      left var(--sweep) var(--ease);
+  }
+  .windows circle {
+    animation: lamplighter 2.5s ease-in-out calc(var(--lamp-order) * 89ms) both;
+  }
+  .garden .petal {
+    animation: rosy-leaf 3.2s linear calc(var(--drop) * 130ms) both;
+  }
+  .playing-scene .windows circle {
+    animation: lamplighter 3.8s ease-in-out calc(var(--lamp-order) * 101ms) both;
+  }
+  .playing-scene .garden .petal {
+    animation: rosy-leaf 4.29s linear calc(var(--drop) * 130ms) both;
+  }
+  .near-lantern {
+    animation: lantern-rise var(--running-time) linear both;
+  }
+  .far-lantern {
+    animation: distant-light 5.24s linear var(--release) both;
+  }
+  @keyframes lamplighter {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    31% {
+      opacity: 0.84;
+    }
+    49% {
+      opacity: 0.4;
+    }
+    63% {
+      opacity: 0.68;
+    }
+  }
+  @keyframes rosy-leaf {
+    0% {
+      opacity: 0;
+      transform: translate(-42px, 0px) rotate(40deg);
+    }
+    16% {
+      opacity: 1;
+      transform: translate(33px, 23px) rotate(117deg) scaleX(0.35);
+    }
+    31% {
+      transform: translate(69px, 69px) rotate(152deg) scaleX(0.9);
+    }
+    54% {
+      opacity: 0.91;
+      transform: translate(45px, 151px) rotate(205deg) scaleX(-0.76);
+    }
+    72% {
+      opacity: 0.85;
+      transform: translate(98px, 211px) rotate(280deg) scaleX(-0.1);
+    }
+    91% {
+      opacity: 0.7;
+      transform: translate(183px, 254px) rotate(390deg) scaleX(0.77);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(209px, 308px) rotate(440deg);
+    }
+  }
+  @keyframes lantern-rise {
+    0% {
+      opacity: 0;
+      transform: translate(76px, 242px) rotate(9deg) scale(0.72);
+    }
+    13% {
+      opacity: 1;
+      transform: translate(36px, 139px) rotate(-6deg) scale(0.94);
+    }
+    30% {
+      transform: translate(-4px, 40px) rotate(-4deg) scale(1.05);
+    }
+    47% {
+      transform: translate(-18px, -6px) rotate(2deg) scale(1.06);
+    }
+    61% {
+      transform: translate(-17px, -39px) rotate(4deg);
+    }
+    73% {
+      transform: translate(-29px, -78px) rotate(-2deg) scale(0.91);
+    }
+    88% {
+      opacity: 1;
+      transform: translate(-66px, -183px) rotate(-6deg) scale(0.76);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-85px, -356px) rotate(1deg) scale(0.55);
+    }
+  }
+  @keyframes distant-light {
+    0% {
+      opacity: 0;
+      transform: translate(calc(34px * var(--breeze)), 186px) rotate(-10deg) scale(0.49);
+    }
+    21% {
+      opacity: 0.85;
+      transform: translate(calc(-6px * var(--breeze)), 65px) rotate(5deg) scale(0.95);
+    }
+    53% {
+      opacity: 0.94;
+      transform: translate(calc(-35px * var(--breeze)), -39px) rotate(-7deg);
+    }
+    83% {
+      opacity: 0.85;
+      transform: translate(calc(-69px * var(--breeze)), -120px) rotate(4deg) scale(0.89);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-91px * var(--breeze)), -220px) rotate(-3deg) scale(0.75);
+    }
+  }
+}
+@media (max-width: 365px) {
+  .cover-memory .cue {
+    min-width: 8.21rem;
+  }
+}

@@ -331,13 +331,6 @@
   white-space: nowrap;
   font-weight: var(--bold);
 }
-.draft-request input {
-  width: 100%;
-  accent-color: var(--accent);
-  height: var(--hit);
-  margin: 0;
-  cursor: ew-resize;
-}
 .draft-side p {
   font-size: var(--sm);
   color: var(--ink-2);

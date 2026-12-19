@@ -23,22 +23,11 @@
   pointer-events: none;
   overflow: hidden;
 }
-.underprint {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  pointer-events: none;
-}
-img.waiting-for-art {
-  opacity: 0;
-}
 .cover-art img {
   height: 100%;
   width: 100%;
   object-fit: cover;
-  object-position: var(--focus, center);
+  object-position: var(--focus-x, 50%) var(--focus-y, 50%);
 }
 .cover-art:after {
   content: '';
@@ -53,7 +42,7 @@ img.waiting-for-art {
     var(--cover-top),
     linear-gradient(
       to bottom,
-      transparent calc(var(--bar) + var(--poster-height) * 0.52),
+      transparent calc(var(--bar) + var(--poster-height) * var(--open-sky, 0.52)),
       var(--print-veil) calc(var(--bar) + var(--poster-height)),
       var(--tint) 80%,
       var(--paper) 99%
@@ -77,16 +66,18 @@ img.waiting-for-art {
   padding-top: var(--poster-height);
 }
 .cover-tones .cover-art {
-  --focus: 30% 50%;
+  --focus-x: 30%;
 }
 .cover-plan .cover-art {
-  --focus: 50% 62%;
+  --focus-y: 62%;
 }
 .cover-line .cover-art {
-  --focus: 54% 52%;
+  --focus-x: 54%;
+  --focus-y: 52%;
 }
 .cover-memory .cover-art {
-  --focus: 40% 45%;
+  --focus-x: 40%;
+  --focus-y: 45%;
 }
 .opening h1 {
   font-size: var(--poster-title);

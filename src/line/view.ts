@@ -229,7 +229,7 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
       observer.disconnect()
       if (showModel && !matchMedia('(prefers-reduced-data: reduce)').matches) void load()
     },
-    { rootMargin: '380px' },
+    { rootMargin: '40px' },
   )
   observer.observe(stage)
   view()

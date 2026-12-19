@@ -8,6 +8,18 @@ function neighbors(i: number) {
   return [i - 5, i + 5, i % 5 ? i - 1 : -1, i % 5 < 4 ? i + 1 : -1].filter((j) => j >= 0 && j < 25)
 }
 
+// A single open point can belong to several strings. Keep the connections
+// so the board can show why the move in the centre takes all four stones.
+export function whiteLiberties(board: string) {
+  const points = new Map<number, number[]>()
+  for (let i = 0; i < board.length; i++) {
+    if (board[i] !== '.') continue
+    const connected = neighbors(i).filter((j) => board[j] === 'W')
+    if (connected.length) points.set(i, connected)
+  }
+  return points
+}
+
 export function group(board: string, origin: number) {
   const chain = new Set([origin])
   const liberties = new Set<number>()

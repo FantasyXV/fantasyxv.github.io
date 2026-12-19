@@ -177,3 +177,173 @@ dialog::backdrop {
     padding-block: var(--s1);
   }
 }
+
+/* A second optical view uses the original photograph at a larger scale. */
+.album-book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+.exhibit-note {
+  display: none;
+}
+.lightbox [data-detail] {
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  color: var(--lamp);
+  min-width: var(--s11);
+  padding-inline: var(--s3);
+  border-radius: var(--pill);
+  white-space: nowrap;
+}
+.lightbox [data-detail][aria-pressed='true'] {
+  background: var(--raised);
+}
+@media (min-width: 920px) and (min-height: 580px) {
+  .lightbox:has(.exhibit-note:not([hidden])) {
+    --viewer: clamp(17rem, 29vw, 25rem);
+    --optic: min(21vw, 34dvh, 20rem);
+    --brass: linear-gradient(
+      138deg,
+      var(--copper),
+      var(--lamp) 18%,
+      var(--ticket-print) 50%,
+      var(--ticket-paper) 79%,
+      var(--ticket-print)
+    );
+    --scope-shadow: 0 var(--s3) var(--s7) var(--midnight);
+    --surface-blur: radial-gradient(circle at 65% 45%, var(--surface), var(--dusk) 69%);
+    background: var(--surface-blur);
+  }
+  .album-book:has(.exhibit-note:not([hidden])) {
+    width: min(100%, 80dvh + var(--viewer) + var(--s11));
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr) var(--viewer);
+    gap: var(--s8);
+  }
+  .exhibit-note {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .exhibit-note .glass {
+    width: var(--optic);
+    aspect-ratio: 1;
+    border-radius: var(--circle);
+    position: relative;
+    background: var(--midnight);
+    box-shadow: var(--scope-shadow);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .glass:after {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--circle);
+    content: '';
+    background: var(--brass);
+    padding: var(--s1);
+    mask:
+      linear-gradient(var(--paper) 0 0) content-box,
+      linear-gradient(var(--paper) 0 0);
+    mask-composite: exclude;
+  }
+  .glass-sample {
+    transform-origin: 0 0;
+    background-size: 100% 100%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+  }
+  .exhibit-note strong {
+    margin-block: var(--s7) var(--s3);
+    font-size: var(--subhead);
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .exhibit-note .out {
+    font-size: var(--sm);
+    font-weight: var(--medium);
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    color: var(--lamp);
+    min-height: var(--hit);
+  }
+  .exhibit-note .out:is(:hover, :focus-visible) {
+    color: var(--ink);
+  }
+}
+@media (max-width: 380px) {
+  .lightbox [data-detail] {
+    min-width: var(--hit);
+    font-size: var(--xs);
+    padding-inline: var(--s2);
+  }
+  .view-tools {
+    font-size: var(--sm);
+  }
+}
+
+/* The homepage and project covers use the same medal, placeholder art and close control. */
+.medal-crop {
+  width: var(--medallion);
+  height: var(--medallion);
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--circle);
+  transition: transform var(--smooth) var(--ease);
+}
+.medal-crop img {
+  width: 100%;
+}
+.underprint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+img.waiting-for-art {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: appear var(--smooth) var(--ease);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s3));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dismiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  z-index: 2;
+  right: var(--s4);
+  top: var(--s4);
+  width: var(--hit);
+  height: var(--hit);
+  border: var(--halo);
+  border-radius: var(--circle);
+  background: var(--scrim);
+}
+@media (max-width: 760px) {
+  .dismiss {
+    top: var(--s2);
+    right: var(--s2);
+  }
+}

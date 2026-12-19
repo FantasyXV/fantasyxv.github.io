@@ -1,4 +1,5 @@
 import { simulate } from '../models'
+import { fillTrack } from './slider'
 import { switchLang } from '../html'
 import type { Lang } from '../../content/profile'
 export function attachDemo(el: HTMLElement, l: Lang) {
@@ -10,6 +11,7 @@ export function attachDemo(el: HTMLElement, l: Lang) {
   const rows = el.querySelectorAll('[data-timeline]')
   const update = () => {
     const { spans, completed } = simulate(range.valueAsNumber, check.checked)
+    fillTrack(range)
     status.textContent = range.value + t(' s', ' 秒')
     rows.forEach((row, i) => {
       row.innerHTML =
@@ -73,8 +75,13 @@ export function connectFilm(film: HTMLElement) {
       if (rect.top < 0 || rect.bottom > window.innerHeight) video.scrollIntoView({ block: 'center' })
     }
   }
-  document.querySelector<HTMLAnchorElement>('a.read-on[href="#film"]')!.onclick = (event) => {
-    if (!event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) watch(0)
+  for (const replay of document.querySelectorAll<HTMLAnchorElement>(
+    'a.read-on[href="#film"], a[data-replay-at]',
+  )) {
+    replay.onclick = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+      watch(Number(replay.dataset.replayAt ?? 0))
+    }
   }
   sync()
   if (video.error) message.hidden = false

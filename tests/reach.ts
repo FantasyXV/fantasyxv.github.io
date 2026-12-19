@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { inspect, move, stopAt, sample } from '../src/reach/geometry'
+import { readFileSync } from 'node:fs'
 
 assert.equal(inspect(sample).margin, -4)
 assert.deepEqual(move(500, -100, 25), { x: 76, y: -38, angle: 25 })
@@ -7,6 +8,8 @@ assert.equal(stopAt(0, 0), 28)
 assert.equal(stopAt(0, 1), 14)
 assert.equal(stopAt(45, 1), 8)
 let total = 0
+const measurements = readFileSync('dist/documents/stop-positions.csv', 'utf8').trim().split(/\r?\n/).slice(1)
+assert.equal(measurements.length, 91)
 for (let angle = -45; angle <= 45; angle++) {
   const a = (angle * Math.PI) / 180
   // Enumerating the four transformed corners checks the compact support
@@ -28,5 +31,7 @@ for (let angle = -45; angle <= 45; angle++) {
     assert.equal(inspect({ x, angle, y: 0 }).inside[i], true)
     assert.equal(inspect({ x: x + 1, angle, y: 0 }).inside[i], false)
   }
+  const end = stopAt(angle, 1)
+  assert.equal(measurements[angle + 45], [angle, 28, end, 28 - end].join(','))
 }
 console.log('Checked', total, 'rotated placements and the first accepted step of both stopping rules.')

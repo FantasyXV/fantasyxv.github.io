@@ -1,6 +1,12 @@
 import { profile, type Lang } from '../content/profile'
 
 const paths = {
+  locate: 'M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M12 2v5m0 10v5M2 12h5m10 0h5M12 12h.01',
+  stones: 'M6 3V8M3 12h6M6 16v5m8-9h7M17 3v9M12 6h9M3 6h6m8 9a3 3 0 1 1-.01 0M6 9a3 3 0 1 1-.01 0',
+  ticket: 'M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6zm13 1v2m0 3v2m0 3v2M7 10h4m-4 4h2',
+  mute: 'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6',
+  camera: 'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+  tram: 'M5 18V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11H5zm0-6h14M12 5v7M8 18l-3 4m11-4 3 4M8 15h.01M16 15h.01M9 2h6m-3 0v3',
   belt: 'M5 11h14a4 4 0 1 1 0 8H5a4 4 0 1 1 0-8Zm0 4h.1M12 15h.1M19 15h.1M7 11V4h9v7m-4-7v2',
   joint:
     'M3 21h11m-9 0v-3a4 4 0 1 1 8 0v3M6 14V7m4 7V9m1.5-4 6.3 3M10 8l6 3m2.5.5v1.8l-2.1 2.2v2.2m2.1-4.4 2.3 2.2v2.2M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 10a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0Z',
@@ -19,6 +25,9 @@ const paths = {
   down: 'M12 4v16m-7-7 7 7 7-7',
   external: 'M5 19 19 5M6 5h13v13',
   download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  print: 'M6 8V3h12v5M6 18H2V8h20v10h-4M6 14h12v7H6zM17 11h1',
+  qr: 'M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm9-12v6M3 12h3m3 0h3v3h3v-3h6M12 18h3v3h-3zm6-3h3v3m-3 0v3h3',
+  person: 'M3 21a7 7 0 0 1 14 0M10 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM19 6v6m-3-3h6',
   mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20',
   cap: 'm2 9 10-5 10 5-10 5L2 9m4 2.5V17q6 4 12 0v-5.5m4-2.5v6',
@@ -38,6 +47,8 @@ const paths = {
   grid: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
   list: 'M3 5h18M3 12h18M3 19h18',
   audio: 'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+  lantern:
+    'M5 4Q12 1 19 4L18 14 15 19H9L6 14ZM5 4Q12 7 19 4M6 14Q12 16 18 14M9 5 10 15 11 19M15 5 14 15 13 19M12 19v3',
   left: 'M19 12H5m6-6-6 6 6 6',
   redo: 'M20 11H10a5 5 0 0 0 0 10h3M14 5l6 6-6 6',
   turn: 'M20 10A8 8 0 1 0 18 18M20 4v6h-6',
@@ -66,7 +77,16 @@ export const url = (l: Lang, slug: string) =>
   root(l) + (slug === 'research' ? 'research/' : 'projects/' + slug + '/')
 export const socialImage = (l: Lang, slug = '') => '/images/social-' + l + (slug ? '-' + slug : '') + '.jpg'
 export const pdf = (l: Lang) => '/documents/Kuan-Ting-Lu-CV' + (l === 'zh' ? '-zh' : '') + '.pdf'
+export const contactPrint = (l: Lang) => '/documents/Kuan-Ting-Lu-card' + (l === 'zh' ? '-zh' : '') + '.jpg'
 export const switchLang = (l: Lang) => (en: string, zh: string) => (l === 'en' ? en : zh)
+export function studyLink(l: Lang, title: string) {
+  const t = switchLang(l)
+  return `<div class="study-link">
+    <button data-copy-demo hidden>${icon('link')}<span>${title}</span></button>
+    <input data-manual-link type="text" readonly hidden aria-label="${t('Copy this link', '請複製連結')}">
+    <span role="status" data-link-result></span>
+  </div>`
+}
 export const outside = (link: string, label: string) =>
   `<a class="out" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${label} ${icon('external')}</a>`
 export function header(l: Lang, path: string) {
@@ -78,6 +98,7 @@ export function header(l: Lang, path: string) {
     <a class="brand" href="${home}" aria-label="${profile.name[l]} · ${t('Home', '首頁')}"><img src="/favicon.svg" alt="" width="54" height="40"></a>
     <nav id="nav" aria-label="${t('Main', '主選單')}">
       <a href="${home}#projects">${t('Projects', '作品')}</a>
+      <button class="browse" hidden data-guide aria-haspopup="dialog" aria-label="${t('Browse projects', '瀏覽作品')}" title="${t('Browse projects', '瀏覽作品')}">${icon('chevron')}</button>
       <a href="${home}research/" ${path === 'research/' ? 'aria-current="page"' : ''}>${t('Research', '研究')}</a>
       <a href="${home}#recognition">${t('Recognition', '獲獎')}</a>
       <a href="${home}#about">${t('About', '關於我')}</a>
@@ -120,6 +141,7 @@ export function footer(l: Lang) {
        <div class="letterhead"><time data-taipei hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12V7"/><path d="M12 12V4.8"/></svg><span></span></time>${profile.city[l]}</div>
        <h2>${profile.invitation[l]}</h2>
        ${addresses(l)}
+       <a class="card-launch" href="${contactPrint(l)}">${icon('qr')}${t('Contact card', '電子名片')}${icon('arrow')}</a>
        <a class="concert-link" href="${root(l)}#piano" hidden>
         <span class="mini-piano" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8].map(() => '<i></i>').join('')}</span>
         <span><strong>${t('Taipei in Four Tones', '臺北四聲')}</strong>
@@ -130,7 +152,15 @@ export function footer(l: Lang) {
     <div class="base wrap"><span>© ${new Date().getUTCFullYear()} ${profile.name[l]}</span>${outside(profile.github, 'GitHub')}
     <a href="${pdf(l)}" download>${t('Download CV', '下載履歷')} ${icon('download')}</a>
     <a class="back" href="#top" aria-label="${t('Back to top', '回到頁首')}">${t('Top', '頁首')} ${icon('up')}</a></div>
-  </footer>`
+  </footer>
+  <dialog class="name-card" id="card" aria-label="${profile.name[l]} · ${t('Contact card', '電子名片')}">
+    <button type="button" class="dismiss" autofocus aria-label="${t('Close contact card', '關閉電子名片')}">${icon('close')}</button>
+    <img width="1080" height="1440" loading="lazy" src="${contactPrint(l)}" alt="${profile.name.en} · ${profile.name.zh} · ${profile.university[l]} · ${profile.primary} · ${profile.academic} · ${t('QR code for my homepage', '個人網站 QR Code')}">
+    <div>
+      <a href="/documents/Kuan-Ting-Lu.vcf" download>${icon('person')}${t('Save contact', '儲存聯絡人')}</a>
+      <a href="${contactPrint(l)}" download>${icon('download')}${t('Save image', '儲存圖片')}</a>
+    </div>
+  </dialog>`
 }
 export function page(
   l: Lang,
@@ -141,9 +171,12 @@ export function page(
   version: string,
   opening: string,
   modules: string[],
+  styles: string[],
+  directory = '',
 ) {
   const t = switchLang(l)
   const canonical = profile.site + root(l) + path
+  const rail = path === 'tram/'
   const card = profile.site + socialImage(l, path.split('/').at(-2))
   const documentTitle = title
     ? title + ' — ' + profile.name[l]
@@ -161,6 +194,7 @@ export function page(
   return `<!doctype html>
 <html lang="${t('en', 'zh-Hant')}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
 <title>${esc(documentTitle)}</title>
 <meta name="author" content="${esc(profile.name[l])}">
 <meta name="description" content="${esc(summary)}">
@@ -179,7 +213,7 @@ export function page(
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${card}"><meta name="twitter:image:alt" content="${esc(documentTitle)}">
 ${path ? '' : '<script>' + opening + '</script>'}
-<link rel="stylesheet" href="/site.css?v=${version}">
+${styles.map((sheet) => `<link rel="stylesheet" href="/${sheet}.css?v=${version}">`).join('\n')}
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 ${path ? '' : '<link rel="preload" as="image" href="/images/taipei.webp" fetchpriority="high">'}
@@ -196,6 +230,6 @@ ${modules.map((file) => '<link rel="modulepreload" href="' + file + '">').join('
   .panorama{top:0}
 }
 </style></noscript>
-<script type="module" src="/app.js?v=${version}"></script>
-</head><body class="${path ? 'case' : 'home'}">${header(l, path)}<main id="main">${body}</main>${footer(l)}</body></html>`
+<script type="module" src="/${rail ? 'tram' : path ? 'app' : 'home'}.js?v=${version}"></script>
+</head><body class="${rail ? 'railway' : path ? 'case' : 'home'}">${rail ? body : header(l, path) + directory + '<main id="main">' + body + '</main>' + footer(l)}</body></html>`
 }

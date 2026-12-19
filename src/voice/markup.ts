@@ -3,6 +3,8 @@ import { type Lang } from '../../content/profile'
 import { icon, outside, switchLang } from '../html'
 import { brush, curve, guide, ceiling, floor } from './plot'
 import { tonePath } from '../models'
+import { tapeMark } from './cassette'
+import { listeningRoom } from './answer-sheet'
 
 export function voiceLab(l: Lang) {
   const t = switchLang(l)
@@ -11,7 +13,8 @@ export function voiceLab(l: Lang) {
   return `<section id="demo" class="voice-lab" aria-labelledby="voice-heading">
     <div class="voice-heading">
       <h2 id="voice-heading">${t('One syllable, four meanings', '一個音節，四種意思')}</h2>
-      <p>${t('Listen to the same syllable in four tones. Draw the shape you hear, then play it back as a note.', '同一個「ㄇㄚ」，換個聲調就換了意思。聽完範例，畫出你聽見的音高，再把線條播放成旋律。')}</p>
+      <div><p>${t('Listen to the same syllable in four tones. Draw the shape you hear, then play it back as a note.', '同一個「ㄇㄚ」，換個聲調就換了意思。聽完範例，畫出你聽見的音高，再把線條播放成旋律。')}</p>
+      <a class="ear-link" href="#listen" hidden aria-haspopup="dialog">${tapeMark}<span>${t('Test your ear', '聽力小測驗')}</span>${icon('arrow')}</a></div>
     </div>
     <div class="voice-stage paper">
       <div class="syllables" role="group" aria-label="${t('Choose a tone', '選擇聲調')}">
@@ -76,5 +79,5 @@ export function voiceLab(l: Lang) {
     </div>
     <div class="voice-notes"><p class="voice-note">${t('The blue line shows a single tone in isolation. I made this web exercise to explain pitch. Our research system analyzes whole sentences.', '我為網頁做了這個音高練習。藍線是單獨念一個字時的聲調示意。下方介紹的研究系統則會用訓練好的模型分析整句話。')}</p>
     <p id="audio-source">${t('Audio from', '聲音取自')} ${outside('https://commons.wikimedia.org/wiki/File:FourMandarinTones.ogg', 'FourMandarinTones')} ${t('by Wolfdog. Four excerpts, mono MP3, +1 dB. Licensed under', '（Wolfdog 錄製），分四段播放，轉成單聲道 MP3，音量增加 1 dB。授權為')} ${outside('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}</p></div>
-  </section>`
+  </section>${listeningRoom(l)}`
 }

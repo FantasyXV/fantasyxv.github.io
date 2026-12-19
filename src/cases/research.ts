@@ -1,7 +1,8 @@
 import { education, profile, type Lang } from '../../content/profile'
 import { publications, research } from '../../content/research'
 import { icon, outside, pdf, switchLang, url } from '../html'
-import { stopAt, zone, half } from '../reach/geometry'
+import { zone } from '../reach/geometry'
+import { ruleSketch, rotations, result, sweep } from '../reach/sweep'
 import { testBench } from '../reach/markup'
 import { back, next } from './cover'
 
@@ -52,40 +53,41 @@ function opening(l: Lang) {
  </div></div>`
 }
 
-// A true-scale, zero-rotation cross-check against the same stopping conditions
-// used above. No model output is embedded here.
 function geometryNote(l: Lang) {
   const t = switchLang(l)
-  const start = stopAt(0, 0),
-    end = stopAt(0, 1)
+  const initial = sweep(0)
+  const trace =
+    rotations()
+      .map(({ angle, extra }, i) => (i === 0 ? 'M0 ' + extra : 'H' + (angle + 44.5) + 'V' + extra))
+      .join('') + 'H90'
   return `<figure class="stop-sketch">
    <svg viewBox="0 0 200 104" aria-hidden="true">
     <defs>
      <pattern id="pencil-mark" patternUnits="userSpaceOnUse" width="2" height="2"><path d="M-1 1L1-1M0 2L2 0M1 3L3 1"/></pattern>
+     <clipPath id="outer-half"><rect x="0" y="-24" width="24" height="48"/></clipPath>
      <g id="pad">
       <rect class="goal" x="-${zone}" y="-${zone}" width="${2 * zone}" height="${2 * zone}"/>
       <path d="M-38 0H54M0-38V38" class="datum"/>
       <path d="M-28-21v-7h7M21-28h7v7M28 21v7h-7M-21 28h-7v-7" class="stops"/>
      </g>
     </defs>
-    ${[start, end]
-      .map(
-        (x, i) => `<g transform="translate(${41 + 101 * i} 58)">
-       <use href="#pad"/>
-       <g transform="translate(${x} 0)">
-        <rect x="-${half}" y="-${half}" width="${half * 2}" height="${half * 2}" class="block-stop"/>
-        ${i === 0 ? `<rect width="${half}" y="-${half}" height="${half * 2}" fill="url(#pencil-mark)" stroke="none"/>` : ''}
-        <path d="M0-14v-23" class="extension"/>
-        <circle r="1.5"/>
-       </g>
-       <path d="M0-34H${x}M-1.5-32.5l3-3M${x - 1.5}-32.5l3-3" class="extension"/>
-       <text text-anchor="middle" x="${x / 2}" y="-39">${x} mm</text>
-    </g>`,
-      )
-      .join('')}
+    <g data-pair>${ruleSketch(initial)}</g>
    </svg>
    <div><span>${t('Center inside', '以中心判斷')}</span><span>${t('All corners inside', '以四角判斷')}</span></div>
-   <figcaption>${t(`At 0° the second rule moves the block ${start - end} mm farther. Both drawings use the same 28 mm block and 56 mm target.`, `積木未旋轉時，檢查四個角會比只看中心多移動 ${start - end} mm。兩張圖使用相同的 28 mm 積木和 56 mm 目標區。`)}</figcaption>
+   <section class="sweep-control" hidden aria-label="${t('Stop position by angle', '角度與停止位置')}">
+     <div><label for="turn-both">${t('Turn both blocks', '同時旋轉兩塊積木')} <output for="turn-both">0°</output></label>
+     <a href="/documents/stop-positions.csv" download>${t('Geometry CSV', '幾何數據 CSV')} ${icon('download')}</a></div>
+     <div class="stop-plot">
+       <span aria-hidden="true">28 mm</span><span aria-hidden="true">8 mm</span>
+       <div class="plot-lines">
+        <svg viewBox="0 0 90 20" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="${trace}V0H0Z"/><path d="${trace}"/><path class="fixed" d="M0 0H90"/></svg>
+        <i aria-hidden="true"></i>
+        <input type="range" min="-45" max="45" value="0" id="turn-both">
+       </div>
+       <div class="plot-ticks" aria-hidden="true"><span>−45°</span><span>0°</span><span>+45°</span></div>
+     </div>
+   </section>
+   <figcaption><span data-travel>${result(l, initial)}</span> ${t('The block moves left in 1 mm steps.', '積木每次向左移動 1 mm。')}</figcaption>
  </figure>`
 }
 

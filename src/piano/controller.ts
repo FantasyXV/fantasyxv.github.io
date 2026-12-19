@@ -4,6 +4,7 @@ import { icon, switchLang } from '../html'
 import { type Note, durationOf, measures, midiFile, nocturne, noteName } from './score'
 import { instrument, mediaInstrument, readKeys } from './sound'
 import { skyline } from './skyline'
+import type { musicStand } from './stand'
 
 type Held = { midi: number; start: number; stop: (end: number) => void; entry?: Note }
 type Session = {
@@ -19,6 +20,9 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
   const get = <T extends HTMLElement = HTMLElement>(q: string) => dialog.querySelector<T>(q)!
   const keys = [...dialog.querySelectorAll<HTMLButtonElement>('[data-note]')]
   const playScore = get<HTMLButtonElement>('[data-score]')
+  const toggle = get<HTMLButtonElement>('[data-sheet]')
+  const panel = get('#score')
+  let stand: ReturnType<typeof musicStand> | undefined
   const mark = get('[data-elapsed]')
   const phrases = [...dialog.querySelectorAll<HTMLButtonElement>('[data-phrase]')]
   const shifts = [...dialog.querySelectorAll<HTMLButtonElement>('[data-transpose]')]
@@ -150,6 +154,7 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
     listen.innerHTML =
       (playingTake ? icon('stop') : icon('play')) + (playingTake ? t('Stop', '停止') : t('Replay', '回放'))
     download.hidden = recording
+    stand?.state(typeof session?.kind === 'number' ? session.kind : -1, recording)
     updateGuide()
   }
   function saveMidi() {
@@ -180,11 +185,13 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
       return
     }
     if (kind === 'score') {
-      const shape = measures.reduce((last, m) => (m.start <= now ? m.shape : last), 0)
+      const index = measures.reduce((last, m, i) => (m.start <= now ? i : last), 0)
+      const shape = measures[index].shape
+      if (!panel.hidden) stand?.follow(index, now)
       phrases.forEach((button, i) => button.classList.toggle('following', shape === i))
       const label = timeLabel(remaining)
       if (mark.textContent !== label) mark.textContent = label
-    }
+    } else if (typeof kind === 'number' && !panel.hidden) stand?.follow(kind, now + measures[kind].start)
     illuminate(notes.filter((n) => now >= n.time && now < n.time + n.duration))
     frame = requestAnimationFrame(tick)
   }
@@ -294,6 +301,29 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
     transport()
   }
   playScore.onclick = () => void play('score')
+  async function score(open: boolean) {
+    panel.hidden = !open
+    dialog.classList.toggle('reading-score', open)
+    toggle.setAttribute('aria-expanded', String(open))
+    const name = open ? t('City view', '看夜景') : t('Sheet music', '看樂譜')
+    toggle.title = name
+    toggle.setAttribute('aria-label', name)
+    toggle.innerHTML = icon(open ? 'moon' : 'pages') + '<span>' + name + '</span>'
+    if (!open || stand) return
+    try {
+      const { musicStand } = await import('./stand')
+      stand ??= musicStand(panel, l, (i) => void play(i), stop)
+      stand.state(typeof session?.kind === 'number' ? session.kind : -1, recording)
+    } catch (error) {
+      console.warn('Interactive score unavailable', error)
+      get('.systems').textContent = t('Open the PDF to see the score.', '可開啟 PDF 觀看樂譜。')
+    }
+  }
+  toggle.onclick = () => {
+    const show = panel.hidden
+    void score(show)
+    history.replaceState(history.state, '', show ? '#score' : '#piano')
+  }
   listen.onclick = () => void play('take')
   phrases.forEach((button, i) => (button.onclick = () => void play(i)))
   shifts.forEach((button) => (button.onclick = () => transpose(octave + Number(button.dataset.transpose))))
@@ -344,9 +374,11 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
     ctx = undefined
     strike = undefined
   }
-  function open() {
+  function open(hash: string) {
+    void score(hash === '#score')
     if (dialog.open) return
     dialog.showModal()
+    playScore.focus({ preventScroll: true })
     if (!lights.length) lights = skyline(dialog.querySelector('.xinyi svg')!)
     if (!download.href) saveMidi()
     status.textContent = ''
@@ -367,15 +399,15 @@ export function setupPiano(dialog: HTMLDialogElement, l: Lang) {
         samples = undefined
       })
   }
-  const enter = sceneLink(dialog, ['#piano'], open, '#about', '.play-piano')
+  const enter = sceneLink(dialog, ['#piano', '#score'], open, '#about', '.play-piano')
   for (const btn of document.querySelectorAll<HTMLElement>(
-    '.piano-pin,.play-piano,.concert-link,.nav-piano',
+    '.piano-pin,.play-piano,.concert-link,.nav-piano,.incipit',
   )) {
     btn.hidden = false
     btn.onclick = (e) => {
       if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
         e.preventDefault()
-        enter('#piano')
+        enter(btn.matches('.incipit') ? '#score' : '#piano')
       }
     }
   }

@@ -13,8 +13,13 @@
     "browser": "tsx tests/browser.ts",
     "film": "tsx scripts/reel/index.ts",
     "art": "tsx scripts/art.ts",
+    "railway": "tsx scripts/railway.ts",
+    "crossing": "tsx scripts/river.ts",
+    "music": "tsx scripts/music.ts",
+    "window-score": "tsx scripts/window-score.ts",
     "fonts": "tsx scripts/fonts.ts",
-    "cv": "tsx scripts/cv.ts"
+    "cv": "tsx scripts/cv.ts",
+    "contact": "tsx scripts/contact.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.2",

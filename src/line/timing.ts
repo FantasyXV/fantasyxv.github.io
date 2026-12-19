@@ -1,6 +1,6 @@
 import type { Lang } from '../../content/profile'
 import { switchLang } from '../html'
-import { journey, type Run } from './model'
+import { changedLine, journey, type Run } from './model'
 
 // Plot every finish at its actual time. The chart and the model share one playhead.
 export function timing(figure: HTMLElement, l: Lang, sec: (n: number) => string) {
@@ -14,9 +14,7 @@ export function timing(figure: HTMLElement, l: Lang, sec: (n: number) => string)
   function plot(run: Run, reference: Run, part: number, total: number) {
     const { batch } = run.line
     const chart = get<SVGSVGElement>('svg')
-    const compare =
-      run.line.feed !== reference.line.feed ||
-      JSON.stringify(run.line.stations) !== JSON.stringify(reference.line.stations)
+    const compare = changedLine(run, reference)
     figure.classList.toggle('versus', compare)
     figure.classList.toggle('multiple', run.line.stations.length > 4)
     scrub.max = String(total)

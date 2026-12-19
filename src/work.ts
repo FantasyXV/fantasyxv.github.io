@@ -50,12 +50,15 @@ function benchSampler(l: Lang) {
   return `<div class="bench-sampler">
     <img alt="${t('The interactive workshop with eight parts, a four-section belt, staging, a mill and inspection.', '互動加工產線含八個零件、四段輸送帶、暫存區、銑床和檢驗站。')}" loading="lazy" fetchpriority="low" src="/images/workbench.webp" width="1600" height="800">
     <canvas aria-hidden="true" hidden></canvas>
+    <button type="button" data-find-part hidden>${icon('locate')}${t('Find U5 at 8 s', '找第 8 秒的 U5')}</button>
+    <span class="part-mark" hidden aria-hidden="true"></span>
     <div class="bench-readout" hidden>
       <span data-preview-finished></span><span data-preview-time></span>
     </div>
   </div>
   <div class="bench-footer" hidden>
     <button type="button" data-batch>${icon('play')}<span>${t('Run batch', '播放批次')}</span></button>
+    <input type="range" min="0" max="29" step=".05" value="0" data-when aria-label="${t('Rewind the batch', '倒帶重播這批零件')}">
     <span class="mill-options">${t('Mill cycle', '銑床週期')}
       <button type="button" data-rate="3" aria-pressed="true">${t('3 s', '3 秒')}</button>
       <button type="button" data-rate="1" aria-pressed="false">${t('1 s', '1 秒')}</button>
@@ -72,7 +75,7 @@ function plate(l: Lang, p: (typeof work)[number], i: number) {
   const heading = p.preview?.field ?? p.area
   const lead = p.preview?.intro ?? p.short
   const feature = speech || factory
-  return `<article class="plate ${feature ? 'feature' : i < 5 ? 'edition' : 'addition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}">
+  return `<article class="plate ${feature ? 'feature' : i < 5 ? 'edition' : 'addition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}" id="work-${p.slug}">
     <div class="plate-art">
       <a class="plate-photo" href="${href}" aria-label="${p.title[l]}" style="view-transition-name:art-${p.slug}">
         ${coverDrawing(p)}<img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy" fetchpriority="low">${speech ? monitor() : ''}
@@ -80,9 +83,10 @@ function plate(l: Lang, p: (typeof work)[number], i: number) {
       ${speech ? toneSampler(l) : factory ? benchSampler(l) : ''}
     </div>
     <div class="plate-copy">
-      <span class="work-field">${heading[l]}</span>
-      <h3><a href="${href}" class="project">${p.title[l]}</a></h3>
-      <p>${lead[l]}</p>
+      <span class="work-field"><b aria-hidden="true">${String(i + 1).padStart(2, '0')}</b>${heading[l]}</span>
+      <h3 style="view-transition-name:name-${p.slug}"><a href="${href}" class="project">${p.title[l]}</a></h3>
+      <p class="summary">${lead[l]}</p>
+      <p class="high-point">${(p.preview?.highlight ?? p.short)[l]}</p>
       <div class="plate-actions">
         ${p.preview ? `<a class="launch" href="${href}#demo">${p.preview.action[l]} ${icon(feature ? 'arrow' : 'external')}</a>` : ''}
         <a class="read-case" href="${href}">${p.slug === 'research' ? t('Research notes', '研究內容') : t('How I built it', '設計過程')} ${icon('arrow')}</a>
@@ -95,7 +99,7 @@ export function gallery(l: Lang) {
   const t = switchLang(l)
   return `<section class="projects paper" id="projects">
     <div class="wrap">
-      <div class="section-head"><h2>${t('Selected work', '精選作品')}</h2>
+      <div class="section-head" id="index"><h2>${t('Selected work', '精選作品')}</h2>
         <div class="work-tools">${playFilm(l)}
         <div class="view-toggle" role="group" aria-label="${t('Projects view', '作品檢視')}" hidden>
           <button data-view="grid" aria-pressed="true">${icon('pages')}<span>${t('Gallery', '圖輯')}</span></button>

@@ -154,7 +154,7 @@ figure.recording:has(.movie-error:not([hidden])) figcaption {
   display: grid;
   grid-template-rows: 1fr auto auto auto;
 }
-.dispatch svg {
+.dispatch figure > svg {
   width: 100%;
   height: auto;
   fill: var(--ink);
@@ -177,6 +177,7 @@ figure.recording:has(.movie-error:not([hidden])) figcaption {
 }
 .dispatch figcaption {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s1);
   font-size: var(--sm);
@@ -185,9 +186,36 @@ figure.recording:has(.movie-error:not([hidden])) figcaption {
   align-self: start;
   letter-spacing: var(--gentle);
 }
-.dispatch figcaption span:nth-child(2) {
+.dispatch figcaption a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--hit);
   color: var(--accent);
   font-weight: var(--bold);
+}
+.dispatch figcaption a:is(:focus-visible, :hover) {
+  color: var(--active);
+  text-decoration: underline;
+  text-underline-offset: var(--s1);
+}
+.dispatch figcaption .icon {
+  width: var(--s4);
+  height: var(--s4);
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dispatch figure:has(a:is(:hover, :focus-visible)) .arrived {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: shipment var(--smooth) var(--ease);
+  }
+  @keyframes shipment {
+    from {
+      transform: scaleY(0.15);
+      fill: var(--rule);
+    }
+  }
 }
 .spread.lab {
   grid-template-columns: 1fr 1.38fr;
@@ -224,10 +252,6 @@ figure.recording:has(.movie-error:not([hidden])) figcaption {
   accent-color: var(--accent);
   cursor: pointer;
   margin: 0;
-}
-.instrument [type='range'] {
-  width: 100%;
-  height: var(--hit);
 }
 .instrument .check {
   flex-wrap: nowrap;
@@ -322,6 +346,10 @@ figure.recording:has(.movie-error:not([hidden])) figcaption {
   }
   .dispatch figcaption {
     display: grid;
+    gap: 0;
+  }
+  .dispatch figcaption a {
+    justify-self: start;
   }
   .shipped {
     margin-block: var(--s4) var(--s2);

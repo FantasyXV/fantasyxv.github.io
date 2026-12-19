@@ -7,6 +7,14 @@ export type Day = (typeof days)[number]
 export type Borrower = 1 | 2
 export type Choice = { borrower: Borrower; returned: boolean; day: Day }
 export const opening: Choice = { borrower: 1, returned: true, day: 16 }
+export function journalLink(scene: Choice, who: number) {
+  return '?journal=' + [scene.day, scene.borrower, scene.returned ? 1 : 0, who].join('-')
+}
+export function readJournal(code: string) {
+  if (!/^(16|17|28)-[12]-[01]-[012]$/.test(code)) return
+  const [day, borrower, returned, who] = code.split('-').map(Number)
+  return { scene: { day: day as Day, borrower: borrower as Borrower, returned: returned === 1 }, who }
+}
 
 type Event = { day: 16 | 17; place: string; line: string; speaker: number; listener: number }
 export function journals(l: Lang, scene: Choice) {

@@ -1,0 +1,117 @@
+/* Reuse the ticket and title treatment on both sides of the crossing. */
+.railway,
+.crossing {
+  --board: #ffe2ac;
+  --stub: #efb36a;
+  --punch: #432819;
+  --ticket-cut: 0.42rem;
+  --perforation:
+    radial-gradient(
+        circle at 1px 50%,
+        transparent var(--ticket-cut),
+        var(--paper) calc(var(--ticket-cut) + var(--hair))
+      )
+      0/100% 100%,
+    radial-gradient(
+        circle at 100% 50%,
+        transparent var(--ticket-cut),
+        var(--paper) calc(var(--ticket-cut) + var(--hair))
+      )
+      0/100% 100%;
+  --fare: linear-gradient(119deg, var(--board), var(--lamp) 44%, var(--stub));
+  --line-up: 3.55rem;
+  --loop-letters: -0.025em;
+  --loop-weight: 420;
+  --eyebrow: 0.19em;
+  --rail-caption: clamp(1.125rem, 1.4vw, 1.35rem);
+}
+.departures,
+.boarding,
+.boarding span,
+.express,
+.rail-brow {
+  display: flex;
+  align-items: center;
+}
+.rail-brow {
+  gap: var(--s3);
+  color: var(--board);
+  font-size: var(--sm);
+  width: fit-content;
+  font-weight: var(--bold);
+}
+:is(.loop-opening, .crossing) .rail-brow {
+  font-size: var(--rail-caption);
+  letter-spacing: var(--eyebrow);
+  font-family: var(--book);
+}
+:is(.loop-opening, .crossing) .rail-brow i {
+  position: relative;
+  width: var(--s9);
+  height: var(--hair);
+  background: currentColor;
+}
+:is(.loop-opening, .crossing) .rail-brow i:after {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: block;
+  content: '';
+  background: currentColor;
+  width: var(--s1);
+  height: var(--s1);
+  transform: translateY(-40%) rotate(45deg);
+}
+:is(.loop-opening, .crossing) .rail-brow i:last-child {
+  transform: rotate(180deg);
+}
+
+.departures {
+  gap: var(--s6);
+  margin-top: var(--s7);
+  flex-wrap: wrap;
+}
+:is(.railway, .crossing) .boarding,
+.railway .rail-next {
+  min-height: var(--action);
+  color: var(--punch);
+  background: var(--fare);
+  border-radius: var(--radius);
+  font-weight: var(--bold);
+  font-size: var(--body);
+  white-space: nowrap;
+  justify-content: center;
+  transition:
+    transform var(--smooth) var(--ease),
+    background var(--quick);
+}
+:is(.railway, .crossing) .boarding {
+  mask: var(--perforation);
+  mask-composite: intersect;
+  min-height: var(--line-up);
+}
+.boarding span {
+  gap: var(--s2);
+  align-self: stretch;
+  padding-inline: var(--s5);
+  white-space: nowrap;
+}
+.boarding span + span {
+  padding-inline: var(--s4);
+  border-left: var(--hair) dashed currentColor;
+  font-size: var(--xs);
+}
+:is(.railway, .crossing) .boarding:hover,
+.railway .rail-next:hover {
+  color: var(--punch);
+  transform: rotate(-1.45deg) translateY(calc(0px - var(--ring)));
+  background: var(--board);
+}
+:is(.railway, .crossing) .boarding:active,
+.railway .rail-next:active {
+  transform: var(--press);
+}
+:is(.railway, .crossing) .boarding:focus-visible {
+  outline-offset: calc(-1 * var(--s1));
+  outline-color: var(--punch);
+}

@@ -12,6 +12,7 @@ function speech(el: HTMLElement, l: Lang) {
   const tray = el.querySelector<HTMLElement>('.tone-sampler')!
   const screen = el.querySelector<SVGElement>('.monitor')!
   const status = tray.querySelector<HTMLElement>('[role=status]')!
+  const launch = el.querySelector<HTMLAnchorElement>('.launch')!
   const buttons = [...tray.querySelectorAll<HTMLButtonElement>('[data-voice]')]
   const cursor = screen.querySelector<SVGPathElement>('[data-head]')!
   const all = buttons[0]
@@ -31,6 +32,7 @@ function speech(el: HTMLElement, l: Lang) {
       const { index, at, samples } = event
       if (item !== index) {
         item = index
+        launch.search = '?tone=' + (index + 1)
         const tone = tones[index]
         screen.removeAttribute('hidden')
         for (const btn of buttons)
@@ -90,21 +92,58 @@ function factory(el: HTMLElement, l: Lang) {
   const done = result.querySelector<HTMLElement>('[data-preview-finished]')!
   const time = result.querySelector<HTMLElement>('[data-preview-time]')!
   const button = bar.querySelector<HTMLButtonElement>('[data-batch]')!
+  const scrub = bar.querySelector<HTMLInputElement>('[data-when]')!
+  const inspect = el.querySelector<HTMLButtonElement>('[data-find-part]')!
+  const tag = el.querySelector<HTMLElement>('.part-mark')!
   const rates = bar.querySelectorAll<HTMLButtonElement>('[data-rate]')
   const launch = el.querySelector<HTMLAnchorElement>('.launch')!
   const img = show.querySelector<HTMLImageElement>('img')!,
     canvas = show.querySelector<HTMLCanvasElement>('canvas')!
   let model: ReturnType<typeof lineModel> | undefined, ready: Promise<void> | undefined
-  let run = schedule(workshop),
+  const normal = schedule(workshop)
+  const focus = normal.block!
+  const step = t(' s', ' 秒')
+  const still = t(
+    'Live counts with a still image. Open the editor to use the floor plan.',
+    '靜態示意圖搭配即時統計。請開啟編輯器操作平面圖。',
+  )
+  let run = normal,
     at = 7.25,
+    pinned = false,
     id = 0,
     prev = 0,
     version = 0
   function paint() {
     const frame = moment(run, at)
-    model?.pose(frame, -1, 0, 0.38, 0.5)
+    const sameTime = at === focus.at
+    const position = model?.pose(frame, -1, focus.id, 0.38, 0.5)
+    const station = frame.stations.findIndex((items) => items.some((part) => part.id === focus.id))
+    const held = station === 0 && frame.stations[0].some((u) => u.id === focus.id && u.state === 'held')
+    const task = held
+      ? t('Belt stopped', '輸送帶停住')
+      : ([t('Belt', '輸送中'), t('In queue', '排隊中'), t('Milling', '銑削中'), t('Inspection', '檢驗中')][
+          station
+        ] ?? (frame.done >= focus.id ? t('Finished', '已完工') : t('Waiting', '未入線')))
+    const part = 'U' + focus.id + ' · ' + task
+    tag.hidden = !position || result.hidden
+    if (position) {
+      if (tag.textContent !== part) tag.textContent = part
+      tag.classList.toggle('held', held)
+      tag.classList.toggle('near-start', position.x < 0.21)
+      tag.classList.toggle('near-end', position.x > 0.78)
+      tag.style.left = position.x * 100 + '%'
+      tag.style.top = position.y * 100 + '%'
+    }
+    inspect.classList.toggle('located', sameTime)
+    scrub.max = String(run.duration)
+    scrub.value = String(at)
+    scrub.setAttribute('aria-valuetext', +at.toFixed(2) + step + ' · ' + part)
+    scrub.style.setProperty('--played', (100 * at) / run.duration + '%')
     done.textContent = frame.done + ' / ' + run.line.batch + t(' finished', ' 完工')
-    time.textContent = +at.toFixed(1) + ' / ' + run.duration + t(' s', ' 秒')
+    time.textContent = +at.toFixed(1) + ' / ' + run.duration + step
+    if (pinned)
+      feedback.textContent =
+        part + ' · ' + time.textContent + (el.classList.contains('bench-static') ? ' · ' + still : '')
   }
   function resize() {
     if (!model || !show.clientWidth) return
@@ -115,13 +154,12 @@ function factory(el: HTMLElement, l: Lang) {
     model?.dispose()
     model = undefined
     canvas.hidden = true
+    tag.hidden = true
     img.hidden = false
     el.classList.add('bench-static')
     feedback.className = 'bench-result'
-    feedback.textContent = t(
-      'Live counts with a still image. Open the editor to use the floor plan.',
-      '靜態示意圖搭配即時統計。請開啟編輯器操作平面圖。',
-    )
+    feedback.textContent = still
+    paint()
   }
   canvas.addEventListener('webglcontextlost', () => {
     stop()
@@ -150,6 +188,23 @@ function factory(el: HTMLElement, l: Lang) {
     const text = at >= run.duration ? t('Replay', '重播') : t('Run batch', '播放批次')
     button.innerHTML = icon('play') + '<span>' + text + '</span>'
   }
+  function link(time: number) {
+    launch.search =
+      time === focus.at && run.line.stations[2].value === workshop.stations[2].value
+        ? ''
+        : '?line=' +
+          encodeSetup({ origin: 'mill', line: run.line, selected: 2, part: focus.id, time, view: 'model' })
+  }
+  function freeze(tick: number) {
+    at = tick
+    stop()
+    pinned = true
+    result.hidden = false
+    link(tick)
+    paint()
+    // The clock and station labels work while the geometry downloads.
+    ready ??= prepare()
+  }
   function tick(now: number) {
     at = Math.min(run.duration, at + Math.max(0, now - prev) / 250)
     prev = now
@@ -165,6 +220,8 @@ function factory(el: HTMLElement, l: Lang) {
     }
   }
   async function play(restart = false) {
+    pinned = false
+    link(focus.at)
     const token = ++version
     button.disabled = true
     button.querySelector('span')!.textContent = t('Loading…', '準備中…')
@@ -177,7 +234,10 @@ function factory(el: HTMLElement, l: Lang) {
     prev = performance.now()
     id = requestAnimationFrame(tick)
   }
-  button.onclick = () => (id ? stop() : void play(result.hidden))
+  button.onclick = () => (id ? freeze(at) : void play(result.hidden))
+  inspect.hidden = false
+  inspect.onclick = () => freeze(focus.at)
+  scrub.oninput = () => freeze(scrub.valueAsNumber)
   for (const rate of rates)
     rate.onclick = () => {
       if (rate.getAttribute('aria-pressed') === 'true' && id) return
@@ -186,12 +246,9 @@ function factory(el: HTMLElement, l: Lang) {
       const line = structuredClone(workshop)
       line.stations[2].value = Number(rate.dataset.rate)
       run = schedule(line)
-      // Open at the original blockage with the visitor's mill setting.
-      launch.search =
-        line.stations[2].value === workshop.stations[2].value
-          ? ''
-          : '?line=' + encodeSetup({ origin: 'mill', line, selected: 2, part: 5, time: 8, view: 'model' })
-      void play(true)
+      // Scrubbers compare the same instant. Movie playback restarts the batch.
+      if (pinned) freeze(Math.min(at, run.duration))
+      else void play(true)
     }
   bar.hidden = false
   new IntersectionObserver(([entry]) => {

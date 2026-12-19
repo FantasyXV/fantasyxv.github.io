@@ -1,6 +1,7 @@
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
-import { days, opening, journal, storyControl, type Choice } from './memory'
+import { days, opening, journal, journalLink, readJournal, storyControl, type Choice } from './memory'
+import { demoLink } from '../browser/demo-link'
 import { connectMail } from './postcard'
 import { street } from './street'
 
@@ -13,8 +14,10 @@ export function startTown(el: HTMLElement, l: Lang) {
     mornings = buttons('[data-town-day]'),
     paths = buttons('[data-branch]')
   const views = ['.day-tabs', '.entries', '.town-actions']
-  let state: Choice = { ...opening },
-    who = 0
+  const code = new URLSearchParams(location.search).get('journal')
+  const restored = code === null ? undefined : readJournal(code)
+  let state: Choice = restored?.scene ?? { ...opening },
+    who = restored?.who ?? 0
   const canvas = el.querySelector('canvas')!
   const art = street(canvas, state)
   const motion = read('.town-motion')
@@ -112,6 +115,38 @@ export function startTown(el: HTMLElement, l: Lang) {
     })
   }
   const deliver = connectMail(l)
+  const lantern = document.querySelector<HTMLButtonElement>('.cover-memory .cue')!
+  const finale = read('[data-epilogue]')
+  // The inscription follows this particular return choice, not the
+  // resident whose journal the visitor happens to be reading.
+  function remember() {
+    const [words, label] =
+      state.day === 16
+        ? ['約定', t('A promise', '約定')]
+        : state.returned
+          ? ['感謝', t('Gratitude', '感謝')]
+          : ['等待', t('Waiting', '等待')]
+    const cover = lantern.closest('.cover')!
+    cover.querySelectorAll('.vow tspan').forEach((letter, i) => (letter.textContent = words[i]))
+    cover.querySelector('[data-scene-value]')!.textContent = t(
+      'The lantern reads ' + words + ' · ' + label,
+      '天燈上寫著「' + words + '」。',
+    )
+    lantern.dataset.inscription = label
+    if (cover.classList.contains('playing-scene')) {
+      lantern.querySelector('.cue-label')!.textContent = label
+      lantern.setAttribute('aria-label', t('Close the lantern · ', '收起天燈 · ') + label)
+    }
+    finale.hidden = state.day !== 28 || lantern.hidden
+  }
+  lantern.closest('.cover')!.querySelector('img')!.addEventListener('load', remember, { once: true })
+  finale.onclick = () => {
+    if (lantern.hidden) return
+    history.replaceState(history.state, '', location.pathname + location.search)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    lantern.focus({ preventScroll: true })
+    if (!lantern.closest('.playing-scene')) lantern.click()
+  }
   function apply(next: Choice, focus: number) {
     state = next
     const question = storyControl(l, state)
@@ -124,6 +159,7 @@ export function startTown(el: HTMLElement, l: Lang) {
       '<span>' + question.next + '</span>' + icon(state.day === 28 ? 'reset' : 'arrow')
     cast()
     deliver(state.borrower)
+    remember()
     art?.paint(state, elapsed / 1000)
     viewpoint(focus)
   }
@@ -150,6 +186,7 @@ export function startTown(el: HTMLElement, l: Lang) {
     else if (state.day === 16) apply({ ...state, day: 17 }, state.borrower)
     else apply({ ...state, day: 28 }, who)
   }
-  apply(state, 0)
+  apply(state, who)
+  demoLink(l, () => journalLink(state, who), code !== null && !restored)
   for (const selector of views) read(selector).hidden = false
 }

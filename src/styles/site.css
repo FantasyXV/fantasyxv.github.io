@@ -218,6 +218,8 @@ nav a,
   gap: var(--s7);
 }
 .language {
+  min-width: var(--hit);
+  justify-content: center;
   white-space: nowrap;
   font-size: var(--sm);
   color: var(--ink-2);
@@ -228,8 +230,10 @@ nav a,
 }
 .header-contact {
   font-weight: var(--bold);
-  border: var(--border);
-  border-radius: var(--radius);
+  background: var(--glass);
+  border: var(--halo);
+  backdrop-filter: var(--frosted);
+  border-radius: var(--pill);
   padding-inline: var(--s5);
   gap: var(--s3);
 }
@@ -634,6 +638,15 @@ figure:not(.machine) figcaption {
   .hero .btn {
     padding-inline: var(--s2);
     font-size: var(--xs);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) {
+    animation-duration: var(--smooth);
+    animation-timing-function: var(--ease);
+  }
+  ::view-transition-group(loop-world) {
+    animation-duration: var(--drift);
   }
 }
 @media (prefers-reduced-motion: reduce) {

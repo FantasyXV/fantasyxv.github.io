@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { trips } from '../content/route-map'
+import { itinerary, neighborhood } from '../src/sketchbook/route'
 import { busLimit, busWidth, onFilm, onRoad, roadY } from '../src/sketchbook/lens'
 
 for (let x = 0; x <= busLimit; x++) {
   const [u] = onFilm(x, roadY)
   assert.equal(onRoad(u), x)
+  assert.equal(onRoad(onFilm(x, roadY, 1)[0], true), x)
+  assert.equal(busWidth(x, 1), 100)
   assert.equal(busWidth(x), busWidth(-x))
   assert.ok(busWidth(x) > 0)
   if (x > 0) assert.ok(busWidth(x) <= busWidth(x - 1))
@@ -15,6 +18,8 @@ const served = new Set<string>()
 let distance = 0
 for (const trip of trips) {
   const points = trip.points.split(' ')
+  const visits = itinerary(trip)
+  const view = neighborhood(visits)
   assert.equal(points[0], '40,40')
   assert.equal(points.at(-1), points[0])
   assert.equal(trip.margin.length, points.length - 2)
@@ -25,6 +30,13 @@ for (const trip of trips) {
     const [x, y] = points[i].split(',').map(Number)
     const [a, b] = points[i - 1].split(',').map(Number)
     length += Math.hypot(x - a, y - b)
+    const stop = visits[i]
+    assert.ok(Math.abs(stop.arrival - (length + 90 * (i - 1))) < 1e-9)
+    if (i < points.length - 1) {
+      assert.equal(stop.limit, trip.margin[i - 1])
+      assert.ok(Math.abs(x - view.x) <= view.span / 2 - 2)
+      assert.ok(Math.abs(y - view.y) <= view.span / 2 - 2)
+    } else assert.equal(stop.limit, trip.returnMargin)
   }
   distance += length
   assert.equal(trip.distance, Number(length.toFixed(2)))

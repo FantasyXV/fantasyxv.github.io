@@ -117,6 +117,9 @@
   min-width: 0;
   gap: var(--s6);
 }
+.phrases [lang='zh-Latn'] {
+  font-family: 'TC Pinyin', var(--text);
+}
 .phrases button {
   border-bottom: var(--ring) solid transparent;
   font-weight: var(--medium);
@@ -475,5 +478,316 @@
 @media (prefers-reduced-motion: reduce) {
   .xinyi g {
     display: none;
+  }
+}
+
+/* The same keyboard sits under two views of the étude. The manuscript always
+   fits a complete bar, even when the instrument shrinks to a single octave. */
+.piano {
+  --stand-width: 68rem;
+  --brass-note: var(--copper);
+  --score-page: color-mix(in srgb, var(--sheet), var(--lamp) 10%);
+  --active-bar: color-mix(in srgb, var(--sheet), var(--lamp) 34%);
+  --note-wash: drop-shadow(0 0 var(--s1) var(--lamp));
+  --folio-count: 5.5rem;
+  --stave-label: 1.14rem;
+  --stave-type: 1.55rem;
+}
+.concert-switch,
+.page-turn,
+.score-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+}
+.piano [data-sheet] {
+  color: var(--lit);
+  white-space: nowrap;
+}
+.piano button[data-sheet]:hover,
+.piano button[data-sheet][aria-expanded='true'] {
+  color: var(--lamp);
+}
+.piano.reading-score .concert {
+  display: flex;
+  justify-content: flex-start;
+  min-height: 0;
+  aspect-ratio: auto;
+  padding: var(--s4) var(--s6);
+}
+.piano.reading-score .concert-title {
+  max-width: none;
+  margin: 0;
+  display: flex;
+  width: calc(100% - var(--s10));
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+  padding: 0;
+}
+.reading-score .concert-title h2 {
+  font-size: var(--subhead);
+  line-height: var(--tight);
+}
+.reading-score :is(.concert-title p, .xinyi, .phrases) {
+  display: none;
+}
+.manuscript {
+  padding: var(--s1) var(--s6) var(--s3);
+  background: var(--score-page);
+  color: var(--ink);
+}
+.score-line {
+  max-width: var(--stand-width);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: var(--hit);
+  font-size: var(--sm);
+}
+.score-line > span {
+  font-weight: var(--medium);
+  color: var(--ink-2);
+}
+.score-line > a {
+  justify-self: end;
+  grid-column: 3;
+}
+.score-line .icon {
+  width: var(--s4);
+}
+.page-turn {
+  gap: var(--s1);
+  font-variant-numeric: tabular-nums;
+}
+.page-turn span {
+  text-align: center;
+  font-weight: var(--bold);
+  min-width: var(--folio-count);
+}
+.piano .page-turn button:disabled {
+  color: var(--pen);
+}
+.systems {
+  display: grid;
+  align-items: stretch;
+  max-width: var(--stand-width);
+  margin-inline: auto;
+  color: var(--ink);
+}
+.systems svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.piano button[data-tune] {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+.systems [data-tune]:not(:disabled, .now-reading):hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.systems [data-tune]:focus-visible {
+  z-index: 1;
+}
+.piano button.now-reading[data-tune] {
+  color: var(--ink);
+  background: var(--active-bar);
+}
+[data-head].struck {
+  color: var(--brass-note);
+  filter: var(--note-wash);
+}
+[data-head].struck ellipse {
+  stroke: var(--brass-note);
+  stroke-width: 3;
+}
+.score-number {
+  fill: var(--ink-3);
+  font-size: var(--stave-label);
+  font-weight: var(--medium);
+  font-variant-numeric: tabular-nums;
+}
+.tone-type {
+  fill: currentColor;
+  color: var(--brass-note);
+  font: var(--medium) var(--stave-type) var(--text);
+}
+@media (max-width: 959px) {
+  .piano {
+    --stand-width: 38rem;
+  }
+  .piano.reading-score .concert-title h2 {
+    font-size: var(--title);
+  }
+  .concert-switch {
+    gap: var(--s4);
+  }
+}
+@media (max-width: 730px) {
+  .concert-switch {
+    gap: var(--s3);
+  }
+  .piano .concert-title {
+    max-width: max(70%, 18rem);
+  }
+  .concert-title h2 {
+    max-width: 11em;
+  }
+  .piano [data-sheet] {
+    font-size: var(--sm);
+  }
+  .piano.reading-score .concert {
+    padding: var(--s3) var(--s4);
+  }
+  .piano.reading-score .concert-title {
+    width: calc(100% - var(--s8));
+  }
+  .piano.reading-score .concert-title {
+    flex-direction: column;
+    align-items: start;
+    gap: var(--s2);
+  }
+  .piano.reading-score .concert-title h2 {
+    font-size: var(--subhead);
+    max-width: 100%;
+    margin: 0;
+  }
+  .manuscript {
+    padding-inline: var(--s3);
+  }
+  .piano [data-score] {
+    min-width: var(--s14);
+    padding-inline: var(--s3);
+  }
+}
+@media (max-width: 520px) {
+  .piano {
+    --folio-count: 3.5rem;
+  }
+  .piano .concert-title {
+    max-width: 100%;
+  }
+  .piano .concert-title h2 {
+    max-width: 72%;
+  }
+  .score-line {
+    gap: var(--s1);
+    font-size: var(--xs);
+  }
+  .page-turn {
+    gap: 0;
+  }
+  .reading-score .concert-switch {
+    width: 100%;
+    gap: var(--s1);
+    justify-content: space-between;
+  }
+}
+@media (max-width: 499px) {
+  .piano {
+    --stand-width: 21rem;
+  }
+  .score-line > span {
+    font-size: var(--xs);
+  }
+}
+@media (max-width: 390px) {
+  .piano [data-score] {
+    min-width: var(--s12);
+  }
+  .piano [data-score] [data-elapsed] {
+    padding-left: 0;
+  }
+  .reading-score .concert-switch {
+    justify-content: flex-start;
+    gap: var(--s3);
+  }
+  .piano.reading-score [data-sheet] .icon {
+    display: none;
+  }
+  .piano [data-sheet] .icon {
+    width: var(--s4);
+  }
+}
+@media (max-width: 350px) {
+  .piano [data-sheet] .icon {
+    display: none;
+  }
+  .piano.reading-score [data-sheet] span {
+    font-size: var(--xs);
+  }
+  .score-line > span {
+    text-wrap: balance;
+  }
+  .score-line > a {
+    gap: var(--s1);
+  }
+}
+@media (max-height: 615px) and (min-width: 530px) {
+  .piano.reading-score .concert {
+    padding: var(--s2) var(--s4);
+  }
+  .piano.reading-score .concert-title {
+    width: calc(100% - var(--s10));
+  }
+  .piano:not(.reading-score) .concert-switch {
+    gap: var(--s1);
+  }
+  .piano:not(.reading-score) .concert-title {
+    width: auto;
+    max-width: none;
+  }
+  .piano:not(.reading-score) [data-sheet] span {
+    display: none;
+  }
+  .piano .manuscript {
+    --stand-width: min(100%, 119dvh);
+  }
+  .piano.reading-score .keys,
+  .piano.reading-score .piano-foot,
+  .piano.reading-score .piano-rail:not(:has(.rolling)) {
+    display: none;
+  }
+}
+@media (max-height: 615px) and (max-width: 529px) {
+  .piano.reading-score .concert-title h2 {
+    position: absolute;
+    width: var(--hair);
+    height: var(--hair);
+    clip-path: inset(50%);
+  }
+}
+@media (max-height: 615px) and (min-width: 530px) and (max-width: 820px) {
+  .piano.reading-score .concert-switch {
+    width: 100%;
+    justify-content: space-between;
+    max-width: 24rem;
+  }
+}
+@media (min-height: 616px) and (max-height: 735px) and (min-width: 500px) {
+  .piano.reading-score {
+    --keys: min(21dvh, 10rem);
+  }
+  .piano.reading-score :is(.piano-foot, .piano-rail) {
+    padding-block: 0;
+  }
+  .piano.reading-score .concert {
+    padding-block: var(--s2);
+  }
+  .piano.reading-score .concert-title h2 {
+    font-size: var(--title);
+  }
+  .piano.reading-score .manuscript {
+    --stand-width: min(100%, 85dvh);
+  }
+}
+@media (min-width: 960px) and (max-height: 720px) {
+  .piano.reading-score .manuscript {
+    --stand-width: 56rem;
   }
 }

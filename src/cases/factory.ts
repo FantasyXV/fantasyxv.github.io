@@ -7,7 +7,7 @@ import { timeline } from '../demos'
 function record(l: Lang) {
   const t = switchLang(l)
   return `<figure class="recording">
-   <video controls playsinline poster="/images/shift.jpg" preload="metadata" width="1440" height="900" aria-label="${t('Digital Twin Factory shift recording', '數位分身工廠班次操作影片')}" src="/media/shift.mp4">
+   <video controls playsinline poster="/images/shift.jpg" loading="lazy" preload="none" width="1440" height="900" aria-label="${t('Digital Twin Factory shift recording', '數位分身工廠班次操作影片')}" src="/media/shift.mp4">
     <track kind="captions" src="/media/shift-en.vtt" srclang="en" label="English" ${t('default', '')}>
     <track kind="captions" src="/media/shift-zh.vtt" srclang="zh-Hant" label="繁體中文" ${t('', 'default')}>
    </video>
@@ -28,19 +28,29 @@ function orders(l: Lang) {
     {
       before: 52,
       after: 66,
+      cue: shiftChapters[1].start,
       title: t('Forecast to finish on time', '預估準時完工'),
-      change: t('Earlier delivery', '提早到貨'),
+      change: t('Early arrival', '提早到貨'),
     },
-    { before: 68, after: 72, title: t('Orders shipped', '實際出貨'), change: t('Extra pickup', '加派貨車') },
+    {
+      before: 68,
+      after: 72,
+      cue: shiftChapters[4].start,
+      title: t('Orders shipped', '實際出貨'),
+      change: t('Extra pickup', '加派貨車'),
+    },
   ]
     .map(
-      ({ before, after, title, change }) => `<figure>
+      ({ before, after, title, change, cue }) => `<figure>
     <h3>${title}</h3>
     <div class="shipped">${after}<small> / 72</small></div>
     <svg viewBox="0 0 358 138" aria-hidden="true">
      ${Array.from({ length: 72 }, (_, i) => `<rect x="${(i % 12) * 30}" y="${Math.floor(i / 12) * 24}" width="25" height="18" rx="2" class="${i < before ? 'original' : i < after ? 'arrived' : 'late'}"/>`).join('')}
     </svg>
-    <figcaption><span>${t('Before', '原先')} ${before}</span><span>${change} +${after - before}</span></figcaption>
+    <figcaption><span>${t('Before', '原先')} ${before}</span>
+    <a href="#film" data-replay-at="${cue}" title="${t('Play this decision', '播放這段操作')}">
+      <span class="sr">${t('Play this decision', '播放這段操作')} · </span>${icon('play')}${change} +${after - before}
+    </a></figcaption>
   </figure>`,
     )
     .join('')}

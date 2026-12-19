@@ -1,5 +1,5 @@
 import type { Lang } from '../../content/profile'
-import { icon, switchLang } from '../html'
+import { icon, switchLang, studyLink } from '../html'
 import { generate } from './geometry'
 import { sheet } from './sheet'
 
@@ -71,6 +71,9 @@ export function planEditor(l: Lang) {
         </div>
       </div>
     </div>
-    <p class="lab-credit">${t('This web demo uses fixed rules and a fictional room. The desktop version uses a language model to propose settings. DXF units are millimetres.', '此處使用虛構廠房，以固定規則將需求轉為圖面。我的桌面版工具會由語言模型提出設定，再交給使用者確認。DXF 圖面單位為毫米。')}</p>
+    <div class="demo-caption">
+      <p class="lab-credit">${t('This web demo uses fixed rules and a fictional room. The desktop version uses a language model to propose settings. DXF units are millimetres.', '此處使用虛構廠房，以固定規則將需求轉為圖面。我的桌面版工具會由語言模型提出設定，再交給使用者確認。DXF 圖面單位為毫米。')}</p>
+      ${studyLink(l, t('Copy drawing link', '複製圖面連結'))}
+    </div>
   </section>`
 }

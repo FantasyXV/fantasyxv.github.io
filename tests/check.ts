@@ -7,6 +7,8 @@ import './reach'
 import './sketchbook'
 import './go'
 import './piano'
+import './tram'
+import './continuity'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { bi, profile } from '../content/profile'
@@ -44,8 +46,19 @@ for (const l of ['en', 'zh'] as const) {
 }
 
 const files = readdirSync('dist', { recursive: true, encoding: 'utf8' })
+const contact = readFileSync('dist/documents/Kuan-Ting-Lu.vcf', 'utf8')
+assert.ok(contact.startsWith('BEGIN:VCARD\r\nVERSION:3.0\r\n'))
+assert.ok(contact.includes('FN:' + profile.name.en + ' (' + profile.name.zh + ')\r\n'))
+assert.ok(contact.includes('URL:' + profile.site + '/\r\n'))
+assert.deepEqual(
+  contact.split('\r\n').filter((field) => field.startsWith('EMAIL')),
+  ['EMAIL;TYPE=INTERNET,PREF:' + profile.primary, 'EMAIL;TYPE=INTERNET,WORK:' + profile.academic],
+)
+assert.doesNotMatch(contact, /^TEL|^ADR/m)
+assert.ok(contact.split('\r\n').every((line) => Buffer.byteLength(line) <= 75))
+assert.ok(contact.endsWith('END:VCARD\r\n'))
 const pages = files.filter((f) => f.endsWith('.html'))
-assert.equal(pages.length, (projects.length + 2) * 2)
+assert.equal(pages.length, (projects.length + 3) * 2)
 for (const locale of ['en', 'zh'] as const) {
   const html = readFileSync('dist' + root(locale) + 'index.html', 'utf8')
   for (const term of [

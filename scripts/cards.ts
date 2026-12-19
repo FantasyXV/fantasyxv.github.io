@@ -18,6 +18,9 @@ function cover(l: Lang, item?: (typeof work)[number]) {
     ? t('Geneva Gold Medal · 2026', '日內瓦發明展金牌 · 2026')
     : (item?.area[l] ?? t('Speech AI, robotics & manufacturing', '語音辨識、機器人與智慧製造'))
   const signed = item ? profile.name[l] : profile.universityShort[l] + '  ·  ' + t(profile.city.en, '臺北')
+  const badge = '<span class="medal-crop"><img alt="" src="/images/geneva-gold.jpg"></span>'
+  const honor = t('Geneva Gold Medal · 2026', '日內瓦國際發明展金牌 · 2026')
+  const project = t('Chinese Pronunciation Master · Team lead', '中文語音大師 · 專題組長')
   return `<!doctype html><html lang="${t('en', 'zh-Hant')}">
  <head><meta charset="utf-8"><link href="/site.css" rel="stylesheet">
  <style>
@@ -32,7 +35,12 @@ function cover(l: Lang, item?: (typeof work)[number]) {
  small{display:block;font-family:var(--book);font-weight:550;font-size:40px;letter-spacing:0;line-height:1.15;margin-bottom:28px}
  .taipei .scenery{width:100%;mask-image:none}
  .taipei:after{background:linear-gradient(90deg, var(--dusk) 0%,var(--scrim) 32%, var(--glass) 48%,transparent 65%),linear-gradient(0deg,var(--scrim) 0%,transparent 38%)}
- .taipei .by,.taipei .topic{color:var(--ink-2)}
+ .taipei .by{color:var(--ink-2)}
+ .taipei main{width:690px}
+ .taipei main p{font-size:29px;letter-spacing:-.02em;margin-top:13px;color:var(--ink);font-weight:540}
+ .taipei .medal-crop{width:88px;height:88px}
+ .taipei .topic{font-weight:675}
+ .taipei .topic span span{display:block;color:var(--ink-2);font-size:24px;font-weight:540;letter-spacing:-.016em;margin-top:6px}
  .taipei h1{font-size:107px;white-space:nowrap}
  .voice-room .scenery{object-position:0% center;width:62%}
  .voice-room h1{font-size:88px}
@@ -51,8 +59,9 @@ function cover(l: Lang, item?: (typeof work)[number]) {
  </style></head>
  <body class="${art}"><img class="scenery" alt="" src="/images/${art}.webp">
  <div class="by"><img src="/favicon.svg" alt="">${esc(signed)}</div>
- <main>${item ? '' : `<small>${esc(profile.name[l === 'zh' ? 'en' : 'zh'])}</small>`}<h1>${esc(title)}</h1></main>
- <div class="topic">${speech ? '<span class="medal-crop"><img alt="" src="/images/geneva-gold.jpg"></span>' : ''}${esc(note)}</div>
+ <main>${item ? '' : `<small>${esc(profile.name[l === 'zh' ? 'en' : 'zh'])}</small>`}<h1>${esc(title)}</h1>
+ ${item ? '' : `<p>${esc(note)}</p>`}</main>
+ <div class="topic">${speech || !item ? badge : ''}${item ? esc(note) : `<span>${honor}<span>${project}</span></span>`}</div>
  </body></html>`
 }
 

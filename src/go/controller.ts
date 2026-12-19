@@ -1,7 +1,19 @@
 import type { Lang } from '../../content/profile'
 import { problems } from '../../content/problems'
 import { switchLang } from '../html'
-import { coord, play } from './rules'
+import { coord, play, whiteLiberties } from './rules'
+
+function trace(points: Map<number, number[]>) {
+  const xy = (i: number) => [50 + (i % 5) * 100, 50 + Math.floor(i / 5) * 100]
+  let ink = ''
+  for (const [i, links] of points) {
+    const [x, y] = xy(i)
+    const d = links.map((n) => 'M' + xy(n).join(' ') + 'L' + x + ' ' + y).join('')
+    ink += `<path class="silk" d="${d}"/><path class="thread" d="${d}"/>
+      <circle class="liberty" cx="${x}" cy="${y}" r="20"/>`
+  }
+  return ink
+}
 
 export function setupGo(panel: HTMLElement, l: Lang) {
   const t = switchLang(l)
@@ -10,31 +22,58 @@ export function setupGo(panel: HTMLElement, l: Lang) {
   const title = panel.querySelector('[data-go-turn]')!
   const page = panel.querySelector('[data-go-index]')!
   const hint = panel.querySelector<HTMLButtonElement>('[data-go-hint]')!
+  const learn = panel.querySelector<HTMLButtonElement>('[data-go-learn]')!
   const reset = panel.querySelector<HTMLButtonElement>('[data-go-reset]')!
+  const marks = panel.querySelector<SVGSVGElement>('.liberties')!
+  const review = panel.querySelector<HTMLElement>('.moves')!
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let current = 0,
     step = 0,
     active = 0,
     miss = -1,
-    board = '',
-    previous = ''
-  let pending = 0
+    pending = 0
+  let teaching = false
   let problem: (typeof problems)[number] = problems[0]
+  // Each entry is a real position after captures. Review only becomes
+  // available when the visitor has played through the whole problem.
+  let positions: string[] = []
+  const complete = () => positions.length > problem.line.length
   panel.querySelectorAll<HTMLElement>('.go-actions,.go-pages').forEach((el) => (el.hidden = false))
-  const instruction = () => (step === 2 && 'reply' in problem ? problem.reply[l] : problem.prompt[l])
-  function update(msg: string) {
-    const solved = step === problem.line.length
+  function instruction() {
+    if (step === problem.line.length) return problem.end[l]
+    if (step === 2 && 'reply' in problem) return problem.reply[l]
+    if (step === 1 && 'defense' in problem) return problem.defense[l]
+    return teaching || complete() ? problem.lesson[l] : problem.prompt[l]
+  }
+
+  function update(msg = instruction()) {
+    const board = positions[step]
+    const solved = complete()
+    const final = step === problem.line.length
     const help = hint.getAttribute('aria-pressed') === 'true'
+    const liberties = teaching || solved ? whiteLiberties(board) : new Map<number, number[]>()
+    marks.innerHTML = trace(liberties)
+    learn.hidden = hint.hidden = solved
+    review.hidden = !solved
+    learn.setAttribute('aria-pressed', String(teaching))
     hint.disabled = solved || !!pending
-    title.textContent = solved
+    for (const [i, item] of [...review.children].entries())
+      item.setAttribute('aria-pressed', String(i === step))
+    title.classList.toggle('captured', final)
+    title.textContent = final
       ? t('Captured', '提子成功')
-      : pending
-        ? t('White replies', '白棋應手')
-        : t('Black to play', '黑先')
+      : solved
+        ? step === 0
+          ? t('Opening', '原題')
+          : (step % 2 ? t('Black', '黑棋') : t('White', '白棋')) + ' · ' + coord(problem.line[step - 1])
+        : pending
+          ? t('White replies', '白棋應手')
+          : t('Black to play', '黑先')
     page.textContent = current + 1 + ' / ' + problems.length
     status.textContent = msg
     for (const [i, cell] of cells.entries()) {
-      const stone = board[i] !== '.',
-        here = problem.line[step] === i && help
+      const stone = board[i] !== '.'
+      const here = problem.line[step] === i && help
       const recent = problem.line[step - 1] === i
       cell.className =
         (board[i] === 'B' ? 'stone black' : board[i] === 'W' ? 'stone white' : 'empty') +
@@ -45,7 +84,11 @@ export function setupGo(panel: HTMLElement, l: Lang) {
         board[i] === 'B' ? t('Black', '黑棋') : board[i] === 'W' ? t('White', '白棋') : t('empty', '空點')
       cell.setAttribute(
         'aria-label',
-        coord(i) + ' ' + label + (here ? t(', suggested move', '，建議落點') : ''),
+        coord(i) +
+          ' ' +
+          label +
+          (liberties.has(i) ? t(', liberty of White', '，白棋的氣') : '') +
+          (here ? t(', suggested move', '，建議落點') : ''),
       )
       cell.setAttribute('aria-disabled', String(stone || solved || !!pending))
       cell.disabled = false
@@ -58,19 +101,49 @@ export function setupGo(panel: HTMLElement, l: Lang) {
     current = (index + problems.length) % problems.length
     problem = problems[current]
     step = 0
-    board = problem.rows.join('')
-    previous = ''
+    positions = [problem.rows.join('')]
     miss = -1
-    active = board.indexOf('.')
+    active = positions[0].indexOf('.')
     hint.setAttribute('aria-pressed', 'false')
-    update(instruction())
+    review.replaceChildren()
+    panel.querySelectorAll('.taken').forEach((el) => el.remove())
+    update()
+  }
+  function record() {
+    for (let i = 0; i < positions.length; i++) {
+      const point = i ? coord(problem.line[i - 1]) : t('Start', '原題')
+      const button = document.createElement('button')
+      const label = i ? (i % 2 ? t('Black', '黑棋') : t('White', '白棋')) + ' · ' + point : point
+      button.setAttribute('aria-label', t('Review · ', '複盤 · ') + label)
+      button.textContent = point
+      if (i) button.className = i % 2 ? 'dark-move' : 'light-move'
+      button.onclick = () => {
+        step = i
+        update()
+      }
+      review.append(button)
+    }
+  }
+  function place(turn: { board: string; taken: number[] }) {
+    const before = positions[step]
+    positions.push(turn.board)
+    step++
+    if (complete()) record()
+    if (reduced.matches) return
+    for (const i of turn.taken) {
+      const ghost = document.createElement('span')
+      ghost.className = before[i] === 'B' ? 'taken dark-move' : 'taken light-move'
+      ghost.setAttribute('aria-hidden', 'true')
+      ghost.onanimationend = () => ghost.remove()
+      cells[i].append(ghost)
+    }
   }
   function move(i: number) {
-    if (pending || step === problem.line.length || board[i] !== '.') return
+    const board = positions[step]
+    if (pending || complete() || board[i] !== '.') return
     miss = -1
     hint.setAttribute('aria-pressed', 'false')
-    const before = board
-    const black = play(board, i, 'B', previous)
+    const black = play(board, i, 'B', positions[step - 1])
     if (!black || i !== problem.line[step]) {
       miss = i
       update(
@@ -80,28 +153,28 @@ export function setupGo(panel: HTMLElement, l: Lang) {
       )
       return
     }
-    board = black.board
-    step++
-    if (step === problem.line.length) {
-      update(problem.end[l])
+    place(black)
+    if (complete()) {
+      update()
       return
     }
-    // The book reply is the only defense that fills White’s last liberty.
-    // Run it through the same rules, including the capture at A5.
-    const reply = problem.line[step]
+    // White follows the only escape, including the capture at A5.
     const respond = () => {
       pending = 0
-      const white = play(board, reply, 'W', before)!
-      previous = board
-      board = white.board
-      step++
-      update(instruction())
+      place(play(positions[step], problem.line[step], 'W', board)!)
+      update()
     }
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) respond()
+    if (reduced.matches) respond()
     else {
-      pending = window.setTimeout(respond, 600)
+      pending = window.setTimeout(respond, teaching ? 1200 : 600)
       update(t('White has one liberty left.', '白棋只剩一口氣。'))
     }
+  }
+  learn.onclick = () => {
+    teaching = !teaching
+    hint.setAttribute('aria-pressed', 'false')
+    miss = -1
+    update()
   }
   for (const [i, cell] of cells.entries()) {
     cell.onfocus = () => {

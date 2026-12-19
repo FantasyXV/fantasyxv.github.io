@@ -8,24 +8,20 @@ document.addEventListener(
   'readystatechange',
   () => {
     const day = document.querySelector<HTMLImageElement>('.day-art')!
-    let started = false
     function reveal() {
       if (!day.naturalWidth) day.hidden = true
       root.classList.remove('dawn')
-      gallery()
     }
     if (day.complete) reveal()
-    else {
-      day.onload = day.onerror = reveal
-      // Give the opening spread the connection until a visitor moves past it.
-      if (location.hash || scrollY) gallery()
-      else window.addEventListener('scroll', gallery, { once: true })
-    }
+    else day.onload = day.onerror = reveal
+    if (!window.IntersectionObserver) return
 
-    function gallery() {
-      if (started || !window.IntersectionObserver) return
-      started = true
-      const photos = new IntersectionObserver(
+    // Show whatever is already in view. Once the reader starts moving,
+    // give upcoming photographs half a screen of lead time.
+    let photos: IntersectionObserver
+    function gallery(advance: boolean) {
+      photos?.disconnect()
+      photos = new IntersectionObserver(
         (entries, observer) => {
           for (const { isIntersecting, target } of entries) {
             if (!isIntersecting) continue
@@ -33,10 +29,13 @@ document.addEventListener(
             observer.unobserve(target)
           }
         },
-        { rootMargin: '480px 0px' },
+        { rootMargin: advance ? '480px 0px' : '0px' },
       )
-      for (const art of document.querySelectorAll('.plate-art')) photos.observe(art)
+      for (const art of document.querySelectorAll('.plate-art:not(.in-view)')) photos.observe(art)
     }
+    const moved = Boolean(location.hash || scrollY)
+    gallery(moved)
+    if (!moved) window.addEventListener('scroll', () => gallery(true), { once: true, passive: true })
   },
   { once: true },
 )

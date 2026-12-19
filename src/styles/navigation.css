@@ -53,15 +53,15 @@
     mask-image: linear-gradient(90deg, transparent 9%, var(--frost) 31%, var(--paper) 73%);
     animation: unfold-photo var(--sweep) var(--ease) both;
   }
-  .top.open nav > a:nth-child(2)::after {
+  .top.open nav > a:nth-of-type(2)::after {
     background-position-y: calc(100% / 3);
     animation-delay: 50ms;
   }
-  .top.open nav > a:nth-child(3)::after {
+  .top.open nav > a:nth-of-type(3)::after {
     background-position-y: calc(200% / 3);
     animation-delay: 100ms;
   }
-  .top.open nav > a:nth-child(4)::after {
+  .top.open nav > a:nth-of-type(4)::after {
     background-position-y: 100%;
     animation-delay: 150ms;
   }

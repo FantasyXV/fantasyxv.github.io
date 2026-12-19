@@ -343,41 +343,6 @@
   flex: 1;
   min-width: 0;
 }
-.line-editor input[type='range'] {
-  display: block;
-  width: 100%;
-  margin: 0;
-  min-width: 0;
-  height: var(--hit);
-  cursor: pointer;
-  accent-color: var(--accent);
-  appearance: none;
-  background: linear-gradient(90deg, var(--accent) 0 var(--fill), var(--console-mark) var(--fill) 100%)
-    no-repeat center/100% var(--handle);
-}
-.line-editor input[type='range']::-webkit-slider-thumb {
-  appearance: none;
-  display: block;
-  height: var(--thumb);
-  width: var(--thumb);
-  background: var(--ink);
-  border-radius: var(--circle);
-  box-shadow: var(--lace);
-}
-.line-editor input[type='range']::-moz-range-thumb {
-  height: var(--thumb);
-  width: var(--thumb);
-  background: var(--ink);
-  border: 0;
-  border-radius: var(--circle);
-  box-shadow: var(--lace);
-}
-@media (forced-colors: active) {
-  .line-editor input[type='range'],
-  .line-editor input[type='range']::-webkit-slider-thumb {
-    appearance: auto;
-  }
-}
 .line-diagnostic {
   border-top: var(--rail-line);
   padding: var(--s2) var(--s5);
@@ -387,6 +352,10 @@
 .line-diagnostic button {
   white-space: nowrap;
   color: var(--accent);
+}
+.line-diagnostic [data-line-sheet] {
+  margin-left: auto;
+  color: var(--ink);
 }
 .line-diagnostic button:not(:disabled):hover {
   color: var(--active);
@@ -541,12 +510,6 @@
 .line-log button:hover {
   color: var(--active);
   text-decoration: underline;
-}
-.lab-credit {
-  color: var(--ink-3);
-  font-size: var(--sm);
-  margin-top: var(--s4);
-  max-width: var(--wide);
 }
 .line-diagram {
   --span: 4;
@@ -1014,8 +977,8 @@
     min-width: 0;
   }
   .line-diagnostic {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: auto 1fr;
     gap: 0;
     padding: 0 var(--s3) var(--s3);
   }
@@ -1023,6 +986,7 @@
     justify-content: flex-start;
   }
   .line-diagnostic p {
+    grid-area: 2 / 1 / 3 / -1;
     padding-left: 0;
     border-left: 0;
   }

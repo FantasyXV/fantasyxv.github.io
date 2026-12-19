@@ -46,12 +46,32 @@ export async function tryEditor(p: Page, gl = true) {
   const n = async (s: string) => parseFloat(await p.locator(s).innerText())
   assert.equal(await n('[data-pace-active]'), 8)
   assert.equal(await n('[data-pace-wait]'), 8)
+  const watch = async (active: number, wait: number, id: string) => {
+    assert.equal(parseFloat((await p.locator('[data-active-time]').textContent())!), active)
+    assert.equal(parseFloat((await p.locator('[data-waiting-time]').textContent())!), wait)
+    assert.equal(await p.locator('[data-watch-part]').textContent(), id)
+    const arc = await p
+      .locator('[data-elapsed-arc] .clock-idle')
+      .evaluateAll((spans) => spans.reduce((a, s) => a + parseFloat(s.getAttribute('stroke-dasharray')!), 0))
+    assert.ok(Math.abs(arc - wait / (active + wait)) < 0.00001)
+  }
+  await watch(8, 8, 'U5')
   assert.equal(await p.locator('.pace-lane .held').count(), 1)
   assert.ok(await p.locator('[data-original-count]').isHidden())
   await press('example')
   await check(13)
+  await press('sheet')
+  const sheet = p.locator('.run-sheet')
+  assert.equal(await sheet.locator('.part-row').count(), 8)
+  assert.equal(await sheet.locator('.time-ruler .idle').count(), 0)
+  assert.equal(await sheet.locator('.time-ruler .original-exit').count(), 8)
+  assert.equal(parseFloat(await sheet.locator('strong').innerText()), 13)
+  assert.ok((await sheet.locator('.sheet-credit a').getAttribute('href'))?.includes('mill-8-1-3-5-8-timing-'))
+  await p.keyboard.press('Escape')
+  await sheet.waitFor({ state: 'detached' })
   assert.equal(await n('[data-pace-active]'), 6)
   assert.equal(await n('[data-pace-wait]'), 0)
+  await watch(6, 0, 'U5')
   assert.ok((await p.locator('[data-before-wait]').innerText()).includes('8'))
   assert.equal(await n('[data-pace-count]'), 3)
   assert.equal(await n('[data-original-count]'), 1)
@@ -60,6 +80,7 @@ export async function tryEditor(p: Page, gl = true) {
   assert.equal(await scrub.inputValue(), '29')
   assert.equal(await n('[data-original-count]'), 8)
   await set('pace-unit', '1')
+  await watch(6, 0, 'U1')
   assert.equal(await p.locator('#unit').inputValue(), '1')
   assert.equal(await scrub.inputValue(), '0')
   await press('play')
@@ -78,6 +99,12 @@ export async function tryEditor(p: Page, gl = true) {
   assert.ok(await p.locator('dialog.line-zoom[open]').isVisible())
   await set('line-scenario', 'floor')
   await check(88.5)
+  await press('sheet')
+  assert.equal(await sheet.locator('.part-row').count(), 24)
+  assert.equal(await sheet.locator('.elevation').count(), 12)
+  await sheet.locator('[data-close]').click()
+  await sheet.waitFor({ state: 'detached' })
+  assert.ok(await p.locator('dialog.line-zoom[open]').isVisible())
   await press('example')
   await check(63.5)
   const floorTop = await transportTop()
@@ -122,6 +149,11 @@ export async function tryEditor(p: Page, gl = true) {
   await backup.waitFor()
   assert.equal(await backup.inputValue(), link)
   await press('dismiss')
+  await press('sheet')
+  assert.equal(await sheet.locator('.sheet-credit a').getAttribute('href'), link)
+  assert.equal(await sheet.locator('.part-row').count(), 14)
+  await p.keyboard.press('Escape')
+  await sheet.waitFor({ state: 'detached' })
   const snapshot = (page: Page) =>
     page.locator('.line-editor').evaluate((el) => ({
       times: [...el.querySelectorAll('input,select')]
@@ -167,6 +199,22 @@ export async function tryEditor(p: Page, gl = true) {
   await check(88.5)
   await set('line-scenario', 'mill')
   await check(29)
+  await press('sheet')
+  const part = sheet.locator('[data-follow="5"]')
+  assert.equal(await part.locator('.idle').count(), 1)
+  assert.equal(await part.locator('b').last().innerText(), '20')
+  assert.equal(await sheet.getByRole('button', { name: /U5.*8.*20/ }).count(), 1)
+  await part.click()
+  assert.equal(await p.locator('input[data-time]').inputValue(), '8')
+  assert.equal(await p.locator('#station-kind').inputValue(), '0')
+  await press('pace')
+  await press('sheet')
+  await sheet.locator('[data-follow="2"]').press('Enter')
+  assert.equal(await p.locator('#pace-unit').inputValue(), '2')
+  assert.equal(await p.locator('.pace-scrub').inputValue(), '5')
+  assert.equal(await p.locator('#station-kind').inputValue(), '1')
+  await press('pace')
+  await press('reset')
 }
 
 export async function tryShift(p: Page) {
@@ -210,4 +258,19 @@ export async function tryShift(p: Page) {
   assert.equal(await p.locator('.chapters [aria-current]').count(), 1)
   assert.equal(await p.locator('.dispatch figure:first-child .arrived').count(), 14)
   assert.equal(await p.locator('.dispatch figure:last-child .arrived').count(), 4)
+  for (const [row, chapter] of [1, 4].entries()) {
+    const link = p.locator('.dispatch [data-replay-at]').nth(row)
+    const cue = await link.getAttribute('data-replay-at')
+    assert.equal(cue, await buttons.nth(chapter).getAttribute('data-time'))
+    await link.click()
+    await p.waitForFunction((i) => {
+      const clip = document.querySelector('video')!
+      return (
+        !clip.paused &&
+        !clip.seeking &&
+        document.querySelectorAll('.chapters button')[i].hasAttribute('aria-current')
+      )
+    }, chapter)
+    await video.evaluate((el: HTMLVideoElement) => el.pause())
+  }
 }

@@ -4,18 +4,22 @@ import type { Page } from 'playwright-core'
 import { browser } from '../scripts/chromium'
 import { preview } from '../scripts/preview.mjs'
 import { tryReel } from './reel-browser'
+import { tryLoop, tryStillLoop } from './tram-browser'
+import { tryContinuity } from './continuity-browser'
 import { tryPiano, tryTouchPiano } from './piano-browser'
 import { tryGallery, tryPosters } from './gallery-browser'
 import { tryGo } from './go-browser'
 import { tryAlbum } from './photos-browser'
 import { tryStudies } from './sketchbook-browser'
 import { tryDrawing, tryMicrophone } from './voice-browser'
+import { tryListening, tryListeningLink } from './ear-browser'
 import { tryBench, tryMotion } from './reach-browser'
 import { tryTown } from './town-browser'
+import { tryCaseCover } from './case-browser'
 import { tryPlan } from './plan-browser'
 import { tryEditor, tryShift } from './line-browser'
 import { work } from '../content/projects'
-import { pdf, url as route, root } from '../src/html'
+import { contactPrint, pdf, url as route, root } from '../src/html'
 import { profile, type Lang } from '../content/profile'
 
 const { server, url } = await preview()
@@ -55,6 +59,15 @@ async function layout(p: Page, l: Lang) {
     await p.evaluate(() => document.fonts.ready)
     for (const width of widths) {
       await p.setViewportSize({ width, height: width <= 760 ? 844 : 970 })
+      // Viewport changes are synchronous in the driver. The browser dispatches
+      // the media query that moves the studio controls just before rendering.
+      if (path === root(l))
+        await p.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            ),
+        )
       // A studio pin has a 44px focus target and a larger, irregular hit area.
       // Check the visible marker, its label and the painted target separately.
       const spills = await p.evaluate(() =>
@@ -183,7 +196,25 @@ async function interactions(p: Page, l: Lang) {
     await p.locator('.menu').click()
     await p.keyboard.press('Escape')
     assert.equal(await p.locator('.menu').getAttribute('aria-expanded'), 'false')
+    await p.locator('.menu').click()
   }
+  await p.locator('.top .browse').press('Enter')
+  await p.locator('.directory:visible').waitFor()
+  assert.equal(await p.locator('.folio-demo').count(), 5)
+  for (const [i, link] of (await p.locator('.folio-demo').all()).entries())
+    assert.equal(await link.getAttribute('href'), paths(l)[i + 1] + '#demo')
+  await p.keyboard.press('ArrowDown')
+  assert.ok(
+    await p
+      .locator('.folio-name')
+      .first()
+      .evaluate((a) => a === document.activeElement),
+  )
+  if (l === 'en') await p.locator('.folio-art img[src$="voice-room.webp"]').waitFor()
+  await audit(p, 'Project directory ' + l)
+  await p.keyboard.press('Escape')
+  await p.locator('.directory').waitFor({ state: 'hidden' })
+  await p.locator(l === 'zh' ? '.menu:focus' : '.browse:focus').waitFor()
   for (const to of ['#projects', '#recognition', '#about']) {
     if (l === 'zh') await p.locator('.menu').click()
     await p.locator('nav a[href$="' + to + '"]').click()
@@ -222,6 +253,20 @@ async function interactions(p: Page, l: Lang) {
     await p.locator('.copy-report').first().innerText(),
     l === 'en' ? 'Copy manually' : '請手動複製',
   )
+  await p.locator('.card-launch').click()
+  await p.waitForURL('**/#card')
+  const card = p.locator('.name-card')
+  await card.locator('img').evaluate((img: HTMLImageElement) => img.decode())
+  for (const [i, file] of ['/documents/Kuan-Ting-Lu.vcf', contactPrint(l)].entries()) {
+    const download = p.waitForEvent('download')
+    await card.locator('a').nth(i).click()
+    const saved = await download
+    assert.equal('/documents/' + saved.suggestedFilename(), file)
+    assert.ok(readFileSync(await saved.path()).equals(readFileSync('dist' + file)))
+  }
+  await p.keyboard.press('Escape')
+  await p.waitForURL('**/#contact')
+  await card.waitFor({ state: 'hidden' })
   await p.locator('.concert-link').click()
   await p.locator('dialog.piano:visible').waitFor()
   await p.keyboard.press('Escape')
@@ -260,6 +305,17 @@ async function interactions(p: Page, l: Lang) {
   const handoff = await p.locator('.factory-plate .launch').getAttribute('href')
   assert.ok(handoff?.includes('?line=mill-8-1-3-5-8-model-'))
   assert.ok(handoff?.endsWith('#demo'))
+  await p.locator('[data-find-part]').click()
+  const scrub = p.locator('[data-when]')
+  for (const rate of [3, 1]) {
+    await p.locator('[data-rate="' + rate + '"]').click()
+    assert.equal(await scrub.inputValue(), '8')
+    const stage =
+      l === 'en' ? (rate === 3 ? 'Belt stopped' : 'Milling') : rate === 3 ? '輸送帶停住' : '銑削中'
+    assert.equal(await p.locator('.part-mark').innerText(), 'U5 · ' + stage)
+  }
+  await scrub.fill('9.5')
+  assert.ok((await p.locator('.factory-plate .launch').getAttribute('href'))?.includes('-5-9.5-model-'))
   const checkLinks = async () => {
     for (const link of await p.locator('.plate-actions .launch').all()) {
       await link.hover()
@@ -272,6 +328,8 @@ async function interactions(p: Page, l: Lang) {
   }
   await checkLinks()
   await p.locator('[data-view="list"]').click()
+  assert.ok(p.url().endsWith('#index'))
+  assert.equal(await p.locator('.high-point:visible').count(), 5)
   await checkLinks()
   const thumbWidths = await p
     .locator('.plate-photo')
@@ -364,6 +422,7 @@ async function interactions(p: Page, l: Lang) {
     await go(0)
   }
   await go(1)
+  await tryCaseCover(p, 'tones')
   await p.locator('.jump').click()
   assert.ok(p.url().endsWith('#demo'))
   await p.locator('.report-image .expand').click()
@@ -377,7 +436,9 @@ async function interactions(p: Page, l: Lang) {
     await p.locator('[data-sound]').click()
   }
   await tryDrawing(p)
+  await tryListening(p, l, audit)
   await go(2)
+  await tryCaseCover(p, 'line')
   await tryEditor(p)
   await tryShift(p)
   await p.locator('[type=checkbox]').check()
@@ -412,7 +473,14 @@ async function interactions(p: Page, l: Lang) {
   assert.equal(await p.locator('.verdict .yes').count(), 2)
   await tryBench(p)
   await tryMotion(p, l)
-  await p.locator('a[href="#outputs"]').click()
+  await p.locator('.research-hero .read-on[href="#outputs"]').click()
+  assert.ok(p.url().endsWith('#outputs'))
+  if (l === 'en') {
+    await p.locator('.on-page [href="#method"]').click()
+    assert.ok(p.url().endsWith('#method'))
+    await p.locator('.on-page [href="#outputs"]').click()
+    assert.ok(p.url().endsWith('#outputs'))
+  }
   assert.equal(await p.locator('.publication [download]').count(), 2)
   for (const cite of await p.locator('.publication [download]').all()) {
     const pending = p.waitForEvent('download')
@@ -425,12 +493,14 @@ async function interactions(p: Page, l: Lang) {
     )
   }
   await go(4)
+  await tryCaseCover(p, 'plan')
   await p.locator('[type=range]').press('End')
   assert.equal(await p.locator('[data-machines] g').count(), 6)
   await p.locator('[type=range]').press('Home')
   assert.equal(await p.locator('[data-machines] g').count(), 12)
   await tryPlan(p)
   await go(5)
+  await tryCaseCover(p, 'memory')
   for (const i of [1, 2, 0]) {
     const before = await p.locator('blockquote').textContent()
     await p.locator('[data-person]').nth(i).click()
@@ -445,6 +515,8 @@ try {
     watch(p)
     await layout(p, l)
     await interactions(p, l)
+    await tryLoop(p, url, l, audit)
+    await tryContinuity(p, url, l)
     await p.close()
   }
   const music = await chrome.newPage()
@@ -454,7 +526,9 @@ try {
   await music.addInitScript('window.AudioContext = undefined')
   await music.goto(url + paths('en')[1] + '#demo')
   await tryDrawing(music)
+  await tryListening(music, 'en', audit)
   await music.close()
+  await tryListeningLink(chrome, url + paths('en')[1])
   await tryMicrophone(chrome, url + paths('en')[1] + '#demo')
   const basic = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } })
   await basic.goto(url)
@@ -468,7 +542,14 @@ try {
   await basic.locator('label[for=show-routes]').click()
   assert.ok(await basic.locator('.route-map').isVisible())
   assert.equal(await basic.locator('.sketch-controls:visible').count(), 0)
+  await basic.goto(url + '/tram/')
+  assert.equal(await basic.locator('.line-stops a:visible').count(), work.length)
+  assert.ok(await basic.locator('[data-still]').isVisible())
   await basic.close()
+  const still = await chrome.newPage({ reducedMotion: 'reduce', viewport: { width: 360, height: 790 } })
+  watch(still)
+  await tryStillLoop(still, url)
+  await still.close()
   const phone = await chrome.newPage({
     isMobile: true,
     hasTouch: true,
@@ -481,10 +562,20 @@ try {
   await phone.route('**/images/placement.webp', (r) => r.abort())
   await phone.route('**/images/taipei.webp', (r) => r.abort())
   await phone.goto(url)
-  await phone.locator('.plate-art.in-view').first().waitFor()
+  await phone.locator('html:not(.dawn)').waitFor()
   assert.ok(await phone.locator('.dawn-print').isVisible())
   assert.ok(await phone.locator('.day-art').isHidden())
   assert.ok(artRequests.includes('/images/medal-preview.jpg'))
+  assert.ok(!artRequests.includes('/images/voice-room.webp'))
+  await phone.locator('.plate-art').first().scrollIntoViewIfNeeded()
+  await phone.locator('.plate-art.in-view').first().waitFor()
+  await phone
+    .locator('.plate-art')
+    .first()
+    .locator('img')
+    .first()
+    .evaluate((img: HTMLImageElement) => img.decode())
+  assert.ok(artRequests.includes('/images/voice-room.webp'))
   assert.ok(!artRequests.includes('/images/geneva-gold.jpg'))
   assert.ok(!artRequests.includes('/images/lantern-town.webp'))
   assert.ok(!artRequests.some((path) => path.startsWith('/media/studio')))
@@ -556,7 +647,13 @@ try {
   await phone.locator('[data-turn="1"]').tap()
   assert.equal(await phone.locator('[data-zoom]').getAttribute('aria-pressed'), 'false')
   await phone.locator('[data-close]').tap()
-  await phone.locator('.street').tap({ position: { x: 8, y: 50 } })
+  // Touch the road itself, below the lens switch.
+  await phone.locator('.street').tap({ position: { x: 10, y: 96 } })
+  assert.notEqual(await phone.locator('[data-bus-width]').innerText(), '100%')
+  await phone.locator('[data-straighten]').tap()
+  await phone.waitForFunction(() => document.querySelector('[data-bus-width]')!.textContent === '100%')
+  await phone.locator('[data-straighten]').tap()
+  await phone.locator('.street canvas').waitFor({ state: 'hidden' })
   assert.notEqual(await phone.locator('[data-bus-width]').innerText(), '100%')
   await phone.locator('label[for=show-routes]').tap()
   await phone.locator('[data-step="1"]').tap()

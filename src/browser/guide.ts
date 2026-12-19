@@ -1,0 +1,139 @@
+// The directory stays usable with ordinary links. Only the currently browsed
+// photograph is fetched, and only on layouts with space for the facing page.
+export function guide() {
+  const dialog = document.querySelector<HTMLDialogElement>('.directory')!
+  const close = dialog.querySelector<HTMLButtonElement>('[data-shut]')!
+  const label = dialog.querySelector<HTMLElement>('.folio-blurb')!
+  const picture = dialog.querySelector<HTMLElement>('.folio-art')!
+  const entries = [...dialog.querySelectorAll<HTMLLIElement>('[data-preview]')]
+  const wide = matchMedia('(min-width: 800px) and (min-height: 580px)')
+  let selected: HTMLLIElement
+  function show(entry: HTMLLIElement) {
+    selected?.classList.remove('chosen')
+    selected = entry
+    entry.classList.add('chosen')
+    if (!wide.matches) return
+    label.replaceChildren(entry.querySelector('template')!.content.cloneNode(true))
+    const path = entry.dataset.preview!
+    if (picture.querySelector('img')?.getAttribute('src') === path) return
+    const frame = new Image()
+    frame.alt = ''
+    frame.onload = () => {
+      if (selected !== entry || !dialog.open) return
+      const old = picture.querySelector('img')
+      if (old) old.replaceWith(frame)
+      else picture.prepend(frame)
+    }
+    frame.onerror = () => {
+      if (selected === entry) picture.querySelector('img')?.remove()
+    }
+    frame.src = path
+  }
+  const initial = dialog.querySelector('[aria-current]')?.closest('li') ?? entries[entries.length - 1]
+  for (const item of entries) {
+    item.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') show(item)
+    })
+    item.addEventListener('focusin', () => show(item))
+  }
+  let returnTo: HTMLButtonElement
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-guide]')) {
+    button.hidden = false
+    button.onclick = () => {
+      returnTo = button
+      dialog.showModal()
+      dialog.scrollTop = 0
+      show(initial)
+      close.focus({ preventScroll: true })
+    }
+  }
+  dialog.addEventListener('close', () => {
+    // Opening from the small menu collapses that menu and hides its button.
+    if (returnTo.closest('#nav') && !returnTo.offsetWidth)
+      document.querySelector<HTMLButtonElement>('.menu')!.focus({ preventScroll: true })
+  })
+  wide.addEventListener('change', () => {
+    if (wide.matches && dialog.open) show(selected)
+  })
+  close.onclick = () => dialog.close()
+  dialog.addEventListener('click', (event) => {
+    const a = (event.target as Element).closest('a')
+    if (event.target === dialog || (a && !a.download && !event.ctrlKey && !event.metaKey && !event.shiftKey))
+      dialog.close()
+  })
+  dialog.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
+    const index = entries.indexOf(selected)
+    const next = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+    if (!next) return
+    event.preventDefault()
+    entries[(index + next + entries.length) % entries.length]
+      .querySelector<HTMLAnchorElement>('.folio-name')!
+      .focus()
+  })
+}
+
+export function readingLine() {
+  const ribbon = document.querySelector<HTMLElement>('.reading-line')!
+  const line = ribbon.querySelector('i')!
+  const other = ribbon.querySelector<HTMLAnchorElement>('[data-other]')!
+  const links = [...ribbon.querySelectorAll<HTMLAnchorElement>('.on-page a,.reader-contact')]
+  const headings = links.map((a) => document.getElementById(a.hash.slice(1))!)
+  const first = headings[0]
+  const compact = matchMedia('(max-width: 960px), (max-height: 575px)')
+  let previous = scrollY,
+    visible = false,
+    current = -1
+  function update() {
+    const y = scrollY
+    const below = first.getBoundingClientRect().top < ribbon.offsetHeight + 100
+    const destination = location.hash === '#main' || location.hash === '#top'
+    const keyboard =
+      ribbon.contains(document.activeElement) && document.activeElement?.matches(':focus-visible')
+    // At a chapter link the browser reserves a strip for us. Fill that
+    // space on phones too, then tuck it away on the next downward scroll.
+    const chapter = compact.matches && location.hash && document.getElementById(location.hash.slice(1))
+    const atLink =
+      chapter &&
+      Math.abs(
+        chapter.getBoundingClientRect().top -
+          parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+      ) < 2
+    if (!below || (destination && y < innerHeight * 0.5)) visible = false
+    else if (!compact.matches || keyboard || y < previous - 4 || atLink) visible = true
+    else if (y > previous + 3) visible = false
+    previous = y
+    if (ribbon.inert === visible) {
+      ribbon.inert = !visible
+      ribbon.classList.toggle('in-reading', visible)
+    }
+    if (!visible) return
+    const checkpoint = innerHeight * 0.29
+    let index = 0
+    for (let i = 1; i < headings.length; i++)
+      if (headings[i].getBoundingClientRect().top <= checkpoint) index = i
+    const range = document.documentElement.scrollHeight - innerHeight
+    if (y >= range - 2) index = headings.length - 1
+    if (index !== current) {
+      links[current]?.removeAttribute('aria-current')
+      current = index
+      links[index].setAttribute('aria-current', 'location')
+    }
+    line.style.transform = `scaleX(${Math.min(1, y / Math.max(1, range))})`
+  }
+  function matchChapter() {
+    other.hash = links[current]?.hash ?? location.hash
+    if (other.hash === '#projects' && document.querySelector('.collection.rows')) other.hash = 'index'
+    if (other.hash === '#experiments')
+      other.hash = document.querySelector<HTMLInputElement>('[name=sketch]:checked')!.value
+    other.search = document.querySelector<HTMLAnchorElement>('.language')!.search
+  }
+  other.addEventListener('click', matchChapter)
+  ribbon.inert = true
+  ribbon.hidden = false
+  update()
+  window.addEventListener('pageshow', update)
+  window.addEventListener('hashchange', update)
+  window.addEventListener('scroll', update, { passive: true })
+  new ResizeObserver(update).observe(document.body)
+}

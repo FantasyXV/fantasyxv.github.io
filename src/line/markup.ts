@@ -95,6 +95,7 @@ export function lineEditor(l: Lang) {
         <div class="line-diagnostic">
           <button type="button" data-line-block>${icon('trace')}<span></span></button>
           <p data-batch-action></p>
+          <button type="button" data-line-sheet aria-haspopup="dialog">${icon('pages')}${t('Run sheet', '模擬報表')}</button>
         </div>
       </div>
       <div class="line-adjust">
@@ -146,7 +147,7 @@ export function lineEditor(l: Lang) {
     </div>
     </div>
     <dialog class="line-zoom" aria-label="${label}"></dialog>
-    <p class="lab-credit">${t('Simulated parts, scheduled in your browser. Select a station to edit. Open Timing to compare the two runs and see how long each part waits.', '在瀏覽器中模擬零件流動。點選工站調整參數，再開啟時間圖，對照新舊產線與每個零件的等待時間。')}</p>
+    <p class="lab-credit">${t('Select a station to edit this simulation. Open Timing to compare how long each part waits in both runs.', '選取工站，修改模擬條件。開啟時間圖，比較兩次模擬中每個零件的等待時間。')}</p>
     <noscript><p>${t('The eight parts finish in 29 seconds. A one-second mill cycle cuts that to 13. Enable JavaScript to edit the line, or watch the recorded shift below.', '八件原本要 29 秒才做完，把銑床週期調成一秒後，整批 13 秒就能完成。開啟 JavaScript 可以操作產線，也可以直接觀看下方的班次錄影。')}</p></noscript>
   </section>`
 }

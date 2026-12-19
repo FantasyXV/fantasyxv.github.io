@@ -1,5 +1,5 @@
 import type { Lang } from '../../content/profile'
-import { icon, switchLang } from '../html'
+import { icon, switchLang, studyLink } from '../html'
 import { days, opening, residents, journal, storyControl } from './memory'
 import { face, spriteSheet, walker } from './sprites'
 
@@ -36,12 +36,16 @@ export function willowTown(l: Lang) {
   <div class="town-actions" hidden>
     <div class="fork" role="group" aria-labelledby="plan-question">
       <strong id="plan-question">${control.question}</strong>
+      <button data-epilogue hidden>${icon('lantern')}${t('Float a lantern', '放天燈')}</button>
       <div class="options">
         ${control.options.map((v, i) => `<button data-branch="${i}" aria-pressed="${i === 0}">${v}</button>`).join('')}
       </div>
     </div>
     <button data-tomorrow><span>${control.next}</span>${icon('arrow')}</button>
   </div></div>
-  <p class="lab-credit">${t('I scripted this story for the web. In Unity, the residents decide where to go and what to say.', '這段網頁故事有固定劇本。在 Unity 裡，居民會自己決定去哪裡、說什麼。')}</p>
+  <div class="demo-caption">
+    <p class="lab-credit">${t('I scripted this story for the web. In Unity, the residents decide where to go and what to say.', '這段網頁故事有固定劇本。在 Unity 裡，居民會自己決定去哪裡、說什麼。')}</p>
+    ${studyLink(l, t('Copy journal link', '複製日記連結'))}
+  </div>
 </section>`
 }

@@ -10,15 +10,15 @@ export const profile = {
   github: 'https://github.com/FantasyXV',
   city: bi('Taipei, Taiwan', '臺灣，臺北'),
   intro: bi(
-    'I led the team behind an AI tutor for Mandarin. I built a factory you can rewind. Now I study how robots know when to stop.',
+    'I led the team behind a Mandarin AI tutor. I built a factory you can rewind. Now I study how robots know when to stop.',
     '我帶領團隊開發了能逐字糾正中文發音的 AI 家教。我也做了一座可以倒帶的模擬工廠。現在，我研究機器人如何判斷任務已經完成。',
   ),
   degree: bi('M.S. student in Intelligent Manufacturing Technology', '智慧製造科技研究所碩士生'),
   university: bi('National Taiwan University of Science and Technology', '國立臺灣科技大學'),
   universityShort: bi('NTUST', '臺科大'),
   bio: bi(
-    'I’m an amateur 5-dan Go player and an ABRSM Grade 8 pianist. I’ve set out four Go problems for you. You take Black.',
-    '我的圍棋棋力是業餘五段，鋼琴則通過英國皇家音樂學院聯合委員會（ABRSM）八級檢定。我在這裡擺了四道棋題，請你執黑先下。',
+    'I’m an amateur 5-dan Go player and an ABRSM Grade 8 pianist. Take Black in four Go puzzles, or play the four tones of Mandarin on the piano.',
+    '我是圍棋業餘五段，也通過了英國皇家音樂學院聯合委員會（ABRSM）鋼琴八級檢定。你可以執黑挑戰四道棋題，或用鋼琴彈出國語的四聲。',
   ),
   interests: bi(
     'Amateur 5-dan in Go · ABRSM Grade 8 piano',

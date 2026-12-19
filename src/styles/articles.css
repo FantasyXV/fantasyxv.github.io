@@ -8,15 +8,6 @@
   min-height: var(--hit);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-group(*) {
-    animation-duration: var(--smooth);
-    animation-timing-function: var(--ease);
-  }
-}
 .text-links {
   flex-wrap: wrap;
   gap: var(--s2) var(--s6);

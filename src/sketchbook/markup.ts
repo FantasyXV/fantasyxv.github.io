@@ -10,7 +10,13 @@ function street(l: Lang) {
   const t = switchLang(l)
   return `<div class="sketch-art street">
     <img width="880" height="460" loading="lazy" src="/images/junction.svg" alt="${t('Overhead illustration of a bus at an intersection, projected through a fisheye lens.', '俯視路口的示意圖，公車經過魚眼鏡頭下方。')}">
-    <svg viewBox="-440 -230 880 460" aria-hidden="true"><g data-bus>${bus(0)}</g></svg>
+    <canvas width="880" height="460" hidden aria-hidden="true"></canvas>
+    <svg class="bus-layer" viewBox="-440 -230 880 460" aria-hidden="true"><g data-bus>${bus(0)}</g></svg>
+    <div class="camera-top">
+      <button data-straighten hidden>${icon('grid')}<span>${t('Straighten', '拉直畫面')}</span></button>
+      <button data-drive hidden aria-label="${t('Drive the bus', '發車')}">${icon('play')}</button>
+    </div>
+    <span class="sr" role="status" data-view-feedback></span>
   </div>
   <div class="sketch-controls drive">
    <label for="car-position">${t('Move bus', '移動公車')}</label>
@@ -55,9 +61,10 @@ function instructions(l: Lang) {
 function routeMap(l: Lang) {
   const t = switchLang(l)
   return `<div class="sketch-art route-map">
-    <svg viewBox="-4 0 104 90" role="img" aria-label="${t('Ten routes from the same depot. Amber marks the current vehicle. Red rings mark late stops.', '十條路線從同一個配送中心出發，選取的路線為琥珀色，紅圈代表逾時停靠點。')}">
+    <div class="delivery-view">
+    <svg class="districts" viewBox="-4 0 104 90" role="img" aria-label="${t('Ten routes from the same depot. Amber marks the current vehicle. Red rings mark late stops.', '十條路線從同一個配送中心出發，選取的路線為琥珀色，紅圈代表逾時停靠點。')}">
     <defs><pattern id="route-grid" x="0" y="0" width="5" height="5" patternUnits="userSpaceOnUse"><circle r=".19" cx="1" cy="1" fill="var(--technical)"/></pattern></defs>
-    <rect x="-4" y="0" width="104" height="90" fill="url(#route-grid)"/>
+    <rect x="-50" y="-50" width="200" height="200" fill="url(#route-grid)"/>
     ${trips
       .map(
         (trip, i) =>
@@ -72,16 +79,35 @@ function routeMap(l: Lang) {
       )
       .join('')}
     <rect x="38.5" y="38.5" width="3" height="3" fill="var(--lit)"/>
+    <g class="running-route" visibility="hidden">
+      <polyline data-trail fill="none" stroke="var(--cad-edge)" stroke-width=".17" stroke-linejoin="round"/>
+      <g data-van>
+        <path d="M.35-.16 1.1-.4V.4L.35.16z" fill="var(--beacon)" opacity=".3"/>
+        <rect x="-.64" y="-.39" width="1.33" height=".8" rx=".15" fill="var(--midnight)"/>
+        <rect x="-.59" y="-.34" width=".78" height=".68" rx=".065" fill="var(--lit)"/>
+        <path d="M-.49-.21h.56m-.56.2h.56m-.56.2h.56" stroke="var(--technical)" stroke-width=".054"/>
+        <path fill="var(--warning)" d="M.23-.34H.5L.64-.23v.46L.5.34H.23Z"/>
+        <path fill="var(--console)" d="M.38-.27.52-.21v.42L.38.27Z"/>
+        <path stroke="var(--beacon)" stroke-width=".08" d="M.64-.23v.12M.64.23v-.12"/>
+      </g>
+    </g>
     </svg>
+    <div class="follow-trip" hidden>
+      <button data-follow></button>
+      <input type="range" min="0" max="14" value="0" aria-label="${t('Stop on this route', '選擇配送站點')}" hidden>
+    </div>
+    </div>
     <div><div class="choose-route"><button data-step="-1" aria-label="${t('Previous vehicle', '上一輛車')}">${icon('left')}</button>
      <strong>${t('Truck', '車輛')} 1 / ${trips.length}</strong><button data-step="1" aria-label="${t('Next vehicle', '下一輛車')}">${icon('arrow')}</button></div>
-     <dl aria-live="polite" aria-atomic="true">${[t('Late stops', '逾時'), t('Load', '載重'), t('Distance', '距離'), t('Return', '回程')].map((s, i) => `<div><dt>${s}</dt><dd>${['0 / ' + trips[0].margin.length, trips[0].load + ' / 200', trips[0].distance.toFixed(2), t('On time', '準時')][i]}</dd></div>`).join('')}</dl>
+     <dl class="dispatch-total" aria-live="polite" aria-atomic="true">${[t('Late stops', '逾時'), t('Load', '載重'), t('Distance', '距離'), t('Return', '回程')].map((s, i) => `<div><dt>${s}</dt><dd>${['0 / ' + trips[0].margin.length, trips[0].load + ' / 200', trips[0].distance.toFixed(2), t('On time', '準時')][i]}</dd></div>`).join('')}</dl>
+     <dl class="visit" hidden>${[t('Stop', '站點'), t('Arrival', '到達時間'), t('Max delay', '延遲上限')].map((name) => `<div><dt>${name}</dt><dd></dd></div>`).join('')}
+       <div><dt class="sr">${t('Delivery', '送達')}</dt><dd></dd><dt class="sr">${t('Map', '地圖')}</dt><dd><button data-fleet>${icon('left')}${t('Fleet', '總覽')}</button></dd></div></dl>
     </div>
   </div>
   <div class="sketch-controls drive">
     <label for="dispatch">${t('Departure delay', '出發延遲')}</label>
     <input type="range" id="dispatch" min="0" max="50" value="0">
-    <span><b data-delay>0</b> ${t('units', '時間單位')}</span>
+    <span><b data-delay>0</b> <span data-delay-units>${t('units', '時間單位')}</span></span>
   </div>`
 }
 
@@ -89,13 +115,14 @@ export function sketchbook(l: Lang) {
   const t = switchLang(l)
   const pictures = { traffic: street, camera, draft: instructions, routes: routeMap }
   return `<section class="archive paper" id="experiments">
+    ${experiments.map(({ anchor }) => `<span class="study-anchor" id="${anchor}" aria-hidden="true"></span>`).join('')}
     <div class="wrap more" role="group" aria-labelledby="study-label">
     <h2 id="study-label">${t('Side projects', '其他實作')}</h2>
     ${experiments
       .map(
         (p, i) => `
       <label class="study-tab" for="show-${p.id}">
-        <input type="radio" name="sketch" value="${p.id}" id="show-${p.id}" aria-controls="study-${p.id}" ${i === 0 ? 'checked' : ''}>
+        <input type="radio" name="sketch" value="${p.anchor}" id="show-${p.id}" aria-controls="study-${p.id}" ${i === 0 ? 'checked' : ''}>
         ${emblem(p.id)}
         <span><span class="study-name">${p.title[l]}</span><span class="tab-name">${p.tab[l]}</span><span class="study-field">${p.field[l]}</span></span>
         ${icon('arrow')}

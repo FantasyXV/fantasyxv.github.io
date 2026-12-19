@@ -1,14 +1,8 @@
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
-import { noteName, durationOf, nocturne } from './score'
+import { noteName, durationOf, nocturne, contours } from './score'
 
 const letters = 'Z1X2CV3B4N5MAWSEDFTGYHUJK'
-const contours = [
-  ['mā', 'M2 4H38'],
-  ['má', 'M2 15L38 3'],
-  ['mǎ', 'M2 10Q13 23 23 14L38 2'],
-  ['mà', 'M2 3L38 17'],
-]
 
 export function piano(l: Lang) {
   const t = switchLang(l)
@@ -18,7 +12,7 @@ export function piano(l: Lang) {
     t('Dipping', '第三聲，先降後升'),
     t('Falling', '第四聲，降'),
   ]
-  return `<dialog class="piano" aria-labelledby="piano-title">
+  return `<dialog class="piano" id="piano" aria-labelledby="piano-title">
   <button class="dismiss" aria-label="${t('Close', '關閉')}">${icon('close')}</button>
   <div class="concert">
    <div class="xinyi" aria-hidden="true">
@@ -28,11 +22,26 @@ export function piano(l: Lang) {
    <div class="concert-title">
     <h2 id="piano-title">${t('Taipei in Four Tones', '臺北四聲')}</h2>
     <p>${t('A piano étude built on the four tones of Mandarin.', '把國語四聲的高低起伏，寫成一首鋼琴小品。')}</p>
-    <button data-score aria-pressed="false">${icon('play')}<span>${t('Play étude', '播放小品')}</span><span data-elapsed>0:${Math.ceil(durationOf(nocturne))}</span></button>
+    <div class="concert-switch">
+     <button data-score aria-pressed="false">${icon('play')}<span>${t('Play étude', '播放小品')}</span><span data-elapsed>0:${Math.ceil(durationOf(nocturne))}</span></button>
+     <button data-sheet aria-controls="score" aria-expanded="false">${icon('pages')} <span>${t('Sheet music', '看樂譜')}</span></button>
+    </div>
    </div>
    <div class="phrases" role="group" aria-label="${t('Play a phrase', '播放樂句')}">
    ${contours.map(([word, d], i) => `<button data-phrase="${i}" aria-pressed="false" aria-label="${word} · ${phraseNames[i]}" title="${phraseNames[i]}"><span lang="zh-Latn">${word}</span><svg aria-hidden="true" viewBox="0 0 40 20"><path d="${d}"/></svg></button>`).join('')}
    </div>
+  </div>
+  <div class="paper manuscript" id="score" tabindex="-1" hidden>
+    <div class="score-line">
+      <span>${t('Tap a bar', '點選小節試聽')}</span>
+      <div class="page-turn" hidden>
+        <button data-earlier aria-label="${t('Previous bars', '上一頁樂譜')}">${icon('left')}</button>
+        <span data-folio aria-live="polite"></span>
+        <button data-later aria-label="${t('Next bars', '下一頁樂譜')}">${icon('arrow')}</button>
+      </div>
+      <a download href="/documents/Taipei-in-Four-Tones.pdf" aria-label="${t('Download the score as PDF', '下載樂譜 PDF')}">${icon('download')} PDF</a>
+    </div>
+    <div class="systems" role="group" aria-label="${t('Play one bar of the étude', '單獨播放小品中的一個小節')}"></div>
   </div>
   <div class="piano-rail">
    <div class="register">
