@@ -1,3 +1,4 @@
+import { sentenceFilm } from './story'
 import { booth } from './booth-sheet'
 import { phrases, speechSource, type Phrase } from '../../content/mandarin'
 import { type Lang } from '../../content/profile'
@@ -82,7 +83,7 @@ export function recognition(l: Lang) {
     <p>${t('A replay of my two trained speech models on synthetic Mandarin from ', '以 ')}${outside(speechSource, 'Kokoro')}${t('. The Chinese line is one possible interpretation.', ' 合成中文語音，回放我訓練的兩套模型的辨識結果。漢字是一種可能的解讀。')}</p>
     <a href="#pitch">${t('Try pitch with your mic', '用麥克風練聲調')} ${icon('mic')}</a>
    </div>
- </section>${booth(l)}`
+ </section>${booth(l)}${sentenceFilm(l)}`
 }
 
 export function airGraph(l: Lang, i: number) {

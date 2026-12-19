@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { build } from 'esbuild'
 import { browser } from '../chromium'
 import { preview } from '../preview.mjs'
-import { length } from '../../content/film'
+import { length as studioLength } from '../../content/film'
 
 declare global {
   interface Window {
@@ -13,7 +13,10 @@ declare global {
   }
 }
 
-const dir = process.env.REEL_DIR || '.review/film'
+const sentence = process.argv.includes('--sentence')
+const length = sentence ? 45 : studioLength
+const file = sentence ? 'sentence' : 'studio'
+const dir = process.env.REEL_DIR || (sentence ? '.review/sentence' : '.review/film')
 mkdirSync(dir, { recursive: true })
 const proof = !process.argv.includes('--render')
 if (!proof) execFileSync('ffmpeg', ['-version'], { stdio: 'ignore', windowsHide: true })
@@ -26,7 +29,7 @@ try {
       console.warn(m.text().slice(0, 190))
   })
   const bundle = await build({
-    entryPoints: ['scripts/reel/stage.ts'],
+    entryPoints: [sentence ? 'scripts/reel/sentence.ts' : 'scripts/reel/stage.ts'],
     bundle: true,
     write: false,
     globalName: 'Cut',
@@ -51,18 +54,24 @@ try {
   const frame = async (t: number) =>
     Buffer.from(await page.evaluate(([s, p]) => window.Cut.render(s, p), [t, proof] as const), 'base64')
   writeFileSync(
-    join(dir, 'studio.jpg'),
+    join(dir, file + '.jpg'),
     Buffer.from(await page.evaluate(() => window.Cut.poster()), 'base64'),
   )
-  writeFileSync(
-    join(dir, 'chapters.jpg'),
-    Buffer.from(await page.evaluate(() => window.Cut.strip()), 'base64'),
-  )
+  if (!sentence)
+    writeFileSync(
+      join(dir, 'chapters.jpg'),
+      Buffer.from(await page.evaluate(() => window.Cut.strip()), 'base64'),
+    )
   if (proof) {
-    for (const ms of [
-      0, 700, 1350, 2480, 3570, 4470, 6250, 8320, 8990, 9730, 10600, 10850, 11580, 12650, 12900, 13950, 14900,
-      15100, 15560, 15740, 15820, 16480, 16900, 17250, 17450, 18220, 19410,
-    ]) {
+    for (const ms of sentence
+      ? [
+          0, 480, 1950, 3790, 4200, 4500, 5800, 6450, 7300, 9100, 10500, 12000, 13700, 14900, 16500, 18100,
+          20100, 21900, 24200, 25900, 28300, 31300, 33500, 35200, 36800, 39600, 40670, 41500, 43400, 44600,
+        ]
+      : [
+          0, 700, 1350, 2480, 3570, 4470, 6250, 8320, 8990, 9730, 10600, 10850, 11580, 12650, 12900, 13950,
+          14900, 15100, 15560, 15740, 15820, 16480, 16900, 17250, 17450, 18220, 19410,
+        ]) {
       writeFileSync(join(dir, ms + '.jpg'), await frame(ms / 1000))
     }
     console.log('Review the frames in', dir)
@@ -103,7 +112,7 @@ try {
         '-preset',
         'slow',
         '-crf',
-        '23',
+        sentence ? '20' : '23',
         '-g',
         '45',
         '-pix_fmt',
@@ -115,14 +124,16 @@ try {
         '-color_trc',
         'bt709',
         '-vf',
-        'scale=1280:720:flags=lanczos:in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709',
+        'scale=' +
+          (sentence && process.argv.includes('--full') ? '1920:1080' : '1280:720') +
+          ':flags=lanczos:in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709',
         '-c:a',
         'aac',
         '-b:a',
         '160k',
         '-movflags',
         '+faststart',
-        join(dir, 'studio.mp4'),
+        join(dir, file + '.mp4'),
       ],
       { stdio: ['pipe', 'inherit', 'inherit'], windowsHide: true },
     )
@@ -143,7 +154,7 @@ try {
     }
     const [code] = await exit
     if (code !== 0) throw Error('FFmpeg exited with code ' + code)
-    console.log('Review', join(dir, 'studio.mp4'), 'before copying it to public/media/.')
+    console.log('Review', join(dir, file + '.mp4'), 'before copying it to public/media/.')
   }
 } finally {
   await chrome.close()

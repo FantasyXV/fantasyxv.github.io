@@ -4,6 +4,8 @@
 
 This is a static bilingual portfolio. TypeScript generates the pages. The demonstrations run in the browser. Three.js, instrument samples and full-size media load as needed. The text, contact details, project routes, photographs and CVs are available with JavaScript disabled. GitHub Pages serves the built files.
 
+[A first sentence](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#story) follows one Mandarin recording through two speech models in 45 seconds. Open the transcript to jump to any step. [Try the same sentence](https://fantasyxv.github.io/projects/chinese-pronunciation-master/?phrase=mandarin#demo) and compare the two readings of 中.
+
 The [index](https://fantasyxv.github.io/#index) links directly to all 15 projects. The [20-second film](https://fantasyxv.github.io/#tour) introduces five of them. Take the tram through [Taipei](https://fantasyxv.github.io/tram/#ride), the [harbor](https://fantasyxv.github.io/tram/harbor/#ride) or the [mountains](https://fantasyxv.github.io/tram/mountain/#ride) in 42 seconds each. The [full ride](https://fantasyxv.github.io/tram/#tour) takes 2 minutes 6 seconds. Open the line name for a timetable, or step off at any stop to try an experiment and take that example into the project.
 
 ## Local preview
@@ -30,7 +32,8 @@ Translations stay together in `bi('English', '繁體中文')`. The generator tru
 | Harbor and Mountain projects, their covers and demos | `content/studios.ts`, `src/branch.ts`, `src/studies/`, one directory per demo in `src/` |
 | Speech examples, frame alignment, alternative readings and scores | `content/mandarin.ts`, `content/ctc.ts`, `content/recognition-runs.ts`, `content/ranks.ts`, `src/voice/` |
 | Sketchbook, delivery routes and speech comparisons | `content/experiments.ts`, `content/route-map.ts`, `content/demos.ts` |
-| Film cuts, caption text and destinations | `content/film.ts` |
+| Portfolio film cuts, captions and destinations | `content/film.ts` |
+| Speech film, music, transcript and captions | `scripts/reel/sentence.ts`, `scripts/reel/sentence-score.ts`, `src/voice/story.ts`, `public/media/sentence-*.vtt` |
 | Home, gallery and article layouts | `src/home.ts`, `src/work.ts`, `src/articles.ts`, `src/cases/` |
 | Opening illustration, controls and drawings | `src/window.ts`, `src/tableau.ts`, `src/dawn.ts`, `src/prints.ts` |
 | Shared styles, type and colour | `src/styles/tokens.css`, `src/styles/fonts.css` |
@@ -81,7 +84,8 @@ The published site uses committed, reviewed assets. A normal Pages build needs o
 - **Film editor.** After modifying `src/cinema/shots.ts`, regenerate the stills with `npm run negatives`. The three source scenes are drawn in the browser. Video export depends on the browser’s available encoders.
 - **Photography.** Use approved copies with private metadata removed. Give new photographs meaningful descriptions in both languages and check their crops on phones. The medal badge is a small rendering of the actual photograph `geneva-gold.jpg`. After changing it, adjust the crop in `scripts/cards.ts`, regenerate social cards and inspect the full photograph in both viewers.
 - **Studio.** Both sky paintings use the same object positions. Keep the controls in `src/styles/window.css` and ink overlays aligned. After changing model geometry, run `npm run art -- --models` for the studio stills, or `npm run art` to include the robot study and generated covers. Check the stills with WebGL off.
-- **Film.** After a build, `npm run film` makes a storyboard in `.review/film/`. Run `npm run film -- --render` with FFmpeg on PATH for the full film. Inspect the sound, cuts, titles and links before copying only `studio.mp4`, `studio.jpg` and `chapters.jpg` from that folder to `public/media/`. The build generates both WebVTT tracks. The separate recorded shift uses `shift.mp4`, `shift-en.vtt`, `shift-zh.vtt` and `shiftChapters` in the factory content module.
+- **Speech film.** After a build, `npm run film -- --sentence` renders a proof in `.review/sentence/`. Review the frames, then run `npm run film -- --sentence --render` with FFmpeg on PATH. The `--full` flag renders a separate 1080p presentation copy if you set `REEL_DIR` to a new folder. Use the 720p `sentence.mp4` and `sentence.jpg` for `public/media/`. Keep the transcript and both WebVTT files in sync. The examples, word timings, predictions and scores come from the same stored run as the [interactive decoder](https://fantasyxv.github.io/projects/chinese-pronunciation-master/?phrase=mandarin#decoder).
+- **Portfolio film.** After a build, `npm run film` makes a storyboard in `.review/film/`. Run `npm run film -- --render` with FFmpeg on PATH for the full film. Inspect the sound, cuts, titles and links before copying only `studio.mp4`, `studio.jpg` and `chapters.jpg` from that folder to `public/media/`. The build generates both WebVTT tracks. The separate recorded shift uses `shift.mp4`, `shift-en.vtt`, `shift-zh.vtt` and `shiftChapters` in the factory content module.
 
 ## Check and publish
 
@@ -141,7 +145,7 @@ To redraw the spectrograms from the committed WAV files, run `npm run spectra`. 
 
 The Taipei scenes, project landscapes, lake, Go table and night skyline are illustrations created with OpenAI image generation. The ink drawings, interactive models and film are built in code. The Geneva medal and diploma, the booth award and the hardware are photographs. The individual New Taipei City commendation recognizes the team’s Geneva result.
 
-Grand piano samples come from the [Versilian Community Sample Library](https://versilian-studios.com/vcsl/) under CC0. [Sample notes](public/media/keys/CREDITS.txt) record the source version and conversions. The film and piano use the same score.
+Grand piano samples come from the [Versilian Community Sample Library](https://versilian-studios.com/vcsl/) under CC0. [Sample notes](public/media/keys/CREDITS.txt) record the source version and conversions. The 20-second portfolio film and piano use the same score. The Mandarin walkthrough has a separate piano arrangement.
 
 The four spoken tones in `public/media/ma.mp3` come from [FourMandarinTones.ogg](https://commons.wikimedia.org/wiki/File:FourMandarinTones.ogg) by Wolfdog. The source was converted to 44.1 kHz mono MP3 at 96 kb/s with a 1 dB gain. The original and this audio adaptation are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Retain the credit in the audio and the pitch exercise. The drawn pitch guides and generated tones are separate teaching aids.
 

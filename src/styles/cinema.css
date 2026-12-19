@@ -1,0 +1,54 @@
+.reel-top,
+.reel-top span {
+  display: flex;
+  align-items: center;
+}
+.reel {
+  width: min(70rem, max(37rem, calc((94dvh - 14rem) * 16 / 9)));
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+.reel-top {
+  padding: var(--s2) var(--s3) var(--s2) var(--s5);
+  gap: var(--s5);
+}
+.reel-top .book {
+  font-size: var(--title);
+}
+.reel-top span + span {
+  font-size: var(--sm);
+  color: var(--ink-3);
+  gap: var(--s2);
+}
+.reel .dismiss {
+  position: static;
+  outline-offset: 0;
+  margin-left: auto;
+  background: none;
+  border: none;
+  flex-shrink: 0;
+}
+.reel .screen {
+  background: var(--midnight);
+}
+.reel video {
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+.reel video:focus-visible {
+  outline-offset: calc(-1 * var(--ring));
+}
+.reel .screen p {
+  padding: var(--s7);
+  color: var(--warning);
+}
+
+@media (max-width: 760px), (max-height: 635px) {
+  .reel-top {
+    gap: var(--s2);
+    padding-inline: var(--s4) var(--s2);
+  }
+  .reel-top span + span {
+    display: none;
+  }
+}

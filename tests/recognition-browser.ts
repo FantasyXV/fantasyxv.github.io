@@ -105,7 +105,39 @@ export async function tryRecognizer(p: Page, url: string, audit?: (p: Page, part
   assert.equal(await find('.book-log[open]').count(), 1)
   assert.ok((await find('.book-log').innerText()).includes('我要賣掉'))
   if (audit) await audit(p, 'Two readings of mai ' + url)
+  const video = find('#story video')
+  assert.equal(await video.count(), 0)
+  const from = p.url()
+  await find('.run-reel').press('Enter')
+  await find('#story[open] video').waitFor()
+  await p.waitForFunction(() => document.querySelector<HTMLVideoElement>('#story video')!.currentTime > 0)
+  const info = await video.evaluate((v: HTMLVideoElement) => {
+    v.pause()
+    for (const track of v.textTracks) track.mode = 'hidden'
+    return [v.duration, ...[...v.textTracks].map((t) => t.language)]
+  })
+  assert.deepEqual(info, url.includes('/zh/') ? [45, 'zh-Hant', 'en'] : [45, 'en', 'zh-Hant'])
+  await p.waitForFunction(() =>
+    [...document.querySelector<HTMLVideoElement>('#story video')!.textTracks].every(
+      (t) => t.cues?.length === 9,
+    ),
+  )
+  await find('#story summary').click()
+  const apart = find('#story button[data-at="30"]')
+  assert.equal(await find('#story button[data-at]').count(), 9)
+  await apart.click()
+  await find('#story button[data-at="30"][aria-current="step"]').waitFor()
+  assert.ok(await video.evaluate((v: HTMLVideoElement) => v.currentTime >= 30 && !v.paused))
+  if (audit) await audit(p, 'Speech film ' + url)
+  await p.keyboard.press('Escape')
+  await p.waitForURL(from)
+  await p.waitForFunction(() => document.querySelector<HTMLVideoElement>('#story video')!.paused)
+  await find('.run-reel').click()
+  await find('[data-sentence-link]').click()
+  await p.waitForURL(url + '?phrase=mandarin#demo')
+  await find('[data-phrase="mandarin"][aria-pressed="true"]').waitFor()
+  assert.equal(await find('.asr-status').textContent(), '我想學中文 · zong → zhong')
   console.log(
-    'Pinyin replays, buy and sell comparison, one-letter repairs, frame and air controls, rankings and legacy pitch link passed.',
+    'Speech film, pinyin replays, buy and sell comparison, one-letter repairs, frame and air controls, rankings and legacy pitch link passed.',
   )
 }

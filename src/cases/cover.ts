@@ -10,7 +10,7 @@ export function back(l: Lang) {
 export function cover(l: Lang, p: Project) {
   const t = switchLang(l)
   const actions = {
-    tones: [t('Hear the difference', '聽聽差在哪裡'), t('How I built it', '演算法設計')],
+    tones: [t('Hear the difference', '聽聽差在哪裡'), t('Watch', '看短片')],
     line: [t('Edit the line', '編輯產線'), t('Watch the shift', '觀看班次錄影')],
     memory: [t('Visit Willow Town', '走進柳樹鎮'), t('Inside the simulation', '模擬怎麼運作')],
     plan: [t('Draw a floor plan', '試排平面圖'), t('How I built it', '開發過程')],
@@ -35,7 +35,7 @@ export function cover(l: Lang, p: Project) {
      <div class="premise">
       <p class="lead">${p.intro[l]}</p>
       <div class="opening-links">${go ? `<a class="btn primary jump" href="#demo">${go} ${icon('down')}</a>` : ''}
-      <a href="${film ? '#film' : '#making'}" class="read-on">${film ? icon('play') : ''}${read}${film ? ' · 32 s' : icon('down')}</a></div>
+      ${p.demo === 'tones' ? `<a href="/media/sentence.mp4" class="read-on run-reel">${icon('play')}${read} · 0:45</a>` : `<a href="${film ? '#film' : '#making'}" class="read-on">${film ? icon('play') : ''}${read}${film ? ' · 32 s' : icon('down')}</a>`}</div>
      </div>
     </header>
     <div class="byline"><span>${p.role[l]}</span><span>${p.tools}</span></div>

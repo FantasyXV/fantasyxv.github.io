@@ -98,6 +98,13 @@ for (const locale of ['en', 'zh'] as const) {
   )
   const speech = readFileSync('dist' + url(locale, work[0].slug) + 'index.html', 'utf8')
   assert.ok(speech.includes('/images/geneva-gold.jpg') && speech.includes('/images/medal-preview.jpg'))
+  for (const asset of ['sentence.mp4', 'sentence.jpg', 'sentence-en.vtt', 'sentence-zh.vtt']) {
+    assert.ok(speech.includes('/media/' + asset) && existsSync('dist/media/' + asset), asset)
+  }
+  const subtitles = readFileSync('dist/media/sentence-' + locale + '.vtt', 'utf8')
+  assert.match(subtitles, /^WEBVTT/)
+  assert.match(subtitles, /wǒ xiǎng xué zōng wén/)
+  assert.match(subtitles, /wǒ xiǎng xué zhōng wén/)
   assert.equal(comparison[0].region[locale], locale === 'en' ? 'Control group' : '國人對照組')
   for (const group of comparison) {
     assert.ok(speech.includes(group.region[locale]))

@@ -10,23 +10,28 @@ export function playFilm(l: Lang) {
   </a>`
 }
 
-export function reel(l: Lang) {
+export function cinema(l: Lang, file: 'studio' | 'sentence', title: string) {
   const t = switchLang(l)
-  const title = t('From my desk in Taipei', '從臺北的書桌出發')
-  return `<dialog class="reel" id="tour" aria-label="${t('Kuan-Ting Lu’s short film', '呂冠廷的作品短片')}">
-    <div class="reel-top">
+  return `<div class="reel-top">
       <span class="book">${title}</span>
       <span>${icon('music')} ${t('Original piano score', '原創鋼琴曲')}</span>
       <button type="button" class="dismiss" aria-label="${t('Close film', '關閉短片')}">${icon('close')}</button>
     </div>
     <div class="screen">
       <template>
-        <video width="1280" height="720" playsinline controls preload="metadata" data-poster="/media/studio.jpg" src="/media/studio.mp4" aria-label="${title}">
-          ${([l, l === 'zh' ? 'en' : 'zh'] as const).map((lang) => `<track kind="captions" srclang="${lang === 'en' ? 'en' : 'zh-Hant'}" label="${lang === 'en' ? 'English' : '繁體中文'}" src="/media/studio-${lang}.vtt">`).join('')}
+        <video width="1280" height="720" playsinline controls preload="metadata" data-poster="/media/${file}.jpg" src="/media/${file}.mp4" aria-label="${title}">
+          ${([l, l === 'zh' ? 'en' : 'zh'] as const).map((lang) => `<track kind="captions" srclang="${lang === 'en' ? 'en' : 'zh-Hant'}" label="${lang === 'en' ? 'English' : '繁體中文'}" src="/media/${file}-${lang}.vtt">`).join('')}
         </video>
       </template>
-      <p role="status" hidden>${t('The film couldn’t play. You can still try each project below.', '無法播放短片，仍可點選下方的作品試玩。')}</p>
-    </div>
+      <p role="status" hidden>${t('The film couldn’t play. The links below are still available.', '無法播放短片，仍可使用下方連結。')}</p>
+    </div>`
+}
+
+export function reel(l: Lang) {
+  const t = switchLang(l)
+  const title = t('From my desk in Taipei', '從臺北的書桌出發')
+  return `<dialog class="reel" id="tour" aria-label="${t('Kuan-Ting Lu’s short film', '呂冠廷的作品短片')}">
+    ${cinema(l, 'studio', title)}
     <div class="filmstrip" role="group" aria-label="${t('Try a project from the film', '體驗片中作品')}">
      ${scenes
        .map(

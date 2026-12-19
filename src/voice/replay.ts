@@ -1,3 +1,4 @@
+import { setupReel } from '../browser/reel'
 import { sceneLink } from '../browser/scene-link'
 import { phrases, queryFor, type Phrase } from '../../content/mandarin'
 import type { Lang } from '../../content/profile'
@@ -182,6 +183,14 @@ export function replay(l: Lang, pausePitch: () => void, tone: () => number) {
       }
     })
   }
+  setupReel('#top', () => {
+    audio.stop()
+    pausePitch()
+  })
+  get<HTMLAnchorElement>('[data-sentence-link]').addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    select(phrases[1])
+  })
   const launch = get<HTMLAnchorElement>('.speak-now')
   const dialog = get<HTMLDialogElement>('#practice')
   const message = get('[data-label]')

@@ -1538,3 +1538,167 @@
     width: 70%;
   }
 }
+
+/* The short film and the pinyin example share the same edited voice. */
+.sentence-film {
+  width: min(70rem, max(19.5rem, calc((94dvh - 12rem) * 16 / 9)));
+}
+.sentence-film .screen {
+  container-type: inline-size;
+}
+/* Leave room below the image for the browser's own controls. The last
+   two lines of the picture are the English and Chinese explanations. */
+.sentence-film video:not(:fullscreen) {
+  height: calc(56.25cqw + 4.25rem);
+  object-fit: contain;
+  object-position: center top;
+  background: var(--midnight);
+}
+.story-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--hit);
+  align-items: start;
+  gap: var(--s1) var(--s4);
+  padding: var(--s2) var(--s3) var(--s2) var(--s5);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.story-actions > a,
+.story-actions summary,
+.story-beats button {
+  min-height: var(--hit);
+}
+.story-actions > a {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  grid-area: 1 / 2;
+  color: var(--active);
+  z-index: 1;
+}
+.story-actions .save-sentence {
+  grid-area: 1 / 3;
+  color: var(--ink-2);
+  justify-content: center;
+}
+.story-actions > a:hover {
+  color: var(--ink);
+}
+.story-actions .icon {
+  width: var(--s5);
+  height: var(--s5);
+}
+.story-actions details {
+  grid-area: 1 / 1 / 2 / -1;
+  border: 0;
+}
+.story-actions summary {
+  width: fit-content;
+  font: inherit;
+  padding: 0;
+  gap: var(--s1);
+}
+.story-actions summary .icon {
+  margin-left: 0;
+  width: var(--s4);
+}
+.story-actions details[open] summary .icon {
+  transform: rotate(180deg);
+}
+.story-beats {
+  max-height: min(28dvh, 18rem);
+  overflow: auto;
+  padding: var(--s2);
+  margin-inline: calc(-1 * var(--s1));
+  overscroll-behavior: contain;
+}
+.story-beats button {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  padding-block: var(--s3);
+  font-weight: var(--normal);
+  color: var(--ink-2);
+  border-top: var(--outline);
+}
+.story-beats button > span {
+  display: flex;
+  font-variant-numeric: tabular-nums;
+  align-items: center;
+  align-self: start;
+  gap: var(--s2);
+  font-weight: var(--bold);
+}
+.story-beats button[aria-current],
+.story-beats button:is(:focus-visible, :hover) {
+  color: var(--active);
+}
+.story-beats .icon {
+  width: var(--s4);
+  height: var(--s4);
+}
+@media (max-width: 460px), (max-height: 490px) {
+  .story-actions {
+    gap: var(--s1);
+    padding-inline: var(--s4) var(--s2);
+  }
+}
+@media (max-width: 360px), (max-height: 380px) {
+  .story-actions {
+    font-size: var(--xs);
+    padding-inline: var(--s3) var(--s2);
+  }
+  .story-actions > a {
+    gap: var(--s1);
+  }
+}
+@media (max-height: 635px) {
+  .sentence-film {
+    width: min(94vw, max(18rem, calc((94dvh - 11rem) * 16 / 9)));
+  }
+  .sentence-film .reel-top,
+  .story-actions {
+    padding-block: var(--s1);
+  }
+}
+@media (max-height: 380px) {
+  .sentence-film {
+    width: min(94vw, max(17.7rem, calc((94dvh - 8.85rem) * 16 / 9)));
+  }
+  .sentence-film .reel-top,
+  .story-actions {
+    padding-block: 0;
+  }
+  .sentence-film video:not(:fullscreen) {
+    height: calc(56.25cqw + 3.125rem);
+  }
+}
+/* A wide window keeps the transcript next to the frame. */
+@media (min-width: 650px) and (orientation: landscape), (min-width: 980px) {
+  .sentence-film[open]:has(details[open]) {
+    --side: clamp(20.5rem, 26vw, 24rem);
+    width: min(94vw, calc((94dvh - 8.25rem) * 16 / 9 + var(--side)), calc(70rem + var(--side)));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--side);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sentence-film:has(details[open]) .reel-top {
+    grid-column: span 2;
+  }
+  .sentence-film:has(details[open]) .story-actions {
+    position: relative;
+    min-height: 0;
+    padding-inline: var(--s4) var(--s2);
+    column-gap: var(--s1);
+    border-left: var(--outline);
+  }
+  .story-actions details[open] .story-beats {
+    position: absolute;
+    inset: 3.75rem 0 0;
+    margin: 0;
+    padding: 0 var(--s4) var(--s4);
+    max-height: none;
+  }
+}
