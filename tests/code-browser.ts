@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import type { Page } from 'playwright-core'
 import type { Lang } from '../content/profile'
 import { readme, repository } from '../content/repositories'
-import { tours } from '../src/code/tours'
+import { nodeRuntime, tours } from '../src/code/tours'
 import { projectPDF, root, url } from '../src/html'
 import { station } from '../src/onward'
 
@@ -29,7 +29,17 @@ export async function tryCode(p: Page, origin: string, l: Lang) {
     const stop = station(item)
     assert.equal(await row.locator('strong').innerText(), stop.project.title[l])
     assert.equal(await row.locator('.mono').innerText(), stop.code)
+    assert.equal(
+      await row.locator('span:not(.mono)').textContent(),
+      item.needs === nodeRuntime ? 'TypeScript' : 'Python',
+    )
     assert.ok(await row.locator('.icon').isVisible())
+    if (l === 'en') {
+      await row.hover()
+      const screens = p.locator('.terminal g[class^="screen-"]:visible')
+      assert.equal(await screens.count(), 1)
+      assert.equal(await screens.getAttribute('class'), 'screen-' + item.id)
+    }
     assert.equal(await section.locator('.run-origin span').innerText(), stop.project.title[l])
     assert.equal(await section.locator('.run-origin').getAttribute('href'), path)
     assert.deepEqual(
@@ -45,6 +55,9 @@ export async function tryCode(p: Page, origin: string, l: Lang) {
       assert.equal(await p.locator('body').getAttribute('data-copied'), example.command)
     }
     await section.locator('summary').click()
+    if (item.needs === nodeRuntime) {
+      assert.equal(await section.locator('.setup-steps .run-command code').nth(1).textContent(), 'npm ci')
+    }
     assert.equal(await section.locator('.setup-steps code:visible').last().textContent(), item.test)
   }
   // Open the link in the other language. Each project remembers its own example.

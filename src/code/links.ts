@@ -12,6 +12,7 @@ export function codeLinks(l: Lang, slug: string) {
   const names: Record<keyof typeof repository, string> = {
     pinyin: t('Decoder', '解碼器'),
     line: t('Simulator', '模擬器'),
+    layout: t('Layout checker', '配置檢查器'),
     benchmark: t('Scorer', '評分工具'),
     dpasa: t('Optimizer', '最佳化演算法'),
     digits: t('Model', '模型'),

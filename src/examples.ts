@@ -10,8 +10,8 @@ import { cartTrial } from './plan/setup'
 import { half, inspect, zone } from './reach/geometry'
 import { journalLink, journals, residents } from './town/memory'
 
-// These are illustrated examples from the browser demos, separate from
-// the five experiments with downloadable code. Draw at build time only.
+// Illustrate the other ten projects below the five shown on the print sheet.
+// Draw from the browser demo inputs at build time.
 function placement() {
   const block = { x: 24, y: 0, angle: 0 }
   const { margin } = inspect(block)

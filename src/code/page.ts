@@ -3,7 +3,7 @@ import { readme, repository } from '../../content/repositories'
 import { esc, icon, outside, projectDownload, root, switchLang, url } from '../html'
 import { station } from '../onward'
 import { monitor } from './monitor'
-import { tours, type CodeProject } from './tours'
+import { nodeRuntime, tours, type CodeProject } from './tours'
 
 export const codeTitle = bi('Run my code', '動手跑程式')
 export const codeIntro = bi(
@@ -24,12 +24,8 @@ function setup(l: Lang, project: CodeProject) {
   const t = switchLang(l)
   const git = repository[project.id]
   const folder = git.split('/').at(-1)!
-  const node = project.id === 'line'
-  const install = node
-    ? 'npm ci\nnpm run build'
-    : project.packages
-      ? 'python -m pip install ' + project.packages
-      : ''
+  const node = project.needs === nodeRuntime
+  const install = node ? 'npm ci' : project.packages ? 'python -m pip install ' + project.packages : ''
   return `<details class="run-setup">
    <summary>${icon('plus')}${t('Set up on your computer', '在電腦上執行')}</summary>
    <div class="setup-steps">
@@ -42,10 +38,10 @@ function setup(l: Lang, project: CodeProject) {
     <div>
     ${
       install
-        ? `<h3>${node ? t('Install and build', '安裝及建置') : t('Install packages', '安裝套件')}</h3>
+        ? `<h3>${t('Install packages', '安裝套件')}</h3>
       ${
         node
-          ? `<p>${t('Use a fresh checkout. This installs the pinned TypeScript compiler and builds the simulator.', '在剛下載的專案中安裝指定版本的 TypeScript，並建置模擬器。')}</p>`
+          ? `<p>${t('This installs the TypeScript compiler. The test command below builds the project before running the checks.', '這個指令會安裝 TypeScript 編譯器。下方的測試指令會先建置專案，再執行檢查。')}</p>`
           : `<p>${t('Use a new Python environment for this project. If your system calls Python 3 ', '替這個專案建立新的 Python 環境。如果系統的 Python 3 指令是 ')}<code>python3</code>${t(', use that name in this first command.', '，第一個指令請改用這個名稱。')}</p>
         ${command(l, 'python -m venv .venv')}
         <p>${t('Activate it with', '接著啟用環境，PowerShell 請執行')} <code>.\\.venv\\Scripts\\Activate.ps1</code> ${t('in PowerShell or', '，macOS 或 Linux 請執行')} <code>source .venv/bin/activate</code>${t(' on macOS or Linux.', '。')}</p>`
@@ -129,7 +125,7 @@ export function codePage(l: Lang) {
        <a href="#${project.id}">
         <span class="mono">${station(project).code}</span>
         <strong>${esc(station(project).project.title[l])}</strong>
-        <span>${project.id === 'line' ? 'TypeScript' : 'Python'}</span>
+        <span>${project.needs === nodeRuntime ? 'TypeScript' : 'Python'}</span>
         ${icon('down')}
        </a></li>`,
        )

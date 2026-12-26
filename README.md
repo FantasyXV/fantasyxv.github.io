@@ -4,21 +4,22 @@
 
 [![My desk at sunset in Taipei, with a microphone, robot arm, Go board and piano](public/images/social-en.jpg)](https://fantasyxv.github.io/)
 
-I build tools for Mandarin learners and simulate what happens on a factory floor. Pick a question below to try one of the experiments in your browser. The [code guide](https://fantasyxv.github.io/code/) includes setup instructions, 15 commands and the outputs to look for. [繁體中文操作指南](https://fantasyxv.github.io/zh/code/)
+I build tools for Mandarin learners and simulate what happens on a factory floor. Pick a question below to try one of the experiments in your browser. The [code guide](https://fantasyxv.github.io/code/) includes setup instructions, 18 examples and the outputs to look for. [繁體中文操作指南](https://fantasyxv.github.io/zh/code/)
 
-Take the five experiments with you on one page. [English PDF](https://fantasyxv.github.io/documents/Kuan-Ting-Lu-Projects.pdf) · [繁體中文 PDF](https://fantasyxv.github.io/documents/Kuan-Ting-Lu-Projects-zh.pdf)
+Take five selected experiments with you on one page. [English PDF](https://fantasyxv.github.io/documents/Kuan-Ting-Lu-Projects.pdf) · [繁體中文 PDF](https://fantasyxv.github.io/documents/Kuan-Ting-Lu-Projects-zh.pdf)
 
 | Experiment | What I found | Source |
 | --- | --- | --- |
 | [Can one more guess hurt?](https://fantasyxv.github.io/projects/chinese-pronunciation-master/?phrase=ticket&letters=2&syllables=1#decoder) | Keeping a second syllable candidate changes the decoder’s choice for 票 from `piao` to `gao`. | [Python decoder replay](https://github.com/FantasyXV/pinyin-decoder-lab) |
 | [Where do eight parts get stuck?](https://fantasyxv.github.io/projects/digital-twin-factory/#compare-line) | Doubling the waiting space still takes 29 seconds. Speeding up the mill cuts the simulated batch to 13 seconds. | [TypeScript simulator](https://github.com/FantasyXV/factory-flow-simulator) |
+| [How far should I move M02?](https://fantasyxv.github.io/projects/factory-layout/?plan=blocked#demo) | Moving the machine 10 cm lets the cart squeeze through in the model. It takes 40 cm to clear the whole aisle. | [Layout checker and DXF export](https://github.com/FantasyXV/factory-layout-checker) |
 | [What if I call this 4 a 9?](https://fantasyxv.github.io/projects/digits/?digit=4&label=9#impact) | One update causes 715 new errors and fixes 26 old ones on the same 10,000 test images. | [NumPy trainer and reader](https://github.com/FantasyXV/numpy-digit-reader) |
 | [Why lose credit for a correct answer?](https://fantasyxv.github.io/projects/memory-benchmark/#scores) | Of 600 replies, 572 got the content right. Of those, 37 failed the stricter checks. | [Scorer and anonymized decisions](https://github.com/FantasyXV/memory-evidence-bench) |
 | [Can 21 wins still lose on average?](https://fantasyxv.github.io/projects/relative-dpasa/#trials) | On F24 in 10 dimensions, four large wins gave our original optimizer a lower mean error over 25 runs. | [Relative DPASA, joint project](https://github.com/FantasyXV/Relative-DPASA) |
 
 The speech and factory repositories isolate the parts you can run from public examples. They exclude learner recordings, trained speech models and factory data. The [results page](https://fantasyxv.github.io/#results) ties each finding to its inputs.
 
-[Ten more examples](https://fantasyxv.github.io/#examples) open the other projects at a specific decision. For example, [move M02](https://fantasyxv.github.io/projects/factory-layout/?plan=blocked#demo) to clear a cart’s path or [check the last stop](https://fantasyxv.github.io/projects/delivery/?delay=1&truck=1&stop=13#demo) to see how a truck misses a delivery yet returns to the depot on time.
+[See all 15 examples](https://fantasyxv.github.io/#examples) at a specific decision. Try the [three positions of M02](https://fantasyxv.github.io/code/#layout) or [check the last stop](https://fantasyxv.github.io/projects/delivery/?delay=1&truck=1&stop=13#demo) to see how a truck misses a delivery yet returns to the depot on time.
 
 [A first sentence](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#story) follows one Mandarin recording through two speech models in 45 seconds. Open the transcript to jump to any step. [Try the same sentence](https://fantasyxv.github.io/projects/chinese-pronunciation-master/?phrase=mandarin#demo) and compare the two readings of 中.
 
@@ -105,7 +106,7 @@ The build groups CSS files and sets the page entry points in `scripts/build.ts`.
 
 1. Check the source revision and repeat the command from a clean checkout. Compare the output in both languages, then follow its demonstration link and verify the same inputs. The code guide keeps each command, result and destination together in `src/code/tours.ts`.
 2. Keep the public data small and traceable. The memory explorer reads `public/documents/memory-verdicts.csv`. Use only categorical decisions, keeping prompts and model replies private. To rebuild the optimizer pairs, run `npm run trials -- ../Relative-DPASA` from the site root, pointing to a checkout containing the revision in `content/ranks.ts`. The script pairs the two variants by seed and checks their evaluation budgets.
-3. If the 3D computer or its camera changes, run `npm run terminal` after a build. The static image on the code page comes from the M01 tram stop. Verify all five overlays with both the keyboard and mouse, then rebuild and test.
+3. If the 3D computer or its camera changes, run `npm run terminal` after a build. The static image on the code page comes from the M01 tram stop. Verify the overlay for each repository with both the keyboard and mouse, then rebuild and test.
 
 ## Media and downloads
 

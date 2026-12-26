@@ -5,6 +5,8 @@ import { examples, raster } from '../digits/ink'
 import { impact } from '../digits/impact'
 import { updates } from '../digits/lessons'
 import { comparisons } from '../line/comparison'
+import { axle, cart, limits, review } from '../plan/geometry'
+import { cartTrial } from '../plan/setup'
 import { experiment, maps } from '../search/moves'
 import { shortlist } from '../voice/search'
 
@@ -42,6 +44,22 @@ function factory() {
     )
     .join('')
 }
+function workshop() {
+  const { plan } = cartTrial(true)
+  const { obstacle, stop } = review(plan)
+  return `<g transform="translate(38 45) scale(.37)">
+    <path d="M0 0H1200V800H0Z" fill="none" stroke="currentColor" stroke-width="15"/>
+    <path d="M${axle - plan.aisle / 2} 0v800M${axle + plan.aisle / 2} 0v800" stroke="currentColor" stroke-width="12" stroke-dasharray="26 18"/>
+    ${plan.machines
+      .map((m) => {
+        const { left, right, top, bottom } = limits(m)
+        return `<rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}" rx="12" ${m === obstacle ? 'class="lit"' : ''}/>`
+      })
+      .join('')}
+    <rect x="${axle - cart.width / 2}" y="${stop - cart.length / 2}" width="${cart.width}" height="${cart.length}" fill="none" stroke="currentColor" stroke-width="18"/>
+    <path d="M${axle} 720v-175m-54 54 54-54 54 54" stroke="currentColor" stroke-width="28" fill="none"/>
+  </g>`
+}
 function memory() {
   const totals = results(archive, { ...all, question: 'E' })
   return `<g transform="translate(42 62)">${Array.from(
@@ -61,7 +79,7 @@ function shift() {
 }
 
 // The explicit image size and SVG viewBox keep the projected display in sync.
-// The five schematics are decorative. The values and examples have text below.
+// The schematics are decorative. The values and examples have text below.
 export function monitor() {
   return `<div class="terminal" aria-hidden="true">
     <img width="1440" height="1200" src="/images/code-room.webp" fetchpriority="high" alt="">
@@ -76,6 +94,7 @@ export function monitor() {
         <g class="screen-digits">${digit()}</g>
         <g class="screen-pinyin">${speech()}</g>
         <g class="screen-line">${factory()}</g>
+        <g class="screen-layout">${workshop()}</g>
         <g class="screen-benchmark">${memory()}</g>
         <g class="screen-dpasa">${shift()}</g>
         <rect width="520" height="386" rx="19" fill="url(#raster-lines)"/>

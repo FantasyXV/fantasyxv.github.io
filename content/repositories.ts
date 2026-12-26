@@ -4,6 +4,7 @@ import { repo } from './ranks'
 export const repository = {
   benchmark: profile.github + '/memory-evidence-bench',
   line: profile.github + '/factory-flow-simulator',
+  layout: profile.github + '/factory-layout-checker',
   pinyin: profile.github + '/pinyin-decoder-lab',
   digits: profile.github + '/numpy-digit-reader',
   dpasa: repo,

@@ -3,8 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { browser } from './chromium'
 import { profile, type Lang } from '../content/profile'
 import { readme } from '../content/repositories'
-import { sheetNotes } from '../content/sheet'
-import { tours } from '../src/code/tours'
+import { sheetNotes, sheetProjects } from '../content/sheet'
 import { resultCard } from '../src/findings'
 import { esc, icon, projectPDF, root, switchLang } from '../src/html'
 import { qr } from './qr'
@@ -24,8 +23,8 @@ function report(l: Lang) {
   const title = t('Selected projects', '精選作品')
   const home = profile.site + root(l)
   const results = home + '#results'
-  const projects = tours
-    .map(({ id }) => {
+  const projects = sheetProjects
+    .map((id) => {
       const { code, name, page, chart, target } = resultCard(l, id)
       const text = sheetNotes[id]
       return `<article>

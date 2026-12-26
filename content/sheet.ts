@@ -1,11 +1,16 @@
 import { bi, type Text } from './profile'
 import type { repository } from './repositories'
 
-// Print has space for one decision and one result per project.
-export const sheetNotes: Record<
-  keyof typeof repository,
-  { area: Text; note: Text; caption: Text; open: Text }
-> = {
+// Keep the one-page selection stable as the online code guide grows.
+export const sheetProjects = [
+  'pinyin',
+  'line',
+  'digits',
+  'benchmark',
+  'dpasa',
+] as const satisfies readonly (keyof typeof repository)[]
+export type SheetProject = (typeof sheetProjects)[number]
+export const sheetNotes: Record<SheetProject, { area: Text; note: Text; caption: Text; open: Text }> = {
   pinyin: {
     area: bi(
       'Python · Led a team of three · Geneva Gold Medal 2026',

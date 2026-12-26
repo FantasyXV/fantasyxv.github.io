@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import type { Page } from 'playwright-core'
 import type { Lang } from '../content/profile'
 import { catalog, topics } from '../content/catalog'
+import { sheetProjects } from '../content/sheet'
 import { work } from '../content/projects'
 import { projectPDF, root, url as projectPath } from '../src/html'
 import { tours } from '../src/code/tours'
@@ -86,6 +87,8 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
     ['OS', ''],
     ['VLM', 'research'],
     ['ＤＸＦ', 'factory-layout'],
+    ['GitHub DXF', 'factory-layout'],
+    ['原始碼 淨寬', 'factory-layout'],
     ['GitHub FIFO', 'digital-twin-factory'],
     ['code pinyin', 'chinese-pronunciation-master'],
     ['原始碼 手寫 NumPy', 'digits'],
@@ -139,7 +142,7 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
     await p.locator('[data-back-index]').evaluate((a: HTMLAnchorElement) => a.href),
     home + '#topic-code',
   )
-  assert.equal(await p.locator('.next').getAttribute('href'), projectPath(l, 'digits') + '?via=code')
+  assert.equal(await p.locator('.next').getAttribute('href'), projectPath(l, 'factory-layout') + '?via=code')
   await p.goBack()
   await field.waitFor()
   assert.equal(p.url(), home + '#topic-code')
@@ -178,13 +181,14 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
     digits: '#impact',
     dpasa: '#trials',
   }
-  for (const record of tours) {
-    const row = p.locator('[data-finding=' + record.id + ']')
+  for (const id of sheetProjects) {
+    const record = tours.find((item) => item.id === id)!
+    const row = p.locator('[data-finding=' + id + ']')
     assert.ok(await row.isVisible())
     const page = projectPath(l, record.slug)
     assert.equal(await row.locator('.work-field').getAttribute('href'), page)
     const experiment = await row.locator('.finding-links a').first().getAttribute('href')
-    assert.ok(experiment?.startsWith(page) && experiment.endsWith(destinations[record.id]))
+    assert.ok(experiment?.startsWith(page) && experiment.endsWith(destinations[id]))
     assert.equal(
       await row.locator('.finding-links a').last().getAttribute('href'),
       root(l) + 'code/#' + record.id,
@@ -194,7 +198,7 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
   await p.locator('[data-view=results][aria-pressed=true]').waitFor()
   await p.locator('.reading-line [data-other]').click()
   await p.waitForURL(alt + '#results')
-  assert.equal(await p.locator('.findings article:visible').count(), tours.length)
+  assert.equal(await p.locator('.findings article:visible').count(), sheetProjects.length)
   await p.goBack()
   await p.locator('.findings:visible').waitFor()
   // On phones scrolling to the sheet hides the reading line until the next upward scroll.
@@ -212,14 +216,17 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
     .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')))
   assert.deepEqual(projects.sort(), all.map((slug) => projectPath(l, slug)).sort())
   for (const { project, code } of journey) {
-    if (tours.some((item) => item.slug === project.slug)) continue
-    const link = p.locator(`[data-example="${code}"] .finding-links a`)
-    const to = new URL((await link.getAttribute('href'))!, home)
+    const guide = tours.find((item) => item.slug === project.slug)
+    if (sheetProjects.some((id) => id === guide?.id)) continue
+    const links = p.locator(`[data-example="${code}"] .finding-links a`)
+    assert.equal(await links.count(), guide ? 2 : 1)
+    if (guide) assert.equal(await links.last().getAttribute('href'), root(l) + 'code/#' + guide.id)
+    const to = new URL((await links.first().getAttribute('href'))!, home)
     assert.equal(to.pathname, projectPath(l, project.slug))
     assert.ok(to.search)
     assert.equal(to.hash, '#demo')
   }
-  await p.locator('[data-example="T04"] .finding-links a').click()
+  await p.locator('[data-example="T04"] .finding-links a').first().click()
   await p
     .locator('[data-plan]')
     .filter({ hasText: /M02.*1\.6 m/ })
@@ -240,7 +247,7 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
   await p.locator('#examples[open]').waitFor()
   await expand.press('Space')
   await p.waitForURL(home + '#results')
-  assert.equal(await rows.count(), tours.length)
+  assert.equal(await rows.count(), sheetProjects.length)
   await p.goto(home + '#work-ledger')
   await p.locator('#work-ledger:visible').waitFor()
 }

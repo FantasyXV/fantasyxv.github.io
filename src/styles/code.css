@@ -41,7 +41,7 @@
   fill: var(--limit);
 }
 /* Keep the keyboard preview when the pointer is resting on another row. */
-.terminal :is(.screen-pinyin, .screen-line, .screen-benchmark, .screen-dpasa),
+.terminal :is(.screen-pinyin, .screen-line, .screen-layout, .screen-benchmark, .screen-dpasa),
 .code-cover:has(.code-contents a:not([href='#digits']):focus-visible) .screen-digits,
 .code-cover:not(:has(a:focus-visible)):has(.code-contents a:not([href='#digits']):hover) .screen-digits {
   display: none;
@@ -50,6 +50,8 @@
 .code-cover:not(:has(a:focus-visible)):has([href='#pinyin']:hover) .screen-pinyin,
 .code-cover:has([href='#line']:focus-visible) .screen-line,
 .code-cover:not(:has(a:focus-visible)):has([href='#line']:hover) .screen-line,
+.code-cover:has([href='#layout']:focus-visible) .screen-layout,
+.code-cover:not(:has(a:focus-visible)):has([href='#layout']:hover) .screen-layout,
 .code-cover:has([href='#benchmark']:focus-visible) .screen-benchmark,
 .code-cover:not(:has(a:focus-visible)):has([href='#benchmark']:hover) .screen-benchmark,
 .code-cover:has([href='#dpasa']:focus-visible) .screen-dpasa,

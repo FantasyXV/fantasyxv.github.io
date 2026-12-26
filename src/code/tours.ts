@@ -2,6 +2,7 @@ import { bi, type Text } from '../../content/profile'
 import { repository } from '../../content/repositories'
 import { comparisonSetup } from '../line/comparison'
 import { encodeSetup } from '../line/setup'
+import { cartTrial, encodeDrawing } from '../plan/setup'
 
 type Demo = {
   option: Text
@@ -25,8 +26,16 @@ export type CodeProject = {
   cases: Demo[]
 }
 const python = 'Python 3.10+'
+export const nodeRuntime = 'Node.js 20.18+ · TypeScript'
 const mill = (index: number) => '?line=' + encodeSetup(comparisonSetup(index, 5)) + '#demo'
 const rankTests = 'python -m pytest -q tests/test_relative_dpasa.py'
+
+function exactFit() {
+  const edit = cartTrial(true)
+  const machine = edit.plan.machines.find((m) => m.id === edit.id)!
+  machine.x -= 10
+  return '?plan=' + encodeDrawing(edit) + '#demo'
+}
 
 // Each example links to its counterpart in the portfolio. The command runs
 // in a clean checkout and the result is an excerpt of the terminal output.
@@ -81,12 +90,12 @@ export const tours: CodeProject[] = [
     id: 'line',
     slug: 'digital-twin-factory',
     title: bi('Factory Flow Simulator', '產線模擬器'),
-    menu: bi('Factory', '產線'),
+    menu: bi('Flow', '產線'),
     about: bi(
       'When part U5 stops on the conveyor, is the waiting area too small or the mill too slow? I isolated the scheduling logic from my factory demo to test both changes on the same eight parts.',
       '第五件零件 U5 卡在輸送帶上，是暫存區太小，還是銑床太慢？我把網頁工廠的排程邏輯獨立出來，用同一批八件零件分別測試。',
     ),
-    needs: 'Node.js 20.18+ · TypeScript',
+    needs: nodeRuntime,
     file: 'src/model.ts',
     test: 'npm test',
     open: bi('Follow part U5', '追蹤零件 U5'),
@@ -120,6 +129,52 @@ export const tours: CodeProject[] = [
           '銑床每件從 3 秒改為 1 秒，排隊消失了，整批提早 16 秒完工。',
         ),
         route: mill(2),
+      },
+    ],
+  },
+  {
+    id: 'layout',
+    slug: 'factory-layout',
+    title: bi('Factory Layout Checker', '工廠配置檢查器'),
+    menu: bi('Layout', '配置'),
+    about: bi(
+      'I drew a 2.4 m aisle and sent a 1.8 m cart down the middle. It got stuck at M02. How far do I have to move that machine to let the cart through?',
+      '我在圖上畫了一條 2.4 公尺寬的通道，讓 1.8 公尺寬的搬運車沿中線直走。車子卡在 M02 前面，機台往左移多少才過得去？',
+    ),
+    needs: nodeRuntime,
+    file: 'src/geometry.ts',
+    test: 'npm test',
+    open: bi('Run the cart', '測試通行'),
+    cases: [
+      {
+        option: bi('Start', '原位'),
+        command: 'node tools/check.mjs blocked',
+        result: 'Centered path  1600 mm  |  cart  1800 mm  |  BLOCKED',
+        note: bi(
+          'M02 sticks 40 cm into the aisle. There’s only 80 cm between the machine and the centerline. The cart needs 90 cm on each side.',
+          'M02 伸進通道 40 公分，機台邊緣離中線只剩 80 公分。搬運車在中線兩側各需要 90 公分。',
+        ),
+        route: '?plan=blocked#demo',
+      },
+      {
+        option: bi('10 cm left', '左移 10 cm'),
+        command: 'node tools/check.mjs blocked --move=-10,0',
+        result: 'Centered path  1800 mm  |  cart  1800 mm  |  EXACT FIT',
+        note: bi(
+          'The model lets the cart brush the edge. M02 still crosses the marking by 30 cm, so the drawing keeps its warning.',
+          '模型允許車子貼著機台通過。M02 還越過標線 30 公分，所以圖面仍會提醒你檢查這台機器。',
+        ),
+        route: exactFit(),
+      },
+      {
+        option: bi('40 cm left', '左移 40 cm'),
+        command: 'node tools/check.mjs blocked --repair',
+        result: 'Centered path  2400 mm  |  cart  1800 mm  |  FITS',
+        note: bi(
+          'The shortest move that clears the whole aisle is 40 cm from the start. Export the DXF to check both edges in millimetres.',
+          '要讓出整條通道，從原位算起最短要移 40 公分。匯出 DXF 後，還可以用毫米核對兩側的標線位置。',
+        ),
+        route: '?plan=clear#demo',
       },
     ],
   },

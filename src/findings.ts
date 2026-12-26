@@ -1,5 +1,6 @@
 import { phrases } from '../content/mandarin'
 import type { Lang } from '../content/profile'
+import { sheetProjects, type SheetProject } from '../content/sheet'
 import { archive } from './benchmark/archive'
 import { all, results } from './benchmark/results'
 import { tours, type CodeProject } from './code/tours'
@@ -92,7 +93,7 @@ function pairs() {
 
 // The printed sheet and web gallery lead to the same settings and share
 // the plotted values, even when the code guide opens on a different test.
-export function resultCard(l: Lang, id: CodeProject['id']) {
+export function resultCard(l: Lang, id: SheetProject) {
   const record = tours.find((item) => item.id === id)!
   const { code, project } = station(record)
   const page = url(l, record.slug)
@@ -115,7 +116,8 @@ export function findings(l: Lang) {
     action: string,
     id?: CodeProject['id'],
   ) {
-    return `<article ${id ? `data-finding="${id}"` : `data-example="${code}"`}>
+    const featured = sheetProjects.some((key) => key === id)
+    return `<article ${featured ? `data-finding="${id}"` : `data-example="${code}"`}>
       <div class="finding-art">${chart}</div>
       <div class="finding-name">
         <a href="${page}" class="work-field"><b>${code}</b>${esc(name)}</a>
@@ -128,7 +130,7 @@ export function findings(l: Lang) {
       </div>
     </article>`
   }
-  function entry(id: CodeProject['id'], headline: string, note: string, action: string) {
+  function entry(id: SheetProject, headline: string, note: string, action: string) {
     return row(resultCard(l, id), headline, note, action, id)
   }
   const more = workedExamples(l)
@@ -190,6 +192,7 @@ export function findings(l: Lang) {
             headline,
             note,
             action,
+            tours.find((item) => item.slug === slug)?.id,
           )
         })
         .join('')}

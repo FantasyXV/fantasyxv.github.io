@@ -35,9 +35,9 @@ export const catalog: Record<string, Listing> = {
   },
   'factory-layout': {
     prompt: bi('Move a machine. Can the cart still get through?', '挪動一台機器，搬運車還過得去嗎？'),
-    topics: ['factory', 'software'],
+    topics: ['factory', 'software', 'code'],
     keywords:
-      'CAD engineering geometry spatial constraints floor plan clearance 工廠 廠房 佈局 圖面 平面圖 空間規劃',
+      'CAD DXF engineering geometry spatial constraints floor plan clearance aisle cart 工廠 廠房 佈局 圖面 平面圖 空間規劃 通道 淨寬 幾何',
   },
   'ai-town': {
     prompt: bi('Who should remember a conversation at the bakery?', '誰該記得麵包店前的那段對話？'),
