@@ -150,6 +150,8 @@ export function readingLine() {
     }
     if (other.hash === '#experiments')
       other.hash = document.querySelector<HTMLInputElement>('[name=sketch]:checked')!.value
+    if (other.hash === '#making' && location.hash === '#scores' && document.getElementById('scores'))
+      other.hash = '#scores'
     other.search = document.querySelector<HTMLAnchorElement>('.language')!.search
   }
   other.addEventListener('click', matchChapter)

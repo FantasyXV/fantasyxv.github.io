@@ -6,7 +6,7 @@ export type StationOptions = {
   l: Lang
   root: HTMLElement
   initial: number
-  select: (index: number, extra?: Record<string, string>) => void
+  select: (index: number, extra?: Record<string, string>) => string
 }
 type Load = () => Promise<{ start: (options: StationOptions) => void | Promise<void> }>
 const loaders: Record<Study, Load> = {
@@ -35,6 +35,7 @@ export async function openStudy(root: HTMLElement, l: Lang) {
     for (const link of document.querySelectorAll<HTMLAnchorElement>('.language,[data-other]')) {
       link.search = query
     }
+    return query
   }
   try {
     const load = loaders[root.dataset.study as Study]

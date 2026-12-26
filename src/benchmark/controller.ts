@@ -1,6 +1,7 @@
 import type { StationOptions } from '../studies/boot'
 import { switchLang } from '../html'
 import { example, score } from './score'
+import { breakdown, readFilters, results, rowName, trialMarks, type Group } from './results'
 
 export function start({ l, root, initial, select }: StationOptions) {
   const t = switchLang(l)
@@ -11,6 +12,7 @@ export function start({ l, root, initial, select }: StationOptions) {
   const marks = [...root.querySelectorAll<HTMLElement>('[data-verdict]')]
   const reference = root.querySelector('[data-reference]')!
   const params = new URLSearchParams(location.search)
+  const filters = readFilters(params)
   const dayKeys = ['wed', 'fri']
   const statusKeys = ['answered', 'unclear', 'missing']
   const citeKeys = ['R1', 'R2', 'R3', 'none']
@@ -36,11 +38,15 @@ export function start({ l, root, initial, select }: StationOptions) {
       m.dataset.verdict = String(verdict[i])
     })
     root.querySelector('[data-explain]')!.textContent = detail
-    select(initial, {
+    shareSettings()
+  }
+  function shareSettings() {
+    return select(initial, {
       day: dayKeys[reply.day],
       source: citeKeys[reply.citation],
       status: statusKeys[reply.status],
       renewal: reply.renewed ? 'on' : 'off',
+      ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
     })
   }
   records.forEach(
@@ -72,5 +78,67 @@ export function start({ l, root, initial, select }: StationOptions) {
     reply = example(initial)
     refresh()
   }
+
+  const table = document.getElementById('scores')!
+  const groups: Group[] = JSON.parse(table.dataset.results!)
+  const rows = table.querySelectorAll<HTMLButtonElement>('[data-question]')
+  const language = table.querySelector<HTMLSelectElement>('[data-ask-language]')!
+  const model = table.querySelector<HTMLSelectElement>('[data-ask-model]')!
+  const reset = table.querySelector<HTMLButtonElement>('[data-reset-results]')!
+
+  function inspect() {
+    language.value = filters.language
+    model.value = filters.model
+    for (const row of rows) {
+      const question = row.dataset.question!
+      const selected = question === filters.question
+      const counts = results(groups, { ...filters, question })
+      const name = rowName(l, question)
+      row.setAttribute('aria-pressed', String(selected))
+      row.querySelector('[data-content]')!.textContent = String(counts.content)
+      row.querySelector('[data-strict]')!.textContent = String(counts.strict)
+      if (question) row.querySelector('.trial-marks')!.innerHTML = trialMarks(counts)
+      if (question === 'A')
+        table.querySelector('[data-per-row]')!.textContent = t(
+          counts.n + ' replies per type',
+          '每種題型 ' + counts.n + ' 次',
+        )
+      if (!selected) continue
+      table.querySelector('[data-slice]')!.textContent = name
+      table.querySelector('[data-n]')!.textContent = t(counts.n + ' replies', '共 ' + counts.n + ' 次')
+      for (const key of ['strict', 'gap', 'incorrect'] as const)
+        table.querySelector('[data-total=' + key + ']')!.textContent = String(counts[key])
+      const detail = breakdown(l, counts)
+      table.querySelector('[data-primary-issues]')!.textContent = detail.reason
+      table.querySelector('[data-reviewed]')!.textContent = detail.review
+    }
+  }
+
+  function change() {
+    inspect()
+    const link = new URL(location.href)
+    link.search = shareSettings()
+    link.hash = 'scores'
+    history.replaceState(history.state, '', link)
+  }
+  for (const row of rows)
+    row.onclick = () => {
+      filters.question = row.dataset.question!
+      change()
+    }
+  language.onchange = () => {
+    filters.language = language.value
+    change()
+  }
+  model.onchange = () => {
+    filters.model = model.value
+    change()
+  }
+  reset.onclick = () => {
+    filters.language = filters.model = filters.question = ''
+    change()
+  }
+  if (filters.language || filters.question || filters.model) inspect()
+  for (const control of [...rows, model, language, reset]) control.disabled = false
   refresh()
 }

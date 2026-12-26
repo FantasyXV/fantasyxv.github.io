@@ -1,0 +1,2 @@
+# Preserve the byte-identical published dataset on Windows and Pages.
+/public/documents/memory-verdicts.csv text eol=lf

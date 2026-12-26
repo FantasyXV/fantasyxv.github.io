@@ -1,6 +1,7 @@
 import type { Edition } from '../studies/page'
 import { icon, switchLang } from '../html'
 import { example, score } from './score'
+import { scoreBoard } from './board'
 
 export const benchmark: Edition = (l) => {
   const t = switchLang(l)
@@ -9,20 +10,6 @@ export const benchmark: Edition = (l) => {
     [t('Telescope', '望遠鏡'), t('Due Friday', '週五歸還')],
     [t('Atlas', '世界地圖集'), t('Renewed to Friday', '續借至週五')],
   ]
-  // 600 responses in reading order, grouped by the two scoring rules.
-  const dots = Array.from({ length: 10 }, (_, i) => `<circle cx="${i * 13 + 5}" cy="5" r="4.7"/>`).join('')
-  const chart = Array.from({ length: 60 }, (_, i) => {
-    const outcome = (k: number) => (k < 535 ? 'strict-ok' : k < 572 ? 'answer-ok' : 'answer-error')
-    const first = i * 10
-    const mark =
-      outcome(first) === outcome(first + 9)
-        ? `<use href="#ten-dots" class="${outcome(first)}"/>`
-        : Array.from(
-            { length: 10 },
-            (_, j) => `<circle cx="${j * 13 + 5}" cy="5" r="4.7" class="${outcome(first + j)}"/>`,
-          ).join('')
-    return `<g transform="translate(${(i % 3) * 130} ${Math.floor(i / 3) * 13})">${mark}</g>`
-  }).join('')
   const { detail } = score(l, example(1))
   const answer = (
     key: string,
@@ -36,8 +23,8 @@ export const benchmark: Edition = (l) => {
   return {
     question: t('When is my atlas due?', '哪一天要還地圖集？'),
     intro: t(
-      'Choose a record to cite and edit the reply. The first score checks the date. The second checks the entire answer.',
-      '選擇引用的紀錄，再編輯回答。第一種評分只檢查日期，第二種還要看引用和回答狀態。',
+      'Try citing R3 for Friday. Then remove the renewal and watch both scores change. This library example uses invented replies.',
+      '試著為「週五」引用 R3，再取消續借，觀察兩項分數的變化。這個借書範例使用虛構回答。',
     ),
     defaultOption: 1,
     instrument: `<div class="assessor">
@@ -75,24 +62,6 @@ export const benchmark: Edition = (l) => {
      </div>
     </section>
    </div>`,
-    method: `<section class="spread">
-    <div class="reading">
-      <h2>${t('The same question, 20 times', '同一題，問二十次')}</h2>
-      <p>${t('I wanted to know whether a model could recover one fact from a fictional resident’s history. Each prompt supplied roughly 40 records. I froze the questions, keys and settings before the main run.', '我想知道模型能否從一位虛構居民的生活紀錄中，取出正確資訊。每次提示包含約 40 筆紀錄。我在正式測試前固定題目、答案與設定。')}</p>
-      <p>${t('I separated answer quality from instruction following. The strict score required a valid structured reply, the right status and evidence, and all the required facts without invented details. I also ran a content-only check.', '我把答案內容和指令遵循分開看。嚴格評分要求回覆符合格式，狀態與證據正確，應答的事實完整且沒有杜撰。另外再做一輪只看內容的評分。')}</p>
-      <p>${t('Claude models helped write and translate the cases and judged answer content. That overlap could favor the same model family. The library example here uses fixed rules and invented replies.', 'Claude 系列模型協助撰寫、翻譯題目，也參與判讀答案內容。這可能讓同一系列的模型佔優勢。網頁上的借書範例使用虛構回答與固定規則。')}</p>
-    </div>
-    <div class="test-matrix">
-     <h3>${t('37 correct answers still failed', '答對卻沒過的 37 次')}</h3>
-     <p>${t('Five models answered 30 scenarios twice each in English and Simplified Chinese. Of 600 replies, 572 got the facts right. Only 535 passed every check.', '五個模型各自回答 30 個情境，英文與簡體中文各兩次。600 次回答中，572 次內容正確，535 次通過所有檢查。')}</p>
-     <svg viewBox="0 0 387 257" class="prompt-grid" aria-hidden="true"><defs><g id="ten-dots">${dots}</g></defs>${chart}</svg>
-     <ul class="attempt-key">
-      <li class="strict-ok">${t('Passed both checks', '兩項都通過')}<b>535</b></li>
-      <li class="answer-ok">${t('Correct facts, failed strict check', '內容正確，未通過嚴格評分')}<b>37</b></li>
-      <li class="answer-error">${t('Incorrect content', '內容有誤')}<b>28</b></li>
-     </ul>
-     <p>${t('Of those 37 replies, 19 cited an excluded record, 14 used an invalid status and 4 gave wrong record IDs.', '這 37 次回答中，19 次引用了規定不能引用的紀錄，14 次狀態不符，4 次記錄編號有誤。')}</p>
-    </div>
-   </section>`,
+    method: scoreBoard(l),
   }
 }

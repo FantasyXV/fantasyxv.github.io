@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { byRank, functions, ranks } from '../content/ranks'
 import { studios } from '../content/studios'
 import { check, example } from '../src/benchmark/score'
+import { archive, verdicts } from '../src/benchmark/archive'
+import { all, models, readFilters, results, trialMarks, types } from '../src/benchmark/results'
 import { cutLink, opening, frameAt, restoreCut, runtime } from '../src/cinema/edit'
 import { dispatch } from '../src/delivery/limits'
 import { size, generations, swarm } from '../src/delivery/optimize'
@@ -82,6 +84,46 @@ for (const renewed of [true, false])
         assert.equal(s.answer, renewed ? day === 1 : day === 0)
         assert.equal(s.strict, s.answer && status === 0 && citation === (renewed ? 2 : 0))
       }
+// Count directly from the published binary verdict fields, independent of
+// the chart's categories. Check all 126 views, including small ten-reply slices.
+const records = readFileSync('dist' + verdicts, 'utf8')
+  .trimEnd()
+  .split('\n')
+  .slice(1)
+  .map((line) => line.split(','))
+assert.equal(records.length, 600)
+assert.equal(archive.length, 60)
+for (const question of ['', ...types])
+  for (const language of ['', 'en', 'zh'])
+    for (const model of ['', ...models]) {
+      const query = { question, language, model }
+      assert.deepEqual(readFilters(new URLSearchParams(query)), query)
+      const rows = records.filter(
+        (r) =>
+          (!question || r[1] === question) && (!language || r[2] === language) && (!model || r[4] === model),
+      )
+      const scores = results(archive, query)
+      assert.equal(scores.n, rows.length)
+      assert.equal(scores.content, rows.filter((r) => r[7] === '1').length)
+      assert.equal(scores.strict, rows.filter((r) => r[8] === '1').length)
+      assert.equal(scores.gap, rows.filter((r) => r[7] !== r[8]).length)
+      assert.equal(scores.reviewed, rows.filter((r) => r[6]).length)
+      assert.equal(scores.automatic, scores.n - scores.reviewed)
+      if (question) assert.equal(trialMarks(scores).match(/M/g)?.length, rows.length)
+    }
+assert.deepEqual(results(archive, all), {
+  n: 600,
+  content: 572,
+  strict: 535,
+  gap: 37,
+  excluded: 19,
+  status: 14,
+  ids: 4,
+  incorrect: 28,
+  reviewed: 309,
+  automatic: 291,
+})
+assert.deepEqual(readFilters(new URLSearchParams('question=constructor&language=bad&model=M6')), all)
 for (let tick = 0; tick <= 80; tick++) {
   const visitor = observe(1, tick, false)
   assert.equal(visitor.mail, tick >= 10)
