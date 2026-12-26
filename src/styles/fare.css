@@ -47,7 +47,7 @@
 }
 :is(.loop-opening, .crossing) .rail-brow i {
   position: relative;
-  width: var(--s9);
+  width: min(8vw, var(--s9));
   height: var(--hair);
   background: currentColor;
 }

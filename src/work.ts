@@ -8,7 +8,7 @@ import { runs } from '../content/recognition-runs'
 import type { Lang } from '../content/profile'
 import { esc, icon, root, switchLang, url } from './html'
 import { tours } from './code/tours'
-import { coverDrawing } from './prints'
+import { coverDrawing, coverPhoto } from './prints'
 import { playFilm, reel } from './reel'
 
 function monitor() {
@@ -85,6 +85,9 @@ function plate(l: Lang, p: (typeof work)[number], i: number, indexOnly = false) 
   const heading = p.preview?.field ?? p.area
   const lead = p.preview?.intro ?? p.short
   const feature = speech || factory
+  const photo = indexOnly
+    ? `<img src="/images/${p.slug}-486.webp" width="486" height="354" alt="" loading="lazy" fetchpriority="low">`
+    : coverPhoto(p, feature ? '(max-width: 760px) 94vw, min(55vw, 55rem)' : '(max-width: 960px) 94vw, 1774px')
   const entry = catalog[p.slug]
   const stop = station(p).code
   const code = tours.find((tour) => tour.slug === p.slug)
@@ -105,7 +108,7 @@ function plate(l: Lang, p: (typeof work)[number], i: number, indexOnly = false) 
     data-topics="${entry?.topics.join(' ') ?? ''}" data-terms="${esc(words.join(' '))}">
     <div class="plate-art">
       <a class="plate-photo" href="${href}" aria-label="${p.title[l]}" style="view-transition-name:art-${p.slug}">
-        ${coverDrawing(p)}<img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy" fetchpriority="low">${speech ? monitor() : ''}
+        ${coverDrawing(p)}${photo}${speech ? monitor() : ''}
       </a>
       <span class="plate-stop mono" aria-hidden="true">${stop}</span>
       ${speech ? phraseSampler(l) : factory ? benchSampler(l) : ''}

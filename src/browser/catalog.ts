@@ -18,6 +18,9 @@ export function projectIndex(l: Lang) {
   const clear = finder.querySelector<HTMLButtonElement>('[data-clear-find]')!
   const empty = finder.querySelector<HTMLElement>('.no-projects')!
   const tabs = modes.querySelectorAll<HTMLButtonElement>('[data-view]')
+  const covers = [...collection.querySelectorAll<HTMLImageElement>('.plate-photo img[sizes]')].map(
+    (image) => ({ image, gallery: image.sizes }),
+  )
   const filters = [...finder.querySelectorAll<HTMLButtonElement>('[data-topic]')]
   const cards = [...collection.querySelectorAll<HTMLElement>('[data-plate]')].map((el) => ({
     el,
@@ -68,6 +71,9 @@ export function projectIndex(l: Lang) {
     const saved = history.state?.projectSearch
     query.value = view === 'list' && typeof saved === 'string' ? saved.slice(0, query.maxLength) : ''
     collection.classList.toggle('rows', view === 'list')
+    // A 10rem slot covers the square phone crop and desktop thumbnails at up to 3×.
+    if (view !== 'results')
+      for (const { image, gallery } of covers) image.sizes = view === 'list' ? '10rem' : gallery
     collection.hidden = view === 'results'
     findings.classList.toggle('open', view === 'results')
     finder.hidden = view !== 'list'

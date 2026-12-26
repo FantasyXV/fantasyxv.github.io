@@ -23,7 +23,7 @@ import { tryListening, tryListeningLink } from './ear-browser'
 import { tryBench, tryMotion } from './reach-browser'
 import { tryTown } from './town-browser'
 import { tryCaseCover } from './case-browser'
-import { tryCatalog, tryChapters, tryRecovery } from './catalog-browser'
+import { tryCatalog, tryChapters, tryPreviews, tryRecovery } from './catalog-browser'
 import { tryCode } from './code-browser'
 import { tryResultLinks } from './example-browser'
 import { tryPlan } from './plan-browser'
@@ -601,6 +601,15 @@ try {
     await audit(missing, 'Missing page ' + l)
   }
   await missing.close()
+  const index = await chrome.newPage({
+    viewport: { width: 430, height: 932 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    reducedMotion: 'reduce',
+  })
+  watch(index)
+  await tryPreviews(index, url)
+  await index.close()
   for (const l of ['en', 'zh'] as const) {
     const p = await chrome.newPage({ reducedMotion: 'reduce' })
     watch(p)
@@ -685,14 +694,15 @@ try {
   watch(phone)
   const artRequests: string[] = []
   phone.on('request', (r) => artRequests.push(new URL(r.url()).pathname))
-  await phone.route('**/images/placement.webp', (r) => r.abort())
+  const placement = '**/images/{research-486,research-900,placement}.webp'
+  await phone.route(placement, (r) => r.abort())
   await phone.route('**/images/taipei.webp', (r) => r.abort())
   await phone.goto(url)
   await phone.locator('html:not(.dawn)').waitFor()
   assert.ok(await phone.locator('.dawn-print').isVisible())
   assert.ok(await phone.locator('.day-art').isHidden())
   assert.ok(artRequests.includes('/images/medal-preview.jpg'))
-  assert.ok(!artRequests.includes('/images/voice-room.webp'))
+  assert.ok(!artRequests.some((s) => /voice-room|chinese-pronunciation-master-\d/.test(s)))
   await phone.locator('.plate-art').first().scrollIntoViewIfNeeded()
   await phone.locator('.plate-art.in-view').first().waitFor()
   await phone
@@ -701,16 +711,16 @@ try {
     .locator('img')
     .first()
     .evaluate((img: HTMLImageElement) => img.decode())
-  assert.ok(artRequests.includes('/images/voice-room.webp'))
+  assert.ok(artRequests.includes('/images/chinese-pronunciation-master-486.webp'))
   assert.ok(!artRequests.includes('/images/geneva-gold.jpg'))
-  assert.ok(!artRequests.includes('/images/lantern-town.webp'))
+  assert.ok(!artRequests.some((s) => /lantern-town|ai-town-\d/.test(s)))
   assert.ok(!artRequests.some((path) => path.startsWith('/media/studio')))
   await phone.locator('.edition').last().scrollIntoViewIfNeeded()
   await phone
     .locator('.edition:last-child img:visible')
     .first()
     .evaluate((img: HTMLImageElement) => img.decode())
-  assert.ok(artRequests.includes('/images/lantern-town.webp'))
+  assert.ok(artRequests.includes('/images/ai-town-486.webp'))
   const scene = phone.locator('.edition').first()
   await scene.scrollIntoViewIfNeeded()
   await scene.locator('.underprint:visible').waitFor()
@@ -718,7 +728,7 @@ try {
     const img = document.querySelector<HTMLImageElement>('.edition img')!
     return img.complete && !img.naturalWidth && getComputedStyle(img).opacity === '0'
   })
-  await phone.unroute('**/images/placement.webp')
+  await phone.unroute(placement)
   await phone.unroute('**/images/taipei.webp')
   await phone.reload()
   await phone.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))

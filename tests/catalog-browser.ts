@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import type { Page } from 'playwright-core'
 import type { Lang } from '../content/profile'
 import { catalog, topics } from '../content/catalog'
+import { work } from '../content/projects'
 import { projectPDF, root, url as projectPath } from '../src/html'
 import { tours } from '../src/code/tours'
 
@@ -158,6 +159,36 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
   assert.equal(await sheet.failure(), null)
   await p.goto(home + '#work-ledger')
   await p.locator('#work-ledger:visible').waitFor()
+}
+
+export async function tryPreviews(p: Page, url: string) {
+  const requested = new Set<string>()
+  p.on('request', (r) => requested.add(new URL(r.url()).pathname))
+  await p.goto(url + '/#index')
+  await p.locator('.rows').waitFor()
+  for (const id of Object.keys(catalog)) {
+    const image = p.locator('#work-' + id + ' .plate-photo img')
+    await image.locator('..').scrollIntoViewIfNeeded()
+    await image.waitFor()
+    await p.waitForFunction((id) => {
+      const photo = document.querySelector<HTMLImageElement>('#work-' + id + ' .plate-photo img')!
+      return photo.complete && photo.naturalWidth > 0 && !photo.classList.contains('waiting-for-art')
+    }, id)
+    assert.equal(
+      await image.evaluate((i: HTMLImageElement) => i.currentSrc),
+      url + '/images/' + id + '-486.webp',
+    )
+  }
+  for (const { art, slug } of work) {
+    assert.ok(!requested.has('/images/' + art + '.webp'))
+    assert.ok(!requested.has('/images/' + slug + '-900.webp'))
+  }
+  // Switching out of the index must upgrade the same image on a high-density phone.
+  await p.locator('[data-view=grid]').click()
+  await p.waitForFunction((art) => {
+    const img = document.querySelector<HTMLImageElement>('.speech-plate .plate-photo img')!
+    return img.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('/images/' + art + '.webp')
+  }, work[0].art)
 }
 
 export async function tryChapters(p: Page, url: string, l: Lang) {

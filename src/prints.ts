@@ -121,3 +121,12 @@ export function coverDrawing({ art, slug }: { art: string; slug: string }) {
   const scoped = drawing.replace(/id="|href="#|url\(#/g, (prefix) => prefix + slug + '-')
   return `<svg class="underprint" aria-hidden="true" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice">${scoped}</svg>`
 }
+
+// The tall gallery panels on desktop crop a full-height painting. Other
+// windows are wide enough that their visible width describes the picture.
+export function coverPhoto(p: { slug: string; art: string }, sizes: string) {
+  const base = '/images/' + p.slug
+  const source = '/images/' + p.art + '.webp'
+  return `<img src="${source}" alt="" width="1774" height="887" loading="lazy" fetchpriority="low"
+    srcset="${base}-486.webp 486w, ${base}-900.webp 900w, ${source} 1774w" sizes="${sizes}">`
+}

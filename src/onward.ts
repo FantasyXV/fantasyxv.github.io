@@ -3,7 +3,7 @@ import { work } from '../content/projects'
 import { harborProjects, mountainProjects } from '../content/studios'
 import type { Lang } from '../content/profile'
 import { esc, icon, root, switchLang, url } from './html'
-import { coverDrawing } from './prints'
+import { coverDrawing, coverPhoto } from './prints'
 import { lines, routes, pathFor, stillsFor } from './tram/lines'
 import { stops } from './tram/route'
 
@@ -33,8 +33,9 @@ function preview(l: Lang, to: (typeof journey)[number], label: string, query = '
   const p = to.project
   const image =
     'art' in p
-      ? `${query ? '' : coverDrawing(p)}<img src="/images/${p.art}.webp" width="1774" height="887" loading="lazy" alt="">`
-      : `<img src="${to.view}" width="1296" height="944" loading="lazy" alt="">`
+      ? (query ? '' : coverDrawing(p)) + coverPhoto(p, '(max-width: 760px) 94vw, clamp(15rem, 26vw, 26rem)')
+      : `<img src="${to.view}" width="1296" height="944" loading="lazy" alt=""
+          srcset="/images/${p.slug}-486.webp 486w, ${to.view} 1296w" sizes="(max-width: 760px) 94vw, clamp(12rem, 21vw, 21rem)">`
   return `<a class="next" href="${url(l, p.slug) + query}">
     <span class="next-picture">${image}</span>
     <div><span class="field">${esc(label)}</span><h2>${esc(p.title[l])}</h2>

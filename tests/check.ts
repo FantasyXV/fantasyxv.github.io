@@ -183,6 +183,15 @@ for (const name of pages) {
   assert.equal(ids.length, new Set(ids).size, name)
   assert.doesNotMatch(html, /undefined|FIXME|localhost|127\.0\.0\.1|file:\/\/|[A-Z]:\\/i)
   assert.doesNotMatch(html, mobile)
+  for (const [, sources] of html.matchAll(/\ssrcset="([^"]+)"/g)) {
+    for (const entry of sources.split(',')) {
+      const [path, width] = entry.trim().split(/\s+/)
+      assert.match(path, /^\/images\/[\w/-]+\.webp$/)
+      assert.match(width, /^\d+w$/)
+      assert.ok(existsSync('dist' + path), name + ' ' + path)
+      if (width === '486w') assert.ok(statSync('dist' + path).size < 64000, path)
+    }
+  }
   for (const [, attribute, value] of html.matchAll(/(href|src|data-href)="([^"]+)"/g)) {
     if (name === '404.html') assert.match(value, /^(?:\/(?!\/)|#(?:en|zh)$)/, 'Deep 404 link ' + value)
     if (value.startsWith('mailto:')) {
