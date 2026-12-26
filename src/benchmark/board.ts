@@ -1,5 +1,5 @@
 import type { Lang } from '../../content/profile'
-import { repository } from '../../content/repositories'
+import { readme } from '../../content/repositories'
 import { esc, icon, outside, switchLang } from '../html'
 import { archive, verdicts } from './archive'
 import { all, breakdown, models, results, rowName, trialMarks, types } from './results'
@@ -31,7 +31,7 @@ export function scoreBoard(l: Lang) {
       <p>${t('The biggest gap came when the records didn’t contain the answer.', '落差最大的是紀錄裡找不到答案的情境。')} <a href="?question=E#scores" data-missing-facts>${t('See why ' + missing.gap + ' replies lost credit.', '看看這 ' + missing.gap + ' 次回答為什麼失分。')}</a></p>
       <div class="text-links">
        <a href="${verdicts}" download>${icon('download')}${t('Download 600 rows', '下載 600 筆資料')} <span>CSV</span></a>
-       ${outside(repository.benchmark + (l === 'zh' ? '/blob/main/README.zh-Hant.md' : ''), t('Python scorer on GitHub', '到 GitHub 查看評分程式'))}
+       ${outside(readme(l, 'benchmark'), t('Python scorer on GitHub', '到 GitHub 查看評分程式'))}
       </div>
       <p class="study-limit">${t('Claude models helped write, translate and judge the questions. One of the models I tested also settled a disagreement. That overlap can bias the results.', 'Claude 系列模型參與出題、翻譯與評分，其中一個受測模型也負責裁決歧見。這些角色重疊，可能影響結果。')}</p>
       <details class="review-notes">

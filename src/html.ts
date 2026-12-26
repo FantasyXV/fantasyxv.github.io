@@ -103,6 +103,7 @@ export function header(l: Lang, path: string) {
       <a href="${home}#projects">${t('Projects', '作品')}</a>
       <button class="browse" hidden data-guide aria-haspopup="dialog" aria-label="${t('Browse projects', '瀏覽作品')}" title="${t('Browse projects', '瀏覽作品')}">${icon('chevron')}</button>
       <a href="${home}research/" ${path === 'research/' ? 'aria-current="page"' : ''}>${t('Research', '研究')}</a>
+      <a href="${home}code/" ${path === 'code/' ? 'aria-current="page"' : ''}>${t('Code', '程式碼')}</a>
       <a href="${home}#recognition">${t('Recognition', '獲獎')}</a>
       <a href="${home}#about">${t('About', '關於我')}</a>
       <div class="nav-tools">

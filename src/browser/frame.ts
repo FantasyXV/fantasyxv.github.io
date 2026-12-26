@@ -1,5 +1,6 @@
 import './extras'
 import { contact } from './contact'
+import { copyText } from './copy'
 import { guide, readingLine } from './guide'
 import { switchLang } from '../html'
 export const locale = document.documentElement.lang === 'en' ? 'en' : 'zh'
@@ -19,7 +20,8 @@ document.addEventListener(
   },
   { capture: true },
 )
-contact(t)
+contact()
+copyText(t)
 const menu = document.querySelector<HTMLButtonElement>('.menu')!
 guide()
 readingLine()

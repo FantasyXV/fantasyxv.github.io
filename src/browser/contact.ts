@@ -1,7 +1,6 @@
-import type { switchLang } from '../html'
 import { sceneLink } from './scene-link'
 
-export function contact(t: ReturnType<typeof switchLang>) {
+export function contact() {
   document.querySelector<HTMLElement>('.concert-link')!.hidden = false
   const footer = document.querySelector('footer')!
   const card = document.querySelector<HTMLDialogElement>('.name-card')!
@@ -40,33 +39,4 @@ export function contact(t: ReturnType<typeof switchLang>) {
     clearTimeout(timer)
     if (entry.isIntersecting) update()
   }).observe(footer)
-
-  if (!navigator.clipboard?.writeText) return
-  for (const copy of footer.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-    copy.hidden = false
-    const link = copy.previousElementSibling as HTMLAnchorElement
-    const message = copy.nextElementSibling!
-    let dismiss = 0
-    copy.onclick = async () => {
-      clearTimeout(dismiss)
-      try {
-        await navigator.clipboard.writeText(link.textContent!)
-        copy.classList.add('copied')
-        message.textContent = t('Copied', '已複製')
-      } catch {
-        copy.classList.remove('copied')
-        // Select only the address for the browser’s native Copy action.
-        const range = document.createRange()
-        range.selectNodeContents(link)
-        const selection = window.getSelection()
-        selection?.removeAllRanges()
-        selection?.addRange(range)
-        message.textContent = t('Copy manually', '請手動複製')
-      }
-      dismiss = window.setTimeout(() => {
-        message.textContent = ''
-        copy.classList.remove('copied')
-      }, 2400)
-    }
-  }
 }

@@ -70,7 +70,7 @@ assert.doesNotMatch(contact, /^TEL|^ADR/m)
 assert.ok(contact.split('\r\n').every((line) => Buffer.byteLength(line) <= 75))
 assert.ok(contact.endsWith('END:VCARD\r\n'))
 const pages = files.filter((f) => f.endsWith('.html'))
-assert.equal(pages.length, (projects.length + studios.length + lines.length + 2) * 2)
+assert.equal(pages.length, (projects.length + studios.length + lines.length + 3) * 2)
 for (const locale of ['en', 'zh'] as const) {
   const html = readFileSync('dist' + root(locale) + 'index.html', 'utf8')
   for (const term of [

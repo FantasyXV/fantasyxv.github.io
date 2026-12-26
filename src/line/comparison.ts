@@ -1,5 +1,5 @@
 import type { Lang } from '../../content/profile'
-import { repository } from '../../content/repositories'
+import { readme } from '../../content/repositories'
 import { icon, outside, switchLang } from '../html'
 import { schedule, workshop, type Run } from './model'
 import { seconds } from './labels'
@@ -114,7 +114,7 @@ export function comparisonInsight(l: Lang, id: number) {
 
 export function workshopComparison(l: Lang) {
   const t = switchLang(l)
-  const repo = repository.line + (l === 'zh' ? '/blob/main/README.zh-Hant.md' : '')
+  const repo = readme(l, 'line')
   const duration = comparisons[0].duration
   return `<section class="compare-line" id="compare-line" aria-labelledby="compare-heading">
     <div class="reading">

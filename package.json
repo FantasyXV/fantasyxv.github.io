@@ -18,6 +18,7 @@
     "spectra": "tsx scripts/spectra.ts",
     "phrasebook": "tsx scripts/phrasebook.ts",
     "posters": "tsx scripts/study-posters.ts",
+    "terminal": "tsx scripts/terminal.ts",
     "negatives": "tsx scripts/negatives.ts",
     "crossing": "tsx scripts/river.ts",
     "music": "tsx scripts/music.ts",

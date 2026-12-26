@@ -10,6 +10,7 @@ import { sweepCSV } from '../src/reach/sweep'
 import { landscape } from './dusk'
 import { captions } from '../src/reel'
 import { home } from '../src/home'
+import { codeIntro, codePage, codeTitle } from '../src/code/page'
 import { guide } from '../src/guide'
 import { article, researchPage } from '../src/articles'
 import { research } from '../content/research'
@@ -87,6 +88,7 @@ const sheets: Record<string, string[]> = {
   town: ['town', 'postcard'],
   plan: ['plan', 'proposal'],
   reach: ['reach', 'research'],
+  code: ['code'],
   tram: [...base, 'fare', 'tram', 'interchange', 'timetable'],
 }
 for (const id of Object.keys(chapters)) sheets[id] = [id]
@@ -101,6 +103,7 @@ for (const [name, files] of Object.entries(sheets)) {
 function pageStyles(path: string, controller?: string) {
   if (controller === 'tram') return ['tram']
   if (!path) return ['site', 'home']
+  if (path === 'code/') return ['site', 'code']
   if (controller && controller in chapters) return ['site', 'chapter', 'study', controller]
   return controller ? ['site', 'chapter', controller] : ['site', 'chapter']
 }
@@ -186,6 +189,7 @@ for (const l of ['en', 'zh'] as Lang[]) {
   }
   add('', '', profile.intro[l] + ' ' + profile.degree[l] + ' · ' + profile.university[l], home(l))
   add('research/', research.title[l], research.overview[l], researchPage(l), 'reach')
+  add('code/', codeTitle[l], codeIntro[l], codePage(l))
   for (const line of lines)
     add(pathFor(line), tramTitle(l, line), tramSummary(l, line), tram(l, line), 'tram')
   for (const p of studios) {

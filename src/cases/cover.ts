@@ -3,6 +3,7 @@ import { illustration, cue } from './posters'
 import { type Project } from '../../content/projects'
 import type { Lang } from '../../content/profile'
 import { icon, root, switchLang } from '../html'
+import { codeLinks } from '../code/links'
 
 export function back(l: Lang) {
   return `<a class="back-projects" href="${root(l)}#index">${icon('left')} ${switchLang(l)('All projects', '所有作品')}</a>`
@@ -38,7 +39,7 @@ export function cover(l: Lang, p: Project) {
       ${p.demo === 'tones' ? `<a href="/media/sentence.mp4" class="read-on run-reel">${icon('play')}${read} · 0:45</a>` : `<a href="${film ? '#film' : '#making'}" class="read-on">${film ? icon('play') : ''}${read}${film ? ' · 32 s' : icon('down')}</a>`}</div>
      </div>
     </header>
-    <div class="byline"><span>${p.role[l]}</span><span>${p.tools}</span></div>
+    <div class="byline"><span>${p.role[l]}</span><span>${p.tools}</span>${codeLinks(l, p.slug)}</div>
   </div>
  </div>`
 }

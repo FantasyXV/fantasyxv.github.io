@@ -1,4 +1,5 @@
 import { openStudy } from '../studies/boot'
+import { codeExamples } from './code'
 import { locale, t } from './frame'
 import { setupRobot } from './motion'
 import { attachDemo, connectFilm } from './demos'
@@ -86,3 +87,5 @@ const viewport = document.querySelector<HTMLElement>('[data-arm]')
 if (viewport) setupRobot(viewport, locale)
 const study = document.querySelector<HTMLElement>('[data-study]')
 if (study) void openStudy(study, locale)
+const code = document.querySelector<HTMLElement>('.code-page')
+if (code) codeExamples(code)

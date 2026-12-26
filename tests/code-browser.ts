@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import type { Page } from 'playwright-core'
+import type { Lang } from '../content/profile'
+import { readme, repository } from '../content/repositories'
+import { tours } from '../src/code/tours'
+import { root, url } from '../src/html'
+
+export async function tryCode(p: Page, origin: string, l: Lang) {
+  const page = origin + root(l) + 'code/'
+  await p.setViewportSize(l === 'en' ? { width: 1440, height: 900 } : { width: 390, height: 844 })
+  await p.goto(page + '?digits=invalid&pinyin=-1')
+  assert.equal(await p.locator('.run-switch input:checked[value="0"]').count(), tours.length)
+  // Intercept this page's write without touching the system clipboard.
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText(text: string) {
+          document.body.dataset.copied = text
+        },
+      },
+    }),
+  )
+  for (const item of tours) {
+    const section = p.locator('#' + item.id)
+    const path = url(l, item.slug)
+    assert.equal(await section.locator('.run-origin').getAttribute('href'), path)
+    assert.deepEqual(
+      await section.locator('.run-links a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+      [readme(l, item.id), repository[item.id] + '/blob/main/' + item.file],
+    )
+    for (const [i, example] of item.cases.entries()) {
+      await section.locator('label').nth(i).click()
+      const current = section.locator('.run-example:visible')
+      assert.equal(await current.locator('samp').textContent(), example.result)
+      assert.equal(await current.locator('.run-demo').getAttribute('href'), path + example.route)
+      await current.locator('[data-copy]').click()
+      assert.equal(await p.locator('body').getAttribute('data-copied'), example.command)
+    }
+    await section.locator('summary').click()
+    assert.equal(await section.locator('.setup-steps code:visible').last().textContent(), item.test)
+  }
+  // Open the link in the other language. Each project remembers its own example.
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await p.locator('.language').click()
+  assert.equal(new URL(p.url()).pathname, root(l === 'en' ? 'zh' : 'en') + 'code/')
+  assert.equal(await p.locator('.run-switch input:checked[value="2"]').count(), tours.length)
+  console.log(l, 'All project commands, results, setup steps and matching demo links checked.')
+}

@@ -3,6 +3,8 @@ import { lines, routes, pathFor, stillsFor } from './tram/lines'
 import { station } from './onward'
 import { studios, harborProjects, mountainProjects } from '../content/studios'
 import { work } from '../content/projects'
+import { tours } from './code/tours'
+import { codeTitle } from './code/page'
 import { esc, icon, pdf, root, switchLang, url } from './html'
 
 // Build the project directory from the same record as the full gallery.
@@ -12,7 +14,8 @@ export function guide(l: Lang, path: string, html: string) {
   const home = root(l)
   const other = root(l === 'en' ? 'zh' : 'en')
   const page = [...work, ...studios].find((w) => url(l, w.slug) === home + path)
-  const name = page?.title[l] ?? profile.name[l]
+  const code = path === 'code/'
+  const name = code ? codeTitle[l] : (page?.title[l] ?? profile.name[l])
   const concise: Record<string, string> = {
     'chinese-pronunciation-master': t('Mandarin tutor', '中文語音大師'),
     'digital-twin-factory': t('Digital twin', '數位分身工廠'),
@@ -26,40 +29,44 @@ export function guide(l: Lang, path: string, html: string) {
   }
   const brief = page && concise[page.slug] !== name ? concise[page.slug] : undefined
   const guideName = t('Browse projects', '瀏覽作品')
-  const groups = path
-    ? [
-        [
-          'demo',
-          page?.slug === 'chinese-pronunciation-master'
-            ? t('Pinyin', '拼音辨識')
-            : page?.slug === 'digital-twin-factory'
-              ? t('Line editor', '產線編輯')
-              : t('Experiment', '互動實驗'),
-        ],
-        ['compare-line', t('Compare runs', '比較產線')],
-        [
-          'making',
-          page?.slug === 'digital-twin-factory' ? t('Shift recording', '班次錄影') : t('Process', '開發過程'),
-        ],
-        ['decoder', t('Decoder', '解碼')],
-        ['impact', t('One update', '更新一次')],
-        ['timeline', t('Assembly', '組裝實驗')],
-        ['evidence', t('Results', '實驗結果')],
-        ['exhibition', t('Geneva', '日內瓦')],
-        ['pitch', t('Bonus pitch lab', '延伸練習')],
-        ['method', t('Method', '研究方法')],
-        ['outputs', t('Outputs', '研究成果')],
-        ['education', t('Education', '學歷')],
-      ]
-    : [
-        ['projects', t('Work', '作品')],
-        ['crossing', t('Tram', '電車')],
-        ['harbor', t('Tools', '工具')],
-        ['mountain', t('Experiments', '實驗')],
-        ['experiments', t('Sketchbook', '手札')],
-        ['recognition', t('Recognition', '獲獎')],
-        ['about', t('About', '關於我')],
-      ]
+  const groups = code
+    ? [...tours.map((entry) => [entry.id, entry.menu[l]]), ['site', t('Site', '網站')]]
+    : path
+      ? [
+          [
+            'demo',
+            page?.slug === 'chinese-pronunciation-master'
+              ? t('Pinyin', '拼音辨識')
+              : page?.slug === 'digital-twin-factory'
+                ? t('Line editor', '產線編輯')
+                : t('Experiment', '互動實驗'),
+          ],
+          ['compare-line', t('Compare runs', '比較產線')],
+          [
+            'making',
+            page?.slug === 'digital-twin-factory'
+              ? t('Shift recording', '班次錄影')
+              : t('Process', '開發過程'),
+          ],
+          ['decoder', t('Decoder', '解碼')],
+          ['impact', t('One update', '更新一次')],
+          ['timeline', t('Assembly', '組裝實驗')],
+          ['evidence', t('Results', '實驗結果')],
+          ['exhibition', t('Geneva', '日內瓦')],
+          ['pitch', t('Bonus pitch lab', '延伸練習')],
+          ['method', t('Method', '研究方法')],
+          ['outputs', t('Outputs', '研究成果')],
+          ['education', t('Education', '學歷')],
+        ]
+      : [
+          ['projects', t('Work', '作品')],
+          ['crossing', t('Tram', '電車')],
+          ['harbor', t('Tools', '工具')],
+          ['mountain', t('Experiments', '實驗')],
+          ['experiments', t('Sketchbook', '手札')],
+          ['recognition', t('Recognition', '獲獎')],
+          ['about', t('About', '關於我')],
+        ]
   const contents = groups
     .filter(([id]) => html.includes('id="' + id + '"'))
     .map(
@@ -158,6 +165,7 @@ export function guide(l: Lang, path: string, html: string) {
        <button data-shut aria-label="${t('Close project menu', '關閉作品選單')}">${icon('close')}</button>
      </div>
      <div class="folio-title"><h2 id="directory-name">${menu}</h2>
+      <a class="folio-code" href="${home}code/">${icon('code')}${t('Code', '程式碼')}</a>
       <a href="${home}#index">${icon('list')}${t('All 15', '全部 15 件')}</a>
      </div>
      <div class="shelves" role="group" aria-label="${t('Choose a group of projects', '切換作品類別')}">

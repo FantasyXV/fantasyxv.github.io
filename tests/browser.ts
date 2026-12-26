@@ -24,6 +24,7 @@ import { tryBench, tryMotion } from './reach-browser'
 import { tryTown } from './town-browser'
 import { tryCaseCover } from './case-browser'
 import { tryCatalog } from './catalog-browser'
+import { tryCode } from './code-browser'
 import { tryPlan } from './plan-browser'
 import { tryEditor, tryShift } from './line-browser'
 import { work } from '../content/projects'
@@ -61,8 +62,10 @@ async function audit(p: Page, where: string) {
   if (bad.length) errors.push(where + ' ' + JSON.stringify(bad))
 }
 async function layout(p: Page, l: Lang) {
-  const widths = [320, 360, 390, 430, 640, 760, 768, 820, 1024, 1080, 1280, 1440, 1920]
-  for (const path of paths(l)) {
+  const widths = [320, 360, 390, 430, 640, 760, 761, 768, 820, 1024, 1061, 1080, 1280, 1440, 1920]
+  const code = root(l) + 'code/'
+  const pages = [...paths(l), code]
+  for (const path of pages) {
     await p.goto(url + path)
     await p.evaluate(() => document.fonts.ready)
     for (const width of widths) {
@@ -201,7 +204,7 @@ async function layout(p: Page, l: Lang) {
     assert.equal(p.url(), url + dest + params)
     await p.locator('.language').click()
     assert.equal(p.url(), url + path + params)
-    if (path !== root(l)) {
+    if (path !== root(l) && path !== code) {
       const list = [...work, ...studios].map((s) => route(l, s.slug))
       const [stop] = lines.flatMap((line) =>
         schedule(l, line)
@@ -215,7 +218,7 @@ async function layout(p: Page, l: Lang) {
       assert.equal(p.url(), url + list[(list.indexOf(path) + 1) % list.length])
     }
   }
-  console.log(l, paths(l).length, 'routes at', widths.length, 'widths and language matches checked.')
+  console.log(l, pages.length, 'routes at', widths.length, 'widths and language matches checked.')
 }
 async function interactions(p: Page, l: Lang) {
   await p.setViewportSize({ width: l === 'en' ? 1440 : 390, height: 900 })
@@ -566,6 +569,7 @@ try {
     await interactions(p, l)
     await tryRecognizer(p, url + paths(l)[1], audit)
     await tryCatalog(p, url, l)
+    await tryCode(p, url, l)
     await tryLoop(p, url, l, audit)
     await tryContinuity(p, url, l)
     await tryConnections(p, url, l, audit)
@@ -616,6 +620,12 @@ try {
   assert.equal(await basic.locator('.phrase').innerText(), '我要買票')
   assert.ok(await basic.locator('[data-compare]').isDisabled())
   assert.equal(await basic.locator('.asr-candidates li').count(), 10)
+  await basic.goto(url + '/code/')
+  await basic.locator('label[for="case-line-2"]').click()
+  assert.equal(await basic.locator('#line samp:visible').textContent(), '8 parts in 13 s')
+  assert.equal(await basic.locator('[data-copy]:visible').count(), 0)
+  await basic.locator('#line summary').click()
+  assert.ok(await basic.locator('#line .setup-steps').isVisible())
   await basic.goto(url + '/tram/')
   assert.equal(await basic.locator('.line-stops a:visible').count(), work.length)
   assert.ok(await basic.locator('[data-still]').isVisible())
@@ -686,7 +696,7 @@ try {
           el.scrollHeight <= el.clientHeight + 1 &&
           el.scrollWidth <= el.clientWidth + 1 &&
           art.every((side) => side.backgroundImage.includes('menu.webp')) &&
-          new Set(art.map((side) => side.backgroundPositionY)).size === 4
+          new Set(art.map((side) => side.backgroundPositionY)).size === 5
         )
       }),
     )

@@ -47,7 +47,7 @@ function keyboard(p: Parts) {
   p.rod([1.695, 1.004, 0.214], [1.713, 0.93, -0.103], 0.016, ink)
   p.rod([1.713, 0.93, -0.103], [1.384, 0.881, -0.218], 0.016, ink)
 }
-function terminal(p: Parts) {
+export function terminal(p: Parts) {
   clearing(p, 612)
   p.shade(0, 0.112, -0.08, 5.128, 3.011)
   for (const s of [-1, 1]) {

@@ -123,8 +123,8 @@ footer {
   text-decoration-thickness: var(--hair);
   text-underline-offset: var(--s1);
 }
-.mailbox button:not(.copied) .icon + .icon,
-.mailbox button.copied .icon:first-child {
+[data-copy]:not(.copied) .icon + .icon,
+[data-copy].copied .icon:first-child {
   display: none;
 }
 .copy-report:not(:empty) {

@@ -1,7 +1,7 @@
 import type { Lang } from '../../content/profile'
 import { phrases, type Phrase } from '../../content/mandarin'
 import { runs } from '../../content/recognition-runs'
-import { repository } from '../../content/repositories'
+import { readme } from '../../content/repositories'
 import { switchLang, icon, outside } from '../html'
 import { readings, winner, shortlist, type Limits } from './search'
 
@@ -116,7 +116,7 @@ export function acousticLog(l: Lang, p: Phrase) {
 export function decoder(l: Lang) {
   const t = switchLang(l)
   const initial = phrases[0]
-  const repo = repository.pinyin + (l === 'zh' ? '/blob/main/README.zh-Hant.md' : '')
+  const repo = readme(l, 'pinyin')
   return `<section id="decoder" class="spread decoder" aria-labelledby="beam-title">
     <div class="reading">
       <div class="field"><select data-example disabled aria-label="${t('Choose a sentence to decode', '選擇要解碼的句子')}">${phrases.map((p) => `<option value="${p.key}">${p.gloss[l]}</option>`).join('')}</select></div>

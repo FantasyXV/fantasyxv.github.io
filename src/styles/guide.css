@@ -28,8 +28,8 @@ html:has(
   place-items: center;
   width: var(--hit);
   height: var(--hit);
-  margin-left: calc(0px - var(--s8));
-  margin-right: calc(-1 * var(--s6));
+  margin-left: calc(0px - var(--nav-gap));
+  margin-right: calc(var(--nav-gap) / -2);
 }
 .browse .icon,
 .reading-line .icon,
@@ -255,6 +255,9 @@ html:has(
 .folio-title a {
   gap: var(--s2);
 }
+.folio-code {
+  margin-left: auto;
+}
 .shelves {
   gap: var(--s6);
 }
@@ -358,12 +361,6 @@ html:has(
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@media (min-width: 761px) and (max-width: 1060px) {
-  .browse {
-    margin-left: calc(0px - var(--s6));
-    margin-right: calc(-1 * var(--s3));
   }
 }
 @media (max-width: 1200px) {

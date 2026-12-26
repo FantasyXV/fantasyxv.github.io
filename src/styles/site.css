@@ -207,7 +207,8 @@ nav a,
   width: var(--brand);
 }
 nav {
-  gap: var(--s8);
+  --nav-gap: var(--s8);
+  gap: var(--nav-gap);
   color: var(--ink-2);
 }
 nav a,
@@ -534,20 +535,30 @@ figure:not(.machine) figcaption {
   font-size: var(--sm);
   font-weight: var(--bold);
 }
+@media (min-width: 761px) and (max-width: 1200px) {
+  .top {
+    gap: var(--s8);
+  }
+  nav {
+    --nav-gap: var(--s6);
+  }
+  .actions {
+    gap: var(--s5);
+  }
+}
+@media (min-width: 761px) and (max-width: 865px) {
+  .top {
+    gap: var(--s4);
+  }
+  nav {
+    --nav-gap: var(--s5);
+  }
+}
 @media (min-width: 761px) and (max-width: 1060px) {
   :root {
     --gutter: var(--gutter-mid);
     --gap: var(--s5);
     --space: var(--s9);
-  }
-  .top {
-    gap: var(--s8);
-  }
-  nav {
-    gap: var(--s6);
-  }
-  .actions {
-    gap: var(--s5);
   }
   .machine {
     width: 108%;

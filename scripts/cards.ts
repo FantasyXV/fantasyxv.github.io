@@ -4,6 +4,8 @@ import { work } from '../content/projects'
 import { profile, type Lang } from '../content/profile'
 import { research } from '../content/research'
 import { esc, socialImage, switchLang } from '../src/html'
+import { codeTitle } from '../src/code/page'
+import { monitor } from '../src/code/monitor'
 
 // Link previews are their own fixed-size pages. Use the same covers, type,
 // real medal and bilingual text as the site, with no controls in the picture.
@@ -66,6 +68,7 @@ function cover(l: Lang, item?: (typeof work)[number]) {
 }
 
 export async function renderCards(page: Page, l: Lang) {
+  await renderCodeCard(page, l)
   for (const item of [undefined, ...work]) {
     await page.setContent(cover(l, item))
     const image = socialImage(l, item?.slug)
@@ -99,16 +102,48 @@ export async function renderCards(page: Page, l: Lang) {
   }
 }
 
-// Capture the four backgrounds together. The mobile menu uses a single
+export async function renderCodeCard(page: Page, l: Lang) {
+  const t = switchLang(l)
+  await page.setContent(`<!doctype html><html lang="${t('en', 'zh-Hant')}">
+    <head><meta charset="utf-8"><link href="/site.css" rel="stylesheet"><link href="/code.css" rel="stylesheet">
+    <style>
+     body {width:1200px; height:630px; position:relative; padding:62px 0 62px 70px; display:grid; align-content:space-between; overflow:hidden}
+     header, p {display:flex; gap:22px;align-items:center;font-size:30px;font-weight:600}
+     header img {width:66px}
+     h1 {font-size:100px; max-width:520px;line-height:1; letter-spacing:-.037em}
+     :lang(zh-Hant) h1 {font-size:88px; line-height:1.2;letter-spacing:-.01em}
+     p {color:var(--lamp)}
+     .terminal {grid-area:auto;position:absolute;right:0;top:15px;width:720px}
+    </style></head>
+    <body>
+     <header><img src="/favicon.svg" alt="">${esc(profile.name[l])}</header>
+     <h1>${codeTitle[l]}</h1>
+     <p>${t('Five projects on GitHub', '五個 GitHub 專案')}</p>
+     ${monitor()}
+    </body></html>`)
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.all([...document.images].map((img) => img.decode()))
+    const monitor = document.querySelector('.terminal')!.getBoundingClientRect()
+    if (monitor.top < 0 || monitor.bottom > 630 || monitor.right > 1200) throw Error('Code preview is cropped')
+  })
+  const preview = socialImage(l, 'code')
+  await page.screenshot({ path: 'public' + preview, quality: 90 })
+  copyFileSync('public' + preview, 'dist' + preview)
+  console.log('Saved', preview)
+}
+
+// Capture the five backgrounds together. The mobile menu uses a single
 // request and each link reveals one 5:2 strip in navigation.css.
 export async function renderMenu(page: Page) {
   const links = [
     ['voice-room', '22% 47%'],
     ['placement', '60% 70%'],
+    ['rail/mountain/view-digits', '52% 40%'],
     ['lake-geneva', '76% 48%'],
     ['go-table', '36% 53%'],
   ]
-  await page.setViewportSize({ width: 600, height: 960 })
+  await page.setViewportSize({ width: 600, height: links.length * 240 })
   await page.setContent(`<!doctype html><style>
     body {margin:0}
     img {display:block;width:600px;height:240px;object-fit:cover}

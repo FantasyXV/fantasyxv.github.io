@@ -2,6 +2,7 @@ import { type Studio } from '../../content/studios'
 import type { Lang } from '../../content/profile'
 import { esc, icon, root, switchLang } from '../html'
 import { station, next } from '../onward'
+import { codeLinks } from '../code/links'
 
 export type Chapter = {
   question: string
@@ -32,6 +33,7 @@ export function studyPage(l: Lang, project: Studio, chapter: Chapter) {
           <a class="btn primary" href="#demo">${esc(action[l])} ${icon('down')}</a>
           <a href="#making">${t('Project notes', '實作筆記')} ${icon('down')}</a>
         </div>
+        ${codeLinks(l, project.slug)}
        </div>
      </div>
     </header>
