@@ -99,6 +99,11 @@ nav [aria-current] {
   outline: var(--ring) solid var(--accent);
   outline-offset: var(--s1);
 }
+/* A focus ring on a filled action must remain visible against the action too. */
+.primary:focus-visible,
+.plate-photo:focus-visible {
+  outline-color: var(--ink);
+}
 [hidden] {
   display: none !important;
 }
@@ -121,9 +126,6 @@ nav [aria-current] {
   padding: var(--s3);
   transform: translateY(-200%);
 }
-.skip:focus {
-  transform: none;
-}
 .sr {
   position: absolute;
   width: var(--hair);
@@ -133,6 +135,7 @@ nav [aria-current] {
   white-space: nowrap;
 }
 .skip:focus {
+  transform: none;
   clip-path: none;
   z-index: 9;
   top: var(--s4);
@@ -213,6 +216,7 @@ nav a,
 .text-links a,
 .base a {
   min-height: var(--hit);
+  min-width: var(--hit);
   gap: var(--s2);
 }
 .actions {
@@ -374,7 +378,7 @@ nav a,
 }
 .hero-links {
   flex-wrap: wrap;
-  gap: var(--s4);
+  gap: var(--action-gap);
 }
 .btn {
   justify-content: center;
@@ -532,7 +536,7 @@ figure:not(.machine) figcaption {
 }
 @media (min-width: 761px) and (max-width: 1060px) {
   :root {
-    --gutter: 4vw;
+    --gutter: var(--gutter-mid);
     --gap: var(--s5);
     --space: var(--s9);
   }

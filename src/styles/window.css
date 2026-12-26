@@ -18,6 +18,27 @@
 .hero-links .btn:not(.primary):hover {
   border-color: var(--accent);
 }
+.hero-links .out {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.hero-links .out:hover {
+  color: var(--active);
+}
+@media (max-width: 1300px) {
+  .hero-links .verb {
+    display: none;
+  }
+}
+@media (max-width: 358px), (min-width: 761px) and (max-width: 840px) {
+  .hero-links .out .icon {
+    display: none;
+  }
+}
 .studio {
   position: absolute;
   inset: 0;
@@ -311,8 +332,6 @@
 @media (min-width: 761px) and (max-width: 940px) {
   .intro .hero-links {
     width: max-content;
-  }
-  .intro .hero-links {
     gap: var(--s2);
   }
   .intro .hero-links .btn {

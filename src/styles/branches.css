@@ -45,9 +45,12 @@
   z-index: 1;
 }
 .spur h2 {
-  font-size: clamp(2.375rem, 4.2vw, 4.75rem);
+  font-size: var(--branch-title);
   font-weight: var(--book-weight);
   letter-spacing: var(--book-heading);
+}
+.spur h2 a {
+  min-height: var(--hit);
 }
 .spur h2 .icon {
   color: var(--route-ink);
@@ -290,7 +293,7 @@
     --route-margin: calc(var(--s4) + var(--mini-width));
   }
   .spur h2 {
-    font-size: clamp(1.75rem, 8.38vw, 3rem);
+    font-size: var(--branch-mobile);
   }
   .spur h2 .icon {
     width: 0.51em;
@@ -429,7 +432,7 @@
 }
 @media (max-width: 354px) {
   .spur h2 {
-    font-size: 1.7rem;
+    font-size: var(--compact-title);
   }
   .spur h2 a {
     gap: var(--s1);

@@ -7,13 +7,15 @@
 .drawing-board {
   --rule-inset: #a0e9df17;
   --minor: #bafdf506;
+  --blue-paper: #0d3946;
+  --pin-glow: 0 0 0 var(--s2) #ffce7431;
   position: relative;
-  background-color: #0d3946;
+  background-color: var(--blue-paper);
   background-image:
-    linear-gradient(90deg, var(--rule-inset) 1px, transparent 1px),
-    linear-gradient(var(--rule-inset) 1px, transparent 1px),
-    linear-gradient(90deg, var(--minor) 1px, transparent 1px),
-    linear-gradient(var(--minor) 1px, transparent 1px);
+    linear-gradient(90deg, var(--rule-inset) var(--hair), transparent var(--hair)),
+    linear-gradient(var(--rule-inset) var(--hair), transparent var(--hair)),
+    linear-gradient(90deg, var(--minor) var(--hair), transparent var(--hair)),
+    linear-gradient(var(--minor) var(--hair), transparent var(--hair));
   background-size:
     var(--s9) var(--s9),
     var(--s9) var(--s9),
@@ -55,7 +57,7 @@
   height: var(--hit);
   font-size: var(--body);
   font-weight: var(--bold);
-  border-radius: 50%;
+  border-radius: var(--circle);
   border: var(--hair) solid currentColor;
   transform: translate(-50%, -50%);
 }
@@ -75,7 +77,7 @@
   color: var(--print);
   background: var(--warning);
   border-color: var(--warning);
-  box-shadow: 0 0 0 var(--s2) #ffce7431;
+  box-shadow: var(--pin-glow);
 }
 .drawing-board [data-callout]:hover {
   background: var(--sheet);
@@ -351,9 +353,8 @@
     font-size: var(--xs);
   }
   .drawing-board [data-callout] {
-    min-width: var(--s7);
-    height: var(--s7);
-    font-size: var(--xs);
+    font-size: var(--sm);
+    outline-offset: calc(-1 * var(--s1));
   }
 
   .lamp-tabs button {

@@ -151,6 +151,11 @@
   font: var(--book-weight) var(--award-type)/var(--printed) var(--book);
   letter-spacing: var(--book-heading);
 }
+.awards h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+}
 .awards .icon {
   width: var(--s4);
   height: var(--s4);

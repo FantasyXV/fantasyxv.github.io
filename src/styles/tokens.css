@@ -1,9 +1,9 @@
 /*
- Subject and user — Kuan-Ting Lu’s Taipei desk and model railway connect researchers, hiring teams and curious visitors to fifteen working projects.
- Character — tactile in the keys, stones and tickets, inquisitive in the experiments, candid about results and limits.
- Type — Newsreader and Taiwanese Ming for editorial titles. Manrope for reading, route signs and controls, tabular numerals for instruments.
- Colour — blue-black window frames, cool drawing paper and warm ivory tickets. Sunset orange marks the next action or station.
- Shape and depth — wide unboxed spreads, fine drawing rules and low-radius instruments. Tiny illuminated details reward closer inspection.
+ Subject and user — At Kuan-Ting Lu’s Taipei desk, a visitor can try his work, a researcher can check a result and an engineer can follow it into code.
+ Character — personal through a first-person account, playful in the miniature railway, precise about the limits of every experiment.
+ Type — Newsreader and Taiwanese Ming for titles. Manrope and TC Text for directions, with tabular figures for the instruments.
+ Colour — the blue-black window frame and ivory ticket paper carry the text. The sunset marks the next action or selected stop.
+ Shape and depth — unboxed spreads, fine drawing rules, square prints and small-radius instruments. Rounded controls belong to the desk.
 */
 :root {
   color-scheme: dark;
@@ -74,6 +74,17 @@
   --catalog-art: clamp(8rem, 11vw, 10.375rem);
   --catalog-head: clamp(1.5rem, 2.4vw, 2.35rem);
   --catalog-story: clamp(0.875rem, 1.12vw, 1rem);
+  --study-title: clamp(3rem, 6vw, 6.6rem);
+  --study-ming: clamp(2.5rem, 4.65vw, 5rem);
+  --study-compact: clamp(3rem, 6.35vw, 4rem);
+  --study-mobile: clamp(2.55rem, 9vw, 4.6rem);
+  --study-ming-mobile: clamp(2.25rem, 7.5vw, 3.3rem);
+  --study-note: clamp(2rem, 7.3vw, 3rem);
+  --branch-title: clamp(2.375rem, 4.2vw, 4.75rem);
+  --branch-mobile: clamp(1.7rem, 8.38vw, 3rem);
+  --compact-title: 1.7rem;
+  --finder-width: clamp(16rem, 25vw, 22rem);
+  --finder-space: clamp(var(--s4), 2.6vw, var(--s8));
   --stamp-hole: 0.225rem;
   --stop-mark: 2.125rem;
   --narrow-fare: 0.045em;
@@ -264,6 +275,13 @@
   --ring: 2px;
   --hit: 2.75rem;
   --action: 3.125rem;
+  --action-gap: clamp(var(--s3), 1.45vw, var(--s6));
+  --small-rule: var(--hair) solid var(--ink-3);
+  --reading-width: 46ch;
+  --callout: clamp(1.25rem, 1.8vw, 1.625rem);
+  --gutter-mid: 4vw;
+  --press-room: calc((var(--hit) - var(--s7)) / 2);
+  --menu-delay: 50ms;
   --brand: 2.65rem;
   --bar: 5.25rem;
   --symbol: 1.2rem;

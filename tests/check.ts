@@ -12,6 +12,7 @@ import './tram'
 import './ledger'
 import './studies'
 import { studios } from '../content/studios'
+import { catalog, topics } from '../content/catalog'
 import { lines, pathFor } from '../src/tram/lines'
 import './continuity'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
@@ -51,6 +52,11 @@ for (const l of ['en', 'zh'] as const) {
   )
 }
 
+assert.deepEqual(Object.keys(catalog).sort(), [...work, ...studios].map((p) => p.slug).sort())
+for (const entry of Object.values(catalog)) {
+  assert.ok(entry.topics.length && entry.topics.every((id) => Object.hasOwn(topics, id)))
+  assert.equal(new Set(entry.topics).size, entry.topics.length)
+}
 const files = readdirSync('dist', { recursive: true, encoding: 'utf8' })
 const contact = readFileSync('dist/documents/Kuan-Ting-Lu.vcf', 'utf8')
 assert.ok(contact.startsWith('BEGIN:VCARD\r\nVERSION:3.0\r\n'))

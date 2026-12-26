@@ -68,7 +68,9 @@
   width: 8%;
   height: 6%;
   min-width: var(--hit);
-  min-height: var(--s7);
+  /* The painted tram runs between the town and the Go board. Keep this
+     duplicate link inside its track as the scene shrinks on phones. */
+  min-height: clamp(var(--s6), 6.5cqw, var(--hit));
   left: 68.7%;
   top: 69.3%;
   transform: translate(-50%, -50%);

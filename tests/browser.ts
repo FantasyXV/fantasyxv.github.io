@@ -23,6 +23,7 @@ import { tryListening, tryListeningLink } from './ear-browser'
 import { tryBench, tryMotion } from './reach-browser'
 import { tryTown } from './town-browser'
 import { tryCaseCover } from './case-browser'
+import { tryCatalog } from './catalog-browser'
 import { tryPlan } from './plan-browser'
 import { tryEditor, tryShift } from './line-browser'
 import { work } from '../content/projects'
@@ -121,6 +122,7 @@ async function layout(p: Page, l: Lang) {
             [789, 396, '.pin[data-studio=town]'],
             [1069, 309, '.pin[data-studio=robot]'],
             [894, 478, '.board-pin'],
+            [862, 435, '.board-tram'],
             [839, 591, '.piano-pin'],
             [817, 215, '.sunset'],
           ] as const
@@ -563,6 +565,7 @@ try {
     await layout(p, l)
     await interactions(p, l)
     await tryRecognizer(p, url + paths(l)[1], audit)
+    await tryCatalog(p, url, l)
     await tryLoop(p, url, l, audit)
     await tryContinuity(p, url, l)
     await tryConnections(p, url, l, audit)
@@ -598,6 +601,8 @@ try {
   assert.equal(await basic.locator('footer [hidden]:visible').count(), 0)
   assert.equal(await basic.locator('footer a[href^="mailto:"]:visible').count(), 2)
   assert.equal(await basic.locator('.project:visible').count(), work.length)
+  await basic.locator('.plain-index summary').click()
+  assert.equal(await basic.locator('.plain-index a:visible').count(), work.length + studios.length)
   assert.deepEqual(
     await basic
       .locator('.station-strip h3 a:visible')

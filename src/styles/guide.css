@@ -26,10 +26,10 @@ html:has(
 .browse {
   display: grid;
   place-items: center;
-  width: var(--s7);
+  width: var(--hit);
   height: var(--hit);
   margin-left: calc(0px - var(--s8));
-  margin-right: calc(-1 * var(--s3));
+  margin-right: calc(-1 * var(--s6));
 }
 .browse .icon,
 .reading-line .icon,
@@ -84,7 +84,8 @@ html:has(
 }
 .reading-line .brand {
   justify-content: flex-start;
-  width: var(--s8);
+  width: var(--hit);
+  flex-shrink: 0;
 }
 .reading-line .brand img {
   width: var(--s7);
@@ -133,6 +134,8 @@ html:has(
 }
 .reading-line [aria-current] {
   color: var(--active);
+  text-decoration: underline;
+  text-underline-offset: var(--s2);
 }
 .reading-line i {
   position: absolute;
@@ -211,6 +214,7 @@ html:has(
 .folio-top a,
 .folio-top button {
   min-height: var(--hit);
+  min-width: var(--hit);
   gap: var(--s2);
 }
 .folio-top button {
@@ -359,6 +363,7 @@ html:has(
 @media (min-width: 761px) and (max-width: 1060px) {
   .browse {
     margin-left: calc(0px - var(--s6));
+    margin-right: calc(-1 * var(--s3));
   }
 }
 @media (max-width: 1200px) {
@@ -448,7 +453,7 @@ html:has(
     gap: var(--s3);
   }
   .reading-line .brand {
-    width: var(--s7);
+    margin-right: calc(-1 * var(--press-room));
   }
   .reading-line .brand img {
     width: var(--s6);

@@ -15,11 +15,14 @@
   font-size: var(--feature);
 }
 .biography p {
-  font-size: var(--lead);
-  line-height: var(--hero-line);
+  font-size: var(--story);
+  line-height: var(--reading);
   letter-spacing: var(--gentle);
   margin-top: var(--s6);
-  max-width: 41ch;
+  max-width: var(--reading-width);
+}
+.biography p + p {
+  margin-top: var(--s4);
 }
 .biography .text-links {
   flex-wrap: wrap;

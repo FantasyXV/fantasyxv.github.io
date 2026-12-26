@@ -1,10 +1,11 @@
 import { station } from './onward'
+import { topics, catalog } from '../content/catalog'
 import { studios } from '../content/studios'
-import { work } from '../content/projects'
+import { projects, work } from '../content/projects'
 import { phrases } from '../content/mandarin'
 import { runs } from '../content/recognition-runs'
 import type { Lang } from '../content/profile'
-import { icon, switchLang, url } from './html'
+import { esc, icon, switchLang, url } from './html'
 import { coverDrawing } from './prints'
 import { playFilm, reel } from './reel'
 
@@ -82,7 +83,20 @@ function plate(l: Lang, p: (typeof work)[number], i: number, indexOnly = false) 
   const heading = p.preview?.field ?? p.area
   const lead = p.preview?.intro ?? p.short
   const feature = speech || factory
-  return `<article class="plate ${indexOnly ? 'index-only ' : ''}${feature ? 'feature' : i < 5 ? 'edition' : 'addition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}" id="work-${p.slug}">
+  const entry = catalog[p.slug]
+  const tools = projects.find((project) => project.slug === p.slug)?.tools
+  const words = [
+    station(p).code,
+    p.slug,
+    p.title.en,
+    p.title.zh,
+    p.area.en,
+    p.area.zh,
+    tools,
+    entry?.keywords,
+  ]
+  return `<article class="plate ${indexOnly ? 'index-only ' : ''}${feature ? 'feature' : i < 5 ? 'edition' : 'addition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}" id="work-${p.slug}"
+    data-topics="${entry?.topics.join(' ') ?? ''}" data-terms="${esc(words.join(' '))}">
     <div class="plate-art">
       <a class="plate-photo" href="${href}" aria-label="${p.title[l]}" style="view-transition-name:art-${p.slug}">
         ${coverDrawing(p)}<img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy" fetchpriority="low">${speech ? monitor() : ''}
@@ -104,16 +118,48 @@ function plate(l: Lang, p: (typeof work)[number], i: number, indexOnly = false) 
 
 export function gallery(l: Lang) {
   const t = switchLang(l)
+  const all = [...work, ...studios]
   return `<section class="projects paper" id="projects">
     <div class="wrap">
-      <div class="section-head" id="index"><h2 data-gallery-title="${t('Selected work', '精選作品')}" data-list-title="${t('Project index', '作品索引')}">${t('Selected work', '精選作品')}</h2>
+      <div class="section-head" id="index">
+        ${Object.keys(topics)
+          .map((id) => `<span id="topic-${id}" class="topic-anchor" aria-hidden="true"></span>`)
+          .join('')}
+        <h2 data-gallery-title="${t('Selected work', '精選作品')}" data-list-title="${t('Project index', '作品索引')}">${t('Selected work', '精選作品')}</h2>
         <div class="work-tools">${playFilm(l)}
         <div class="view-toggle" role="group" aria-label="${t('Projects view', '作品檢視')}" hidden>
           <button data-view="grid" aria-pressed="true">${icon('pages')}<span>${t('Gallery', '圖輯')}</span></button>
-          <button data-view="list" aria-pressed="false">${icon('list')}<span>${t('All 15', '全部 15 件')}</span></button>
+          <button data-view="list" aria-pressed="false">${icon('search')}<span>${t('All ' + all.length, '全部 ' + all.length + ' 件')}</span></button>
         </div></div>
       </div>
-      <div class="collection">
+      <div class="finder" hidden>
+        <div class="find-row">
+          <label class="find-input">${icon('search')}<span>${t('Search', '搜尋')}</span>
+            <input type="search" maxlength="80" placeholder="${t('Try Python or CAD', '試試 Python 或工廠')}" autocomplete="off" aria-controls="results">
+          </label>
+          <div class="subjects" role="group" aria-label="${t('Filter by subject', '依主題篩選')}">
+            <button data-topic="" aria-pressed="true">${t('All', '全部')}</button>
+            ${Object.entries(topics)
+              .map(
+                ([id, { title, short }]) => `<button data-topic="${id}" aria-pressed="false">
+              <span>${esc(title[l])}</span><span>${esc(short[l])}</span>
+            </button>`,
+              )
+              .join('')}
+          </div>
+        </div>
+        <div class="find-status">
+          <span role="status" aria-atomic="true"></span>
+          <button data-clear-find hidden>${icon('reset')}${t('Clear filters', '清除篩選')}</button>
+        </div>
+        <p class="no-projects" hidden>${t('Try a title or tool such as Unity, Python or CAD.', '試試看作品名稱或用過的工具，例如小鎮、Python 或 CAD。')}</p>
+      </div>
+      <noscript>
+        <details class="plain-index"><summary>${t('All projects', '全部作品')} ${icon('chevron')}</summary>
+          <ol>${all.map((p) => `<li><a href="${url(l, p.slug)}">${esc(p.title[l])} ${icon('arrow')}</a></li>`).join('')}</ol>
+        </details>
+      </noscript>
+      <div class="collection" id="results">
       ${work
         .slice(0, 2)
         .map((p, i) => plate(l, p, i))

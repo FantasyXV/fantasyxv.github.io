@@ -68,7 +68,7 @@ function collectionStage(l: Lang) {
 export function home(l: Lang) {
   const t = switchLang(l)
   const cues = [
-    [t('Mandarin AI tutor', 'AI 家教'), 'voice'],
+    [t('Mandarin tutor', '中文發音家教'), 'voice'],
     [t('factory', '模擬工廠'), 'factory'],
     [t('robots', '機器人'), 'robot'],
   ]
@@ -91,8 +91,11 @@ export function home(l: Lang) {
        <div>${icon('cap')}<span><span>${profile.degree[l]}</span><span>${profile.university[l]} (${profile.universityShort[l]})</span></span></div>
        <a href="mailto:${profile.academic}">${icon('mail')}${profile.academic}</a>
      </div>
-     <div class="hero-links"><a class="btn primary" href="#projects">${t('Explore projects', '瀏覽作品')} ${icon('down')}</a>
-       <a class="btn" href="${pdf(l)}" download>${icon('download')} ${t('Download CV', '下載履歷')}</a></div>
+     <div class="hero-links">
+       <a class="btn primary" href="#projects">${t('View projects', '瀏覽作品')} ${icon('down')}</a>
+       <a class="btn" href="${pdf(l)}" download aria-label="${t('Download CV', '下載履歷')}">${icon('download')} <span>${t('<span class="verb">Download </span>CV', '<span class="verb">下載</span>履歷')}</span></a>
+       ${outside(profile.github, 'GitHub')}
+     </div>
    </div></div>
    ${studioWindow(l)}
    ${tramPass(l)}
@@ -122,6 +125,7 @@ export function home(l: Lang) {
  </section>
  <section class="about paper" id="about"><div class="wrap">
    <div class="biography"><h2>${t('About me', '關於我')}</h2><p>${profile.bio[l]}</p>
+   <p>${profile.offHours[l]}</p>
    <a class="incipit" hidden href="#score" aria-haspopup="dialog">
     <span><em>${t('Taipei at Dusk', '暮色臺北')}</em><span>${t('Open score', '看樂譜')} ${icon('arrow')}</span></span>
     ${openingLine()}

@@ -180,9 +180,9 @@
   gap: var(--s3);
 }
 .tone-sampler .play-all {
-  min-width: max-content;
+  flex-shrink: 0;
   white-space: nowrap;
-  width: var(--tonic);
+  width: max-content;
 }
 .tone-sampler .play-all .icon {
   width: var(--s6);
@@ -535,7 +535,6 @@
     --character: var(--title);
   }
   .tone-sampler .play-all {
-    width: auto;
     flex-direction: column;
     line-height: var(--snug);
     justify-content: center;
@@ -608,7 +607,7 @@
 @media (max-width: 760px) {
   .projects {
     --project: clamp(2.375rem, 10.8vw, 3.75rem);
-    --character: 1.7rem;
+    --character: var(--compact-title);
   }
   .section-head {
     margin-bottom: var(--s6);

@@ -1,0 +1,160 @@
+/* The index works like the subject list inside a printed catalogue. */
+.section-head {
+  position: relative;
+}
+.topic-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+#index,
+.topic-anchor {
+  scroll-margin-top: var(--s4);
+}
+.section-head:has(+ .finder:not([hidden])) {
+  margin-bottom: var(--s6);
+}
+.find-row,
+.find-status,
+.find-input,
+.subjects,
+.find-status button,
+.plain-index a {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.finder,
+.plain-index {
+  font-weight: var(--medium);
+  font-size: var(--sm);
+}
+.find-row {
+  gap: var(--finder-space);
+  justify-content: space-between;
+}
+.find-input {
+  padding-inline: var(--s3);
+  border: var(--border);
+  border-radius: var(--radius);
+  width: var(--finder-width);
+  min-width: 0;
+}
+.find-input .icon {
+  color: var(--ink-2);
+}
+.find-input span {
+  flex: none;
+  padding-right: var(--s3);
+  margin-right: var(--s1);
+  border-right: var(--outline);
+}
+.find-input:focus-within {
+  outline: var(--ring) solid var(--accent);
+  outline-offset: var(--ring);
+  border-color: var(--ink);
+}
+.find-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--hit);
+  padding: 0;
+  font: var(--normal) var(--body)/var(--snug) var(--text);
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  outline: none;
+}
+.find-input input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.subjects {
+  flex-wrap: wrap;
+  gap: 0 var(--finder-space);
+  color: var(--ink-2);
+}
+.subjects button {
+  min-height: var(--hit);
+  min-width: var(--hit);
+  border-bottom: var(--ring) solid transparent;
+  font-weight: var(--medium);
+}
+.subjects button span + span {
+  display: none;
+}
+.subjects [aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.find-status {
+  justify-content: space-between;
+  min-height: var(--hit);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.find-status button {
+  min-height: var(--hit);
+  color: var(--accent);
+  font-weight: var(--bold);
+}
+.find-status .icon,
+.plain-index .icon {
+  width: var(--s4);
+}
+.no-projects {
+  max-width: none;
+  font: var(--book-weight) var(--callout)/var(--snug) var(--book);
+  padding-top: var(--s6);
+  border-top: var(--outline);
+}
+.plain-index {
+  margin-bottom: var(--margin);
+  border-block: var(--outline);
+}
+.plain-index summary {
+  padding-block: var(--s4);
+}
+.plain-index ol {
+  margin-bottom: var(--s5);
+  padding-left: var(--s6);
+}
+.plain-index a {
+  min-height: var(--hit);
+  color: var(--accent);
+}
+@media (max-width: 960px) {
+  .find-row {
+    display: block;
+  }
+  .find-input {
+    width: 100%;
+  }
+  .subjects {
+    margin-top: var(--s2);
+  }
+}
+@media (max-width: 535px) {
+  .section-head:has(+ .finder:not([hidden])) {
+    margin-bottom: var(--s4);
+  }
+  .subjects {
+    justify-content: space-between;
+    gap: 0 var(--s1);
+  }
+  .subjects button span:first-child {
+    display: none;
+  }
+  .subjects button span + span {
+    display: inline;
+  }
+}
+@media (forced-colors: active) {
+  .find-input:focus-within {
+    outline-color: Highlight;
+  }
+  .subjects [aria-pressed='true'] {
+    border-color: Highlight;
+  }
+}

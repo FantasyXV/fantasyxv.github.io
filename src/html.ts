@@ -1,6 +1,8 @@
 import { profile, type Lang } from '../content/profile'
 
 const paths = {
+  search: 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Zm-2 4.5 6 6',
+  code: 'm7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
   locate: 'M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M12 2v5m0 10v5M2 12h5m10 0h5M12 12h.01',
   stones: 'M6 3V8M3 12h6M6 16v5m8-9h7M17 3v9M12 6h9M3 6h6m8 9a3 3 0 1 1-.01 0M6 9a3 3 0 1 1-.01 0',
   ticket: 'M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6zm13 1v2m0 3v2m0 3v2M7 10h4m-4 4h2',

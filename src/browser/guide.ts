@@ -117,7 +117,8 @@ export function readingLine() {
       chapter &&
       Math.abs(
         chapter.getBoundingClientRect().top -
-          parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+          parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) -
+          parseFloat(getComputedStyle(chapter).scrollMarginTop),
       ) < 2
     if (!below || (destination && y < innerHeight * 0.5)) visible = false
     else if (!compact.matches || keyboard || y < previous - 4 || atLink) visible = true
@@ -143,7 +144,10 @@ export function readingLine() {
   }
   function matchChapter() {
     other.hash = links[current]?.hash ?? location.hash
-    if (other.hash === '#projects' && document.querySelector('.collection.rows')) other.hash = 'index'
+    if (other.hash === '#projects' && document.querySelector('.collection.rows')) {
+      const topic = document.querySelector<HTMLElement>('[data-topic][aria-pressed=true]')?.dataset.topic
+      other.hash = topic ? 'topic-' + topic : 'index'
+    }
     if (other.hash === '#experiments')
       other.hash = document.querySelector<HTMLInputElement>('[name=sketch]:checked')!.value
     other.search = document.querySelector<HTMLAnchorElement>('.language')!.search

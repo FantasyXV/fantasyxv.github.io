@@ -10,15 +10,19 @@ export const profile = {
   github: 'https://github.com/FantasyXV',
   city: bi('Taipei, Taiwan', '臺灣，臺北'),
   intro: bi(
-    'I led the team behind a Mandarin AI tutor. I built a factory you can rewind. Now I study how robots know when to stop.',
-    '我帶領團隊開發了能逐字糾正中文發音的 AI 家教。我也做了一座可以倒帶的模擬工廠。現在，我研究機器人如何判斷任務已經完成。',
+    'I trained two models for a Mandarin tutor. I built a factory you can rewind. Now I study when robots should stop.',
+    '我為中文發音家教訓練了兩套語音模型，也做了一座可以倒帶的模擬工廠。現在我研究機器人該在什麼時候停手。',
   ),
   degree: bi('M.S. student in Intelligent Manufacturing Technology', '智慧製造科技研究所碩士生'),
   university: bi('National Taiwan University of Science and Technology', '國立臺灣科技大學'),
   universityShort: bi('NTUST', '臺科大'),
   bio: bi(
-    'I’m an amateur 5-dan Go player and an ABRSM Grade 8 pianist. Take Black in four Go puzzles, or play the piano score from my short film.',
-    '我是圍棋業餘五段，也通過了英國皇家音樂學院聯合委員會（ABRSM）鋼琴八級檢定。你可以執黑挑戰四道棋題，或試彈短片裡的鋼琴曲。',
+    'At NTPU I led a team of three building a Mandarin tutor. Some volunteers had never spoken Mandarin. If we quietly fixed every word, how would they know what to practice? I kept the sound they made alongside the word they meant.',
+    '我在臺北大學念資工，帶著三人專題團隊做中文發音家教。有些人一句中文都沒說過，只能照著拼音念。要是系統把每個字都改對了，他們怎麼知道哪個音要練？所以我把聽見的音留下來，和推測的原意放在一起比對。',
+  ),
+  offHours: bi(
+    'Away from the lab, I play Go at amateur 5-dan and piano at ABRSM Grade 8. Take Black in one of my puzzles, or play the theme from my short film.',
+    '離開實驗室，我也下圍棋、彈鋼琴。我是圍棋業餘五段，通過了英國皇家音樂學院聯合委員會（ABRSM）鋼琴八級檢定。換你執黑試試這幾道棋題，或彈一段短片的主題曲。',
   ),
   interests: bi(
     'Amateur 5-dan in Go · ABRSM Grade 8 piano',
