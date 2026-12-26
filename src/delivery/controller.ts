@@ -1,12 +1,13 @@
 import type { StationOptions } from '../studies/boot'
 import type { Progress } from './worker'
 import { switchLang, icon } from '../html'
-import { original, report, capacity, type Fleet } from './schedule'
+import { original, report, verifiedPlan, planQuery, sharedPlan, type Fleet } from './schedule'
+import { shareLink } from '../browser/demo-link'
 import { critical, express, inspection, manifestCSV, scheduleTable, totals } from './display'
 
 declare const SWARM_WORKER: string
 
-export function start({ l, root, initial, select }: StationOptions) {
+export function start({ l, root, initial, select, selection }: StationOptions) {
   const t = switchLang(l)
   const time = root.querySelector<HTMLInputElement>('#late-departure')!
   const increments = root.querySelectorAll<HTMLButtonElement>('[data-set-back]')
@@ -20,6 +21,7 @@ export function start({ l, root, initial, select }: StationOptions) {
   const table = root.querySelector<HTMLElement>('#fleet-table')!
   const road = root.querySelector<SVGGElement>('[data-road]')!
   const exportCSV = root.querySelector<HTMLButtonElement>('[data-van-save]')!
+  const copy = root.querySelector<HTMLButtonElement>('[data-copy-demo]')!
   const startButton = action.innerHTML
   const params = new URLSearchParams(location.search)
   const requested = Number(params.get('truck')) - 1
@@ -33,6 +35,16 @@ export function start({ l, root, initial, select }: StationOptions) {
   const district = root.querySelector<HTMLButtonElement>('[data-district]')!
   const pins = root.querySelector<HTMLElement>('.pin-picker')!
   const pinNo = root.querySelector('[data-pin-no]')!
+  function saveView() {
+    const settings: Record<string, string> = { truck: String(index + 1) }
+    if (highlight >= 0) settings.stop = String(highlight + 1)
+    if (!table.hidden) settings.table = '1'
+    if (alternative) {
+      settings.routes = planQuery(alternative)
+      if (fleet === base) settings.view = 'original'
+    }
+    select(delay, settings)
+  }
   function detail(i: number) {
     const now = fleet.trucks[index]
     highlight = i
@@ -44,6 +56,7 @@ export function start({ l, root, initial, select }: StationOptions) {
       i < 0 ? t('Zoom in', '放大') + icon('zoom') : t('All routes', '全部路線') + icon('shrink')
     road.innerHTML = express(fleet, index, i)
     root.querySelector('[data-tight]')!.innerHTML = inspection(l, now, i)
+    saveView()
   }
   district.onclick = () => detail(highlight < 0 ? critical(fleet.trucks[index]).index : -1)
   root.querySelector<HTMLButtonElement>('[data-next-pin]')!.onclick = () =>
@@ -57,7 +70,6 @@ export function start({ l, root, initial, select }: StationOptions) {
     detail(highlight < 0 ? -1 : critical(now).index)
     table.querySelector('tbody')!.innerHTML = scheduleTable(l, now)
     table.querySelector('h3')!.textContent = t('Truck ', '車輛 ') + (index + 1)
-    select(delay, { truck: String(fleet === base ? index + 1 : 1) })
   }
   function render(f: Fleet, i = 0) {
     fleet = f
@@ -78,8 +90,9 @@ export function start({ l, root, initial, select }: StationOptions) {
     progress.hidden = true
     stepNumber.textContent = ''
     exportCSV.disabled = false
+    copy.disabled = false
   }
-  function hold(value: number, i = 0) {
+  function hold(value: number) {
     delay = value
     time.value = String(delay)
     root.querySelector('[data-hold]')!.textContent = '+' + delay
@@ -95,7 +108,7 @@ export function start({ l, root, initial, select }: StationOptions) {
     )
     alternative = undefined
     base = report(original, delay)
-    render(base, i)
+    render(base)
   }
   function fail() {
     const message = t(
@@ -126,6 +139,7 @@ export function start({ l, root, initial, select }: StationOptions) {
     progress.hidden = false
     progress.value = 0
     exportCSV.disabled = true
+    copy.disabled = true
     status.textContent = t('Searching…', '搜尋中…')
     action.innerHTML = icon('stop') + t('Stop search', '停止搜尋')
     session.onmessage = ({ data }: MessageEvent<Progress>) => {
@@ -133,14 +147,8 @@ export function start({ l, root, initial, select }: StationOptions) {
       progress.value = data.generation
       stepNumber.textContent = data.generation + ' / ' + progress.max
       if (data.routes) {
-        // Recalculate times independently of the fast insertion checks.
-        const next = report(data.routes, delay)
-        if (
-          next.returns ||
-          next.missed ||
-          next.trucks.some((t) => t.load > capacity) ||
-          new Set(data.routes.flat()).size !== 100
-        ) {
+        const next = verifiedPlan(data.routes, delay)
+        if (!next) {
           fail()
           return
         }
@@ -190,6 +198,7 @@ export function start({ l, root, initial, select }: StationOptions) {
     table.hidden = !table.hidden
     toggle.setAttribute('aria-expanded', String(!table.hidden))
     if (!table.hidden) table.scrollIntoView({ block: 'nearest' })
+    saveView()
   }
   exportCSV.onclick = () => {
     const href = URL.createObjectURL(
@@ -204,8 +213,19 @@ export function start({ l, root, initial, select }: StationOptions) {
   window.addEventListener('pagehide', () => {
     if (worker) hold(delay)
   })
-  hold(
-    initial,
-    Number.isInteger(requested) && requested >= 0 && requested < base.trucks.length ? requested : 0,
-  )
+  shareLink(l, 'demo', selection)
+  hold(initial)
+  const routes = params.get('routes')
+  if (routes !== null) {
+    if (params.get(root.dataset.key!) === String(initial)) alternative = sharedPlan(routes, initial)
+    status.textContent = alternative
+      ? t('New plan verified. All 100 stops on time.', '已檢查新路線，100 站都準時。')
+      : t('Couldn’t verify the shared plan. Showing the original.', '分享的路線未通過檢查，已顯示原始路線。')
+  }
+  const view = alternative && params.get('view') !== 'original' ? alternative : base
+  table.hidden = params.get('table') !== '1'
+  toggle.setAttribute('aria-expanded', String(!table.hidden))
+  render(view, Number.isInteger(requested) && view.trucks[requested] ? requested : 0)
+  const stop = Number(params.get('stop')) - 1
+  if (Number.isInteger(stop) && view.trucks[index].route[stop]) detail(stop)
 }

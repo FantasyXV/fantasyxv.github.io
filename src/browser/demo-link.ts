@@ -49,6 +49,7 @@ export function shareLink(l: Lang, chapter: string, query: () => string, invalid
     } catch {
       field.value = href
       field.hidden = false
+      result.classList.remove('sr')
       result.textContent = t('Copy the selected link manually.', '請手動複製選取的連結。')
       field.focus()
       field.select()

@@ -1,5 +1,5 @@
 import type { Edition } from '../studies/page'
-import { icon, switchLang } from '../html'
+import { icon, studyLink, switchLang } from '../html'
 import { dispatch, finding, quoted, rewrite } from './edition'
 import { frontispiece } from './ferry'
 
@@ -30,7 +30,10 @@ export const fieldnotes: Edition = (l) => {
        <div><span data-proof="1">${start.label}</span><b data-subject>${claims[1]}</b></div>
        <p data-why>${start.reason}</p>
      </div>
-     <button data-redline aria-expanded="false" aria-controls="revised-news">${icon('edit')} <span>${t('Read the revision', '看修訂後的稿件')}</span> ${icon('down')}</button>
+     <div class="wire-actions">
+      <button data-redline aria-expanded="false" aria-controls="revised-news">${icon('edit')} <span>${t('Read the revision', '看修訂後的稿件')}</span> ${icon('down')}</button>
+      ${studyLink(l, t('Copy link', '複製連結'))}
+     </div>
      <div class="wire-copy" id="revised-news" hidden>
        <b data-issue>12:00</b><p data-rewrite>${rewrite(l, true)}</p>
      </div>

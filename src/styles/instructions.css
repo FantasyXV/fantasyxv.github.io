@@ -122,7 +122,8 @@
 .lamp-tabs,
 .sign-off,
 .sign-tally,
-.sign-tally > *,
+.sign-tally > a,
+.sign-tally > button,
 .sign-off button,
 .copy-top,
 .copy-bottom,
@@ -238,6 +239,7 @@
 .sign-tally,
 .copy-bottom {
   margin-top: auto;
+  flex-wrap: wrap;
   justify-content: space-between;
   font-weight: var(--bold);
   font-size: var(--sm);
@@ -246,6 +248,17 @@
 }
 .sign-tally > * {
   min-height: var(--hit);
+}
+.sign-tally .study-link {
+  margin-inline: 0;
+  max-width: min(var(--narrow-rail), 100%);
+  align-items: flex-start;
+  color: var(--ink);
+  font-size: inherit;
+}
+.sign-tally .study-link button:hover,
+.copy-bottom .study-link button:hover {
+  color: var(--copper);
 }
 .sign-tally a {
   color: var(--processing);
@@ -310,6 +323,9 @@
 .copy-bottom button {
   font-weight: var(--bold);
   min-height: var(--hit);
+}
+.copy-bottom > span {
+  width: 100%;
 }
 .source-sheet {
   display: none;
@@ -388,6 +404,13 @@
   }
 }
 @media (max-width: 400px) {
+  .sign-tally > a {
+    flex-basis: 100%;
+  }
+  .sign-tally {
+    row-gap: 0;
+    padding-top: 0;
+  }
   .lamp-tabs button > span:first-child {
     display: none;
   }
@@ -459,6 +482,7 @@
   .study-instructions > .study-int,
   .after-study,
   .study-notes .reading,
+  .review-copy .study-link,
   [data-print-draft] {
     display: none !important;
   }

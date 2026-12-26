@@ -178,6 +178,13 @@
   min-height: var(--hit);
   font-weight: var(--bold);
 }
+.wire-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+}
 .wire [data-redline][aria-expanded='true'] svg:last-child {
   transform: rotate(180deg);
 }
@@ -262,6 +269,10 @@
   }
 }
 @media (max-width: 365px) {
+  .wire [data-redline] {
+    gap: var(--s2);
+    font-size: var(--sm);
+  }
   .newsprint {
     padding-inline: var(--s3);
   }

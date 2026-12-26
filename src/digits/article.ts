@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { repository } from '../../content/repositories'
-import { switchLang, icon, outside } from '../html'
+import { switchLang, icon, outside, studyLink } from '../html'
 import type { Edition } from '../studies/page'
 import { examples, numerals, raster } from './ink'
 import { readDigit, decode } from './network'
@@ -71,7 +71,10 @@ export const digits: Edition = (l) => {
       <button data-revert hidden>${icon('reset')} ${t('Restore', '還原')}</button>
      </div>
      <p data-lesson role="status"></p>
-     <a data-impact-link href="#impact" hidden>${t('See what changed on 10,000 test images', '看一萬張測試影像的變化')} ${icon('down')}</a>
+     <div class="lesson-links">
+      <a data-impact-link href="#impact" hidden>${t('Impact on 10,000 digits', '一萬張測試圖的變化')} ${icon('down')}</a>
+      ${studyLink(l, t('Copy sample link', '複製範例連結'))}
+     </div>
     </div>
    </div>
    <details class="digit-save">

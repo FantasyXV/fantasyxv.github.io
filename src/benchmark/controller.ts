@@ -44,14 +44,16 @@ export function start({ l, root, initial, select }: StationOptions) {
   function selectedFilters() {
     return Object.fromEntries(Object.entries(filters).filter(([, value]) => value))
   }
-  function shareSettings() {
-    return select(initial, {
+  function replyOptions() {
+    return {
       day: dayKeys[reply.day],
       source: citeKeys[reply.citation],
       status: statusKeys[reply.status],
       renewal: reply.renewed ? 'on' : 'off',
-      ...selectedFilters(),
-    })
+    }
+  }
+  function shareSettings() {
+    return select(initial, { ...replyOptions(), ...selectedFilters() })
   }
   records.forEach(
     (b, i) =>
@@ -145,6 +147,12 @@ export function start({ l, root, initial, select }: StationOptions) {
   if (filters.language || filters.question || filters.model) inspect()
   table.querySelector<HTMLElement>('[data-score-guide]')!.hidden = false
   shareLink(l, 'scores', () => new URLSearchParams(selectedFilters()).toString())
+  shareLink(l, 'demo', () =>
+    new URLSearchParams({
+      reply: root.dataset.values!.split(',')[initial],
+      ...replyOptions(),
+    }).toString(),
+  )
   for (const control of [...rows, model, language, reset]) control.disabled = false
   refresh()
 }

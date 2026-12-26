@@ -20,6 +20,8 @@ The speech and factory repositories isolate the parts you can run from public ex
 
 The [index](https://fantasyxv.github.io/#index) links directly to all 15 projects. The [20-second film](https://fantasyxv.github.io/#tour) introduces five of them. Take the tram through [Taipei](https://fantasyxv.github.io/tram/#ride), the [harbor](https://fantasyxv.github.io/tram/harbor/#ride) or the [mountains](https://fantasyxv.github.io/tram/mountain/#ride) in 42 seconds each. The [full ride](https://fantasyxv.github.io/tram/#tour) takes 2 minutes 6 seconds. Open the line name for a timetable, or step off at any stop to try an experiment and take that example into the project.
 
+Every project has an example you can share. Try [the lamp drawing](https://fantasyxv.github.io/projects/work-instructions/?part=arm&base=checked&arm=drawing#demo), [a corrected ferry notice](https://fantasyxv.github.io/projects/fieldnotes/?claim=pier&source=noon&draft=open#demo) or [the late delivery](https://fantasyxv.github.io/projects/delivery/?delay=1&truck=1&stop=13&table=1#demo). A shared fleet includes the order of the stops. The browser checks each route again without rerunning the search. Only preset drawings get a link in the digit reader. Freehand strokes and microphone recordings stay out of the links.
+
 ## Local preview
 
 TypeScript generates static pages for GitHub Pages. The demonstrations run in the browser. Three.js, instruments and full-size media load as needed. Visitors can read the projects, navigate, view photographs and download CVs with JavaScript disabled.

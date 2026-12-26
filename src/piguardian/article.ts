@@ -1,5 +1,5 @@
 import type { Edition } from '../studies/page'
-import { icon, switchLang, root } from '../html'
+import { icon, switchLang, root, studyLink } from '../html'
 import { photo } from '../extras'
 import { captions, observe } from './response'
 import { walker, valley } from './hut'
@@ -42,6 +42,7 @@ export const piguardian: Edition = (l) => {
       <dl>${[t('Label now', '目前標籤'), t('LED now', 'LED 狀態'), t('Email', '郵件'), t('Recording', '問候錄音')].map((name, i) => `<div><dt>${name}</dt><dd><b>${state[i]}</b>${i === 1 ? '<span data-led="on"></span>' : icon((['camera', 'audio', 'mail', 'audio'] as const)[i])}</dd></div>`).join('')}</dl>
       <label class="wrong-person"><input type="checkbox" data-wrong> ${t('Swap owner and visitor', '交換本人與訪客標籤')}</label>
       <p data-response role="status"></p>
+      ${studyLink(l, t('Copy link to this moment', '複製此刻的連結'))}
     </section>
    </div>`,
     method: `<section class="spread">

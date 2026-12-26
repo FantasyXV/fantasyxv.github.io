@@ -397,6 +397,7 @@
 }
 @media (max-width: 430px) {
   .post-acts .btn.primary {
+    width: 100%;
     gap: var(--s2);
     padding-inline: var(--s3);
   }

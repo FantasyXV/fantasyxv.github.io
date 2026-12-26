@@ -1,4 +1,4 @@
-import { icon, switchLang } from '../html'
+import { icon, studyLink, switchLang } from '../html'
 import type { Edition } from '../studies/page'
 import { lampSteps } from '../../content/experiments'
 import { plate } from './plate'
@@ -58,6 +58,7 @@ export const instructions: Edition = (l) => {
       </div>
       <p class="verdict-line" role="status"></p>
       <div class="sign-tally"><a href="#review">${t('Review sheet', '檢查表')} <span data-count>0 / 3</span> ${icon('down')}</a>
+      ${studyLink(l, t('Copy link', '複製連結'))}
       <button data-lamp-reset>${icon('reset')}${t('Restart', '重新核對')}</button></div>
     </div>
    </div>
@@ -73,6 +74,7 @@ export const instructions: Edition = (l) => {
       <div class="copy-top"><b>L–03</b><h3>${t('Review sheet', '作業檢查表')}</h3><span data-completion>0 / 3</span></div>
       <ol data-report>${draft(l, ['pending', 'pending', 'pending'])}</ol>
       <div class="copy-bottom"><span>${t('Illustrative draft', '虛構教學範例')}</span>
+        ${studyLink(l, t('Copy review link', '複製檢查表連結'), 'review')}
         <button data-print-draft hidden>${icon('print')}${t('Print review', '列印檢查表')}</button>
       </div>
     </div>

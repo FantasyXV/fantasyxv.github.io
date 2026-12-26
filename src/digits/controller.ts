@@ -36,7 +36,8 @@ function trials({ l, select }: StationOptions) {
 
 export async function start(options: StationOptions) {
   const { l, root, initial } = options
-  const requested = new URLSearchParams(location.search).get('label') ?? ''
+  const params = new URLSearchParams(location.search)
+  const requested = params.get('label') ?? ''
   const firstLabel = /^[0-9]$/.test(requested) ? requested : '9'
   const trial = trials(options)
   trial.show(initial, firstLabel)
@@ -61,6 +62,7 @@ export async function start(options: StationOptions) {
   const save = get<HTMLButtonElement>('[data-save-ink]')
   const commandLabel = get('[data-lesson-value]')
   const impactLink = get<HTMLAnchorElement>('[data-impact-link]')
+  const sampleLink = get('[data-link-to="demo"]')
   const teach = get<HTMLButtonElement>('[data-teach]'),
     answer = get<HTMLSelectElement>('[data-label]')
   const restore = get<HTMLButtonElement>('[data-revert]'),
@@ -115,6 +117,7 @@ export async function start(options: StationOptions) {
     const img = raster(ink)
     base = img.some((v) => v > 0) ? readDigit(trained, img) : undefined
     save.disabled = answer.disabled = teach.disabled = !base
+    sampleLink.hidden = sample < 0
     restore.hidden = impactLink.hidden = true
     trial.link.target = sample < 0 && ink.length ? '_blank' : '_self'
     lesson.textContent = ''
@@ -215,7 +218,7 @@ export async function start(options: StationOptions) {
     reset()
     teach.focus()
   }
-  teach.onclick = () => {
+  function teachOnce() {
     if (!base) return
     const label = Number(answer.value)
     const adjusted = readDigit(correct(trained, base, label), base.pixels)
@@ -236,9 +239,31 @@ export async function start(options: StationOptions) {
       before +
       ' → ' +
       after
+  }
+  teach.onclick = () => {
+    teachOnce()
     restore.focus({ preventScroll: true })
   }
   sample = initial
   ink = examples[initial]
   redraw()
+  if (
+    params.get('trained') === '1' &&
+    params.get('digit') === String(numerals[initial]) &&
+    requested === firstLabel
+  )
+    teachOnce()
+
+  // Only built-in samples get links. Freehand strokes leave the pad only
+  // when the visitor explicitly downloads a drawing.
+  function sampleQuery() {
+    if (sample < 0) return ''
+    return 'digit=' + numerals[sample] + '&label=' + answer.value + (restore.hidden ? '' : '&trained=1')
+  }
+  shareLink(l, 'demo', sampleQuery)
+  for (const language of document.querySelectorAll<HTMLAnchorElement>('.language,[data-other]')) {
+    language.addEventListener('click', () => {
+      if (language.hash === '#demo') language.search = sampleQuery()
+    })
+  }
 }

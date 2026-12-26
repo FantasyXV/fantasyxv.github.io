@@ -1,9 +1,10 @@
 import type { StationOptions } from '../studies/boot'
 import { switchLang } from '../html'
 import { lampSteps } from '../../content/experiments'
-import { copy, draft, statement, settled, type State } from './review'
+import { copy, draft, statement, settled, readReview, reviewSettings, type State } from './review'
+import { shareLink } from '../browser/demo-link'
 
-export function start({ l, root, initial, select }: StationOptions) {
+export function start({ l, root, initial, select, selection }: StationOptions) {
   const t = switchLang(l)
   const c = copy(l)
   const get = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!
@@ -20,11 +21,10 @@ export function start({ l, root, initial, select }: StationOptions) {
     review = get('[data-report]'),
     print = get('[data-print-draft]')
   const board = get('.drawing-board')
-  const states: State[] = ['pending', 'pending', 'pending']
+  const states = readReview(new URLSearchParams(location.search))
   let i = initial
-  let opened = false
   function refresh() {
-    select(i)
+    select(i, reviewSettings(states))
     board.dataset.printPart = String(i)
     const state = states[i]
     for (const [j, tab] of tabs.entries()) {
@@ -38,9 +38,9 @@ export function start({ l, root, initial, select }: StationOptions) {
     get('[data-process]').textContent = lampSteps[i].process[l]
     get('[data-wording]').textContent = statement(l, i, state)
     ok.hidden = ask.hidden = state !== 'pending'
-    note.hidden = state !== 'asked' || opened
-    confirm.hidden = state !== 'asked' || !opened
-    drawing.hidden = i !== 1 || !opened
+    note.hidden = state !== 'asked'
+    confirm.hidden = state !== 'drawing'
+    drawing.hidden = state !== 'drawing' && state !== 'revised'
     next.hidden = !settled(state)
     const count = states.filter(settled).length
     get('[data-count]').textContent = get('[data-completion]').textContent = count + ' / 3'
@@ -54,7 +54,7 @@ export function start({ l, root, initial, select }: StationOptions) {
         ? ''
         : state === 'checked'
           ? c.reasons[i]
-          : state === 'asked' && !opened
+          : state === 'asked'
             ? t('Good catch. ', '發現問題了。') + c.reasons[i]
             : c.note
   }
@@ -85,10 +85,7 @@ export function start({ l, root, initial, select }: StationOptions) {
     }
     advance('asked', note)
   }
-  note.onclick = () => {
-    opened = true
-    advance('asked', confirm)
-  }
+  note.onclick = () => advance('drawing', confirm)
   confirm.onclick = () => advance('revised', next)
   next.onclick = () => {
     const j = states.findIndex((s) => !settled(s))
@@ -102,11 +99,12 @@ export function start({ l, root, initial, select }: StationOptions) {
   }
   get('[data-lamp-reset]').onclick = () => {
     states.fill('pending')
-    opened = false
     show(initial)
   }
   get('[data-issued-plate]').append(drawing.querySelector('svg')!.cloneNode(true))
   print.hidden = false
   print.onclick = () => window.print()
+  shareLink(l, 'demo', selection)
+  shareLink(l, 'review', selection)
   refresh()
 }

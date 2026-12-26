@@ -1,5 +1,5 @@
 import type { Edition } from '../studies/page'
-import { icon, switchLang } from '../html'
+import { icon, studyLink, switchLang } from '../html'
 import { example, score } from './score'
 import { scoreBoard } from './board'
 
@@ -60,6 +60,7 @@ export const benchmark: Edition = (l) => {
        <div class="score-pair">${[t('Date only', '日期'), t('Strict', '嚴格評分')].map((n, i) => `<div>${n} <b data-verdict="${i === 0}">${i ? t('Fail', '未通過') : t('Pass', '通過')}</b></div>`).join('')}</div>
        <p data-explain>${detail}</p>
      </div>
+     ${studyLink(l, t('Copy reply link', '複製回答連結'))}
     </section>
    </div>`,
     method: scoreBoard(l),

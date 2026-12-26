@@ -3,6 +3,14 @@ import assert from 'node:assert/strict'
 import type { Page } from 'playwright-core'
 import type { Lang } from '../content/profile'
 import { examples } from '../src/digits/ink'
+import { copiedLink } from './example-browser'
+
+async function reopen(p: Page, chapter = 'demo') {
+  const href = await copiedLink(p, chapter)
+  await p.goto(href)
+  await p.locator('fieldset.experiment:enabled').waitFor()
+  assert.equal(await copiedLink(p, chapter), href)
+}
 
 export async function digits(p: Page, l: Lang) {
   const q = (sel: string) => p.locator(sel)
@@ -55,6 +63,7 @@ export async function digits(p: Page, l: Lang) {
       await p.mouse.up()
     }
     assert.equal(await value(), ['2', '4', '8'][i])
+    assert.ok(await q('[data-link-to="demo"]').isHidden())
     for (const _ of hand) await q('[data-undo]').click()
     assert.ok(await q('[data-blank]').isVisible())
   }
@@ -64,6 +73,7 @@ export async function digits(p: Page, l: Lang) {
   assert.equal(await q('.test-list b').first().innerText(), '12')
   await q('[data-numeral="2"]').click()
   await q('[data-teach]').click()
+  await reopen(p)
   assert.equal(await value(), '9')
   assert.ok((await q('[data-lesson]').innerText()).includes(l === 'en' ? 'Score' : '標記'))
   return q('[data-lesson]').innerText()
@@ -92,6 +102,11 @@ export async function studio(p: Page, l: Lang) {
   assert.equal(await f('[data-receipt] tr').nth(1).locator('td').last().textContent(), '87')
   if (await f('[data-audible]').isVisible()) await f('[data-audible]').click()
   await f('[data-needle]').fill('107')
+  await reopen(p)
+  assert.ok(await f('[data-view]').isVisible())
+  assert.equal(await f('[data-position]').innerText(), '02')
+  assert.equal(await f('[data-clock]').innerText(), '10.7')
+  assert.equal(await f('[data-trim="1"]').inputValue(), '34')
   await f('[data-view]').click()
   await f('[data-view]').waitFor()
   assert.equal(await f('[data-clock]').innerText(), '11.3')
@@ -129,6 +144,19 @@ export async function instructions(p: Page, l: Lang) {
   assert.equal(await tally.innerText(), '3 / 3')
   await find('[data-follow]').click()
   assert.ok(p.url().endsWith('#review'))
+  await reopen(p, 'review')
+  assert.equal(await tally.innerText(), '3 / 3')
+  assert.match(await find('[data-report]').innerText(), /D-02/)
+  await p.emulateMedia({ media: 'print' })
+  assert.ok(await find('[data-issued-plate]').isVisible())
+  assert.ok(await find('[data-print-draft]').isHidden())
+  assert.ok(await find('[data-link-to="review"]').isHidden())
+  await p.emulateMedia({ media: 'screen' })
+  await find('[data-lamp-reset]').click()
+  assert.equal(await tally.innerText(), '0 / 3')
+  await p.emulateMedia({ media: 'print' })
+  assert.ok(await find('[data-issued-plate]').isHidden())
+  await p.emulateMedia({ media: 'screen' })
   return find('[data-issued]').textContent()
 }
 
@@ -169,6 +197,8 @@ export async function fieldnotes(p: Page, l: Lang) {
   const line = f('[data-rewrite]')
   assert.match(await line.innerText(), /Pier 4|四號碼頭/)
   await f('[data-wire="0"]').click()
+  await reopen(p)
+  assert.ok(await line.isVisible())
   assert.equal(await proof.getAttribute('data-proof'), '0')
   assert.match(await line.innerText(), /Pier 2|二號碼頭/)
   await f('[data-claim="2"]').click()
@@ -215,6 +245,8 @@ export async function hikari(p: Page, l: Lang) {
   await change(4)
   assert.equal(await state(), 'paused')
   await act()
+  await reopen(p)
+  assert.match(await status(), /Receipt|紀錄/)
   return status()
 }
 
@@ -257,6 +289,9 @@ export async function piguardian(p: Page, l: Lang) {
   await p.keyboard.press('Escape')
   await f('[data-visit="1"]').click()
   await flip.check()
+  await tick(23)
+  await reopen(p)
+  assert.equal(await f('[data-cam-head]').inputValue(), '23')
   assert.equal(await text(0), 'person-me')
   assert.equal(await text(3), l === 'en' ? 'Welcome home' : '歡迎回家')
   return f('[data-response]').innerText()
@@ -273,6 +308,7 @@ export async function benchmark(p: Page, l: Lang) {
   await f('[data-ruling="2"]').click()
   assert.deepEqual(await verdict(), [true, false])
   await f('[data-renew]').uncheck()
+  await reopen(p)
   assert.ok(await f('[data-cite="2"]').isDisabled())
   assert.ok((await f('[data-reference]').innerText()).includes(l === 'en' ? 'unavailable' : '不在資料'))
   assert.deepEqual(await verdict(), [false, false])
@@ -405,6 +441,7 @@ export async function delivery(p: Page, l: Lang) {
   await clock.fill('1')
   await f('[data-solve]').click()
   assert.ok(await f('[data-van-save]').isDisabled())
+  assert.ok(await f('[data-copy-demo]').isDisabled())
   await f('[data-solve]').click()
   assert.ok(await f('[data-plan-at="1"]').isDisabled())
   await clock.fill('1')
@@ -430,6 +467,30 @@ export async function delivery(p: Page, l: Lang) {
     await f('[data-plan-at="1"]').click()
     assert.deepEqual(await totals(), ['0', '0', '10', '850.57'])
     assert.ok((await f('[data-generation]').innerText()).includes(l === 'en' ? 'plans tested' : '已評估'))
+    await f('[data-truck-id]').selectOption('2')
+    await f('[data-district]').click()
+    await f('[data-next-pin]').click()
+    await f('[data-full-day]').click()
+    const stop = await f('[data-pin-no]').innerText()
+    const rows = await f('#fleet-table tbody').innerText()
+    const link = await copiedLink(p, 'demo', true)
+    await p.goto(link)
+    await f('fieldset.experiment:enabled').waitFor()
+    assert.match(await f('[data-generation]').innerText(), /100/)
+    assert.ok(await f('[data-run-progress]').isHidden())
+    assert.equal(await f('[data-truck-id]').inputValue(), '2')
+    assert.equal(await f('[data-pin-no]').innerText(), stop)
+    assert.ok(await f('#fleet-table').isVisible())
+    assert.equal(await f('#fleet-table tbody').innerText(), rows)
+    assert.deepEqual(await totals(), ['0', '0', '10', '850.57'])
+    const damaged = new URL(link)
+    damaged.searchParams.append('extra', 'discard')
+    damaged.searchParams.set('routes', damaged.searchParams.get('routes') + '.1')
+    await p.goto(damaged.href)
+    await f('fieldset.experiment:enabled').waitFor()
+    assert.ok(await f('[data-plan-at="1"]').isDisabled())
+    assert.deepEqual(await totals(), ['1', '0', '10', '828.94'])
+    assert.doesNotMatch(await copiedLink(p, 'demo'), /routes=|extra=/)
   }
   return totals()
 }

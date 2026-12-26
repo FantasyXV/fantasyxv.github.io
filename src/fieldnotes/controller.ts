@@ -1,8 +1,9 @@
 import type { StationOptions } from '../studies/boot'
+import { shareLink } from '../browser/demo-link'
 import { switchLang } from '../html'
 import { dispatch, finding, quoted, rewrite } from './edition'
 
-export function start({ l, root, initial, select }: StationOptions) {
+export function start({ l, root, initial, select, selection }: StationOptions) {
   const t = switchLang(l)
   const { claims } = dispatch(l)
   const choose = [...root.querySelectorAll<HTMLButtonElement>('[data-claim]')]
@@ -53,4 +54,5 @@ export function start({ l, root, initial, select }: StationOptions) {
     if (!copy.hidden) copy.scrollIntoView({ block: 'nearest' })
   }
   revise(params.get('draft') === 'open')
+  shareLink(l, 'demo', selection)
 }

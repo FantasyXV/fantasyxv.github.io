@@ -1,5 +1,5 @@
 import type { Edition } from '../studies/page'
-import { icon, switchLang } from '../html'
+import { icon, studyLink, switchLang } from '../html'
 import { scenarios, run } from './run'
 import { mailroom } from './desk'
 
@@ -47,6 +47,7 @@ export const hikari: Edition = (l) => {
      <div class="post-acts">
       <button class="btn primary" data-post><span>${first.action}</span> ${icon('arrow')}</button>
       <button data-rewind-mail>${icon('reset')} ${t('Reset', '重設')}</button>
+      ${studyLink(l, t('Copy link', '複製連結'))}
      </div>
     </div>
    </div>`,

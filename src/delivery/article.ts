@@ -1,4 +1,4 @@
-import { switchLang, icon, outside } from '../html'
+import { switchLang, icon, outside, studyLink } from '../html'
 import type { Edition } from '../studies/page'
 import { express, totals, inspection, scheduleTable } from './display'
 import { original, report } from './schedule'
@@ -64,6 +64,7 @@ export const delivery: Edition = (l) => {
       <div data-tight>${inspection(l, first.trucks[0])}</div>
       <div class="van-actions">
        <button data-full-day aria-expanded="false" aria-controls="fleet-table">${icon('list')}${t('All stops', '各站明細')}</button>
+       ${studyLink(l, t('Copy link', '複製連結'))}
        <button data-van-save>${icon('download')}${t('Save fleet CSV', '下載全車隊 CSV')}</button>
       </div>
      </div>

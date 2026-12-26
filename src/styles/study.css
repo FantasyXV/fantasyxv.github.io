@@ -187,6 +187,18 @@
 .experiment output {
   font-variant-numeric: tabular-nums;
 }
+:is(.wire-actions, .post-acts, .machine-led, .judge, .lesson-links, .van-actions) .study-link {
+  margin-inline: 0;
+  align-items: flex-start;
+  max-width: min(100%, var(--narrow-rail));
+}
+:is(.wire-actions, .post-acts, .machine-led, .judge, .lesson-links, .van-actions) .study-link button {
+  gap: var(--s2);
+  color: var(--ink-2);
+}
+:is(.wire-actions, .post-acts, .machine-led, .judge, .lesson-links, .van-actions) .study-link button:hover {
+  color: var(--stripe);
+}
 .study .study-notes .spread {
   grid-template-columns: 1fr 1.05fr;
 }

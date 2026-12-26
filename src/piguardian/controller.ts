@@ -1,6 +1,6 @@
 import type { StationOptions } from '../studies/boot'
 import { icon, switchLang } from '../html'
-import { translateDemo } from '../browser/demo-link'
+import { demoLink } from '../browser/demo-link'
 import { captions, observe, pose } from './response'
 
 export function start({ l, root, initial, select }: StationOptions) {
@@ -138,5 +138,9 @@ export function start({ l, root, initial, select }: StationOptions) {
   }
   swap.checked = scene !== 2 && params.get('wrong') === '1'
   response()
-  translateDemo(() => `?scene=${['home', 'visit', 'clear'][scene]}&at=${tick}&wrong=${Number(swap.checked)}`)
+  demoLink(
+    l,
+    () => `?scene=${['home', 'visit', 'clear'][scene]}&at=${tick}&wrong=${Number(swap.checked)}`,
+    false,
+  )
 }

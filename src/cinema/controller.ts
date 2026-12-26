@@ -45,7 +45,11 @@ export function start({ l, root, initial, select }: StationOptions) {
     track: Promise<AudioBuffer> | undefined,
     music: AudioBufferSourceNode | undefined
   let job: AbortController | undefined
-  demoLink(l, () => cutLink(shots, audible), code !== null && !restored)
+  function shareEdit() {
+    const cursor = '&shot=' + (active + 1) + '&ms=' + Math.round(tick * 100)
+    return cutLink(shots, audible) + cursor + (edited ? '' : '&resume=1')
+  }
+  demoLink(l, shareEdit, code !== null && !restored)
   poster.hidden = true
   screen.hidden = false
   const canExport = !!(window.VideoEncoder && window.VideoFrame)
@@ -353,5 +357,13 @@ export function start({ l, root, initial, select }: StationOptions) {
     stop()
     cancel()
   })
-  focusShot(0)
+  const shot = Number(params.get('shot')) - 1
+  focusShot(restored && Number.isInteger(shot) && shots[shot] ? shot : 0)
+  const ms = Number(params.get('ms') ?? '-1')
+  if (restored && Number.isInteger(ms) && ms >= 0 && ms <= runtime(shots) * 100) {
+    // Opening a link never plays the film. Play resumes a paused preview
+    // or starts the complete cut if this was a trim or shot selection.
+    edited = params.get('resume') !== '1'
+    picture(ms / 100)
+  }
 }

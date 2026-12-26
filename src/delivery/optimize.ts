@@ -1,4 +1,4 @@
-import { all, clients, capacity, service, legs } from './schedule'
+import { all, clients, capacity, service, legs, truckLimit } from './schedule'
 
 // Port of the key-based SSO project. Each possible gap knows both the
 // earliest departure and the latest arrival that leaves its suffix feasible.
@@ -54,7 +54,7 @@ export function decode(keys: number[], delay: number) {
       }
     }
     const single = 2 * legs[0][c]
-    if (single < best && trucks.length < 25) {
+    if (single < best && trucks.length < truckLimit) {
       const start = Math.max(ready, delay + legs[0][c])
       if (start <= due && start + service + legs[0][c] <= clients[0].due) {
         index = trucks.length

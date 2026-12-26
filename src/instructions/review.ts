@@ -2,12 +2,33 @@ import type { Lang } from '../../content/profile'
 import { lampSteps } from '../../content/experiments'
 import { switchLang } from '../html'
 
-export type State = 'pending' | 'asked' | 'checked' | 'revised'
+export type State = 'pending' | 'asked' | 'drawing' | 'checked' | 'revised'
+
+// The arm is the only part with a missing instruction. It can be reviewed
+// from the drawing, but a link cannot mark its original wording as approved.
+export function readReview(params: URLSearchParams): State[] {
+  const arm = params.get('arm')
+  return [
+    params.get('base') === 'checked' ? 'checked' : 'pending',
+    arm === 'asked' || arm === 'drawing' || arm === 'revised' ? arm : 'pending',
+    params.get('shade') === 'checked' ? 'checked' : 'pending',
+  ]
+}
+
+export function reviewSettings(states: State[]) {
+  const options: Record<string, string> = {}
+  if (states[0] === 'checked') options.base = 'checked'
+  if (states[1] !== 'pending') options.arm = states[1]
+  if (states[2] === 'checked') options.shade = 'checked'
+  return options
+}
+
 export function copy(l: Lang) {
   const t = switchLang(l)
   const status = {
     pending: t('To check', '待核對'),
     asked: t('On hold', '待補件'),
+    drawing: t('Drawing received', '已收到圖面'),
     checked: t('Checked', '已核對'),
     revised: t('Revised', '已修訂'),
   }

@@ -291,6 +291,8 @@
 .van-actions {
   margin-top: var(--s4);
   font-weight: var(--bold);
+  flex-wrap: wrap;
+  row-gap: var(--s1);
 }
 .van-actions button[aria-expanded='true'] {
   color: var(--stripe);

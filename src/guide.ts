@@ -52,6 +52,7 @@ export function guide(l: Lang, path: string, html: string) {
           ],
           ['decoder', t('Decoder', '解碼')],
           ['scores', t('600 replies', '600 筆評測')],
+          ['review', t('Review sheet', '檢查表')],
           ['impact', t('One update', '更新一次')],
           ['trials', t('25 runs', '實驗紀錄')],
           ['budget', t('Evaluations', '評估次數')],

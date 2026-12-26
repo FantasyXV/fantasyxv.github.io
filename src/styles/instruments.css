@@ -80,6 +80,12 @@
   color: var(--ink);
   border-radius: var(--radius);
 }
+.study-link [data-link-result]:not(:empty, .sr) {
+  margin-top: var(--s2);
+  white-space: normal;
+  font-weight: var(--medium);
+  font-size: var(--sm);
+}
 .study-link:has(button[hidden]) {
   display: none;
 }

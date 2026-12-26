@@ -7,8 +7,17 @@ import { archive, verdicts } from '../src/benchmark/archive'
 import { all, models, readFilters, results, trialMarks, types } from '../src/benchmark/results'
 import { cutLink, opening, frameAt, restoreCut, runtime } from '../src/cinema/edit'
 import { dispatch } from '../src/delivery/limits'
+import { readReview, reviewSettings } from '../src/instructions/review'
 import { size, generations, swarm } from '../src/delivery/optimize'
-import { clients, report, original, capacity } from '../src/delivery/schedule'
+import {
+  clients,
+  report,
+  original,
+  capacity,
+  sharedPlan,
+  planQuery,
+  verifiedPlan,
+} from '../src/delivery/schedule'
 import { examples, numerals, raster } from '../src/digits/ink'
 import { baseline, impact } from '../src/digits/impact'
 import { updates } from '../src/digits/lessons'
@@ -244,6 +253,15 @@ for (const seed of seeds)
       assert.deepEqual(control.local[0], control.base[0].points)
     }
   }
+for (const arm of ['asked', 'drawing', 'revised']) {
+  const saved = { base: 'checked', arm, shade: 'checked' }
+  assert.deepEqual(reviewSettings(readReview(new URLSearchParams(saved))), saved)
+}
+assert.deepEqual(readReview(new URLSearchParams('base=asked&arm=checked&shade=revised')), [
+  'pending',
+  'pending',
+  'pending',
+])
 for (let delay = 0; delay <= 45; delay++) {
   const checks = report(original, delay)
   assert.equal(checks.distance.toFixed(2), '828.94')
@@ -254,11 +272,34 @@ for (let delay = 0; delay <= 45; delay++) {
   }
 }
 assert.equal(size * (generations + 1), 20040)
+const onTime = report(original, 0)
+const compact = planQuery(onTime)
+assert.deepEqual(sharedPlan(compact, 0), onTime)
+assert.equal(sharedPlan(compact, 1), undefined)
+for (const bad of [
+  '',
+  '-',
+  '1',
+  '1.'.repeat(1200),
+  compact + '.1',
+  compact + '-',
+  compact.replace('.', '..'),
+  compact.replace(/^\d+/, '0'),
+  compact.replace(/^\d+/, '101'),
+  compact.replace(/^\d+\./, ''),
+  compact.replace(/^(\d+)\.\d+/, '$1.$1'),
+  compact.replaceAll('.', '-'),
+  compact.replaceAll('-', '.'),
+]) {
+  assert.equal(sharedPlan(bad, 0), undefined)
+}
+assert.equal(verifiedPlan([...original, []], 0), undefined)
 const expected = clients.map((_, i) => i).slice(1)
 let previous = Infinity
 for (const snapshot of swarm(1, 1001)) {
   if (!snapshot.changed) continue
   const { distance, missed, returns, trucks } = report(snapshot.routes, 1)
+  assert.equal(verifiedPlan(snapshot.routes, 1)?.distance, distance)
   assert.ok(distance < previous)
   assert.ok(Math.abs(distance - snapshot.distance) < 1e-7)
   assert.equal(missed, 0)

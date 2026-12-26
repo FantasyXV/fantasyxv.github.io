@@ -275,6 +275,13 @@
   text-decoration: underline;
   text-underline-offset: var(--s1);
 }
+.lesson-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+  margin-top: var(--s2);
+}
 .digit-save {
   margin-top: var(--s6);
   border-top: var(--outline);

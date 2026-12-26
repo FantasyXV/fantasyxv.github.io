@@ -7,6 +7,7 @@ export type StationOptions = {
   root: HTMLElement
   initial: number
   select: (index: number, extra?: Record<string, string>) => string
+  selection: () => string
 }
 type Load = () => Promise<{ start: (options: StationOptions) => void | Promise<void> }>
 const loaders: Record<Study, Load> = {
@@ -30,8 +31,9 @@ export async function openStudy(root: HTMLElement, l: Lang) {
   const index = choices.indexOf(raw ?? '')
   const initial = index < 0 ? Number(root.dataset.start) : index
   const msg = root.querySelector<HTMLElement>('[data-boot]')!
+  let query = ''
   function select(current: number, extra?: Record<string, string>) {
-    const query = new URLSearchParams({ [key]: choices[current], ...extra }).toString()
+    query = new URLSearchParams({ [key]: choices[current], ...extra }).toString()
     for (const link of document.querySelectorAll<HTMLAnchorElement>('.language,[data-other]')) {
       link.search = query
     }
@@ -41,7 +43,7 @@ export async function openStudy(root: HTMLElement, l: Lang) {
     const load = loaders[root.dataset.study as Study]
     const page = await load()
     select(initial)
-    await page.start({ l, root, initial, select })
+    await page.start({ l, root, initial, select, selection: () => query })
     root.querySelector('fieldset')!.disabled = false
     if (raw !== null && index < 0) {
       msg.hidden = false

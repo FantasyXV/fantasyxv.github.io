@@ -1,8 +1,9 @@
 import type { StationOptions } from '../studies/boot'
+import { shareLink } from '../browser/demo-link'
 import { run, authorize, deliver } from './run'
 import { mailroom } from './desk'
 
-export function start({ l, root, initial, select }: StationOptions) {
+export function start({ l, root, initial, select, selection }: StationOptions) {
   const options = [...root.querySelectorAll<HTMLButtonElement>('[data-scenario]')]
   const machine = root.querySelector<HTMLElement>('[data-gate]')!
   const button = root.querySelector<HTMLButtonElement>('[data-post]')!
@@ -40,4 +41,5 @@ export function start({ l, root, initial, select }: StationOptions) {
   }
   root.querySelector<HTMLButtonElement>('[data-rewind-mail]')!.onclick = () => open(initial)
   refresh()
+  shareLink(l, 'demo', selection)
 }
