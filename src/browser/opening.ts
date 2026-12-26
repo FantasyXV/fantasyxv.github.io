@@ -1,3 +1,5 @@
+import { projectIndex } from './catalog'
+
 // Inlined ahead of the stylesheet on the homepage only. All pictures and
 // writing are still visible if scripts are disabled or blocked.
 const root = document.documentElement
@@ -14,6 +16,10 @@ document.addEventListener(
     }
     if (day.complete) reveal()
     else day.onload = day.onerror = reveal
+
+    // Resolve direct links before the first gallery paint. Otherwise the
+    // full-size paintings load and jump into rows when the module arrives.
+    projectIndex(root.lang === 'en' ? 'en' : 'zh')
     if (!window.IntersectionObserver) return
 
     // Show whatever is already in view. Once the reader starts moving,

@@ -164,8 +164,24 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
 export async function tryPreviews(p: Page, url: string) {
   const requested = new Set<string>()
   p.on('request', (r) => requested.add(new URL(r.url()).pathname))
-  await p.goto(url + '/#index')
-  await p.locator('.rows').waitFor()
+  // Direct links to the index are usable before the rest of the homepage arrives.
+  let resume!: () => void
+  const ready = new Promise<void>((resolve) => (resume = resolve))
+  await p.route('**/home.js?*', async (route) => {
+    await ready
+    await route.continue()
+  })
+  try {
+    await p.goto(url + '/#index', { waitUntil: 'commit' })
+    const first = p.locator('.rows .speech-plate .plate-photo img')
+    await first.locator('..').scrollIntoViewIfNeeded()
+    await first.waitFor()
+    await first.evaluate((image: HTMLImageElement) => image.decode())
+    assert.match(await first.evaluate((image: HTMLImageElement) => image.currentSrc), /-486\.webp$/)
+  } finally {
+    resume()
+  }
+  await p.waitForLoadState()
   for (const id of Object.keys(catalog)) {
     const image = p.locator('#work-' + id + ' .plate-photo img')
     await image.locator('..').scrollIntoViewIfNeeded()

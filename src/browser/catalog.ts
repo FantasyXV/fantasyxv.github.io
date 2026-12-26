@@ -1,4 +1,3 @@
-import { switchLang } from '../html'
 import type { Lang } from '../../content/profile'
 
 // Keep the search local. Only the named topics belong in links.
@@ -7,7 +6,7 @@ function normalize(value: string) {
 }
 
 export function projectIndex(l: Lang) {
-  const t = switchLang(l)
+  const nothing = l === 'en' ? 'No matching projects' : '沒有符合條件的作品'
   const modes = document.querySelector<HTMLElement>('.view-toggle')!
   const collection = document.querySelector<HTMLElement>('.collection')!
   const heading = document.querySelector<HTMLElement>('[data-grid-title]')!
@@ -54,9 +53,9 @@ export function projectIndex(l: Lang) {
       if (!card.el.hidden) visible++
     }
     for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.topic === topic))
-    count.textContent = visible
-      ? t(visible + (visible === 1 ? ' project' : ' projects'), '共 ' + visible + ' 件作品')
-      : t('No matching projects', '沒有符合條件的作品')
+    const total =
+      l === 'en' ? visible + (visible === 1 ? ' project' : ' projects') : '共 ' + visible + ' 件作品'
+    count.textContent = visible ? total : nothing
     empty.hidden = visible !== 0
     clear.hidden = !words.length && !topic
   }

@@ -158,13 +158,15 @@ function preload(path: string, controller?: string) {
   return [...files].map((name) => name.slice('dist'.length))
 }
 const opening = (
-  await transform(readFileSync('src/browser/opening.ts', 'utf8'), {
-    loader: 'ts',
+  await build({
+    entryPoints: ['src/browser/opening.ts'],
+    write: false,
+    bundle: true,
     format: 'iife',
     target: 'es2020',
     minify: true,
   })
-).code
+).outputFiles[0].text
 const links: string[] = []
 const version = revision
   .update(readFileSync('dist/app.js'))

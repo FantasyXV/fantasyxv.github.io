@@ -1,4 +1,3 @@
-import { projectIndex } from './catalog'
 import { locale } from './frame'
 import { connectStudies } from '../sketchbook/controller'
 import { setupGo } from '../go/controller'
@@ -29,4 +28,3 @@ previews(locale)
 setupReel()
 connectStudies(document.querySelector<HTMLElement>('.archive')!, locale)
 setupGo(document.querySelector<HTMLElement>('.puzzle')!, locale)
-projectIndex(locale)
