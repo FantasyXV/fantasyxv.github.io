@@ -29,6 +29,7 @@ export async function tryPlan(p: Page, gl = true) {
   await expectIssues()
   await press('cart')
   assert.match(await p.locator('[data-plan]').innerText(), /M06/)
+  assert.match(await p.locator('[data-plan]').innerText(), /0\.0 m/)
   assert.equal(await p.locator('.cart-symbol').getAttribute('transform'), 'translate(600 547)')
   const blocked = await download()
   assert.equal(blocked.name, 'workshop-12-machines-review.dxf')

@@ -280,6 +280,11 @@
 .truck-line > span:nth-child(2) {
   text-align: center;
 }
+.truck-line small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--xs);
+}
 .truck-line > *:last-child {
   text-align: right;
 }

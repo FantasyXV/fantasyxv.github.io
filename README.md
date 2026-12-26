@@ -18,6 +18,8 @@ Take the five experiments with you on one page. [English PDF](https://fantasyxv.
 
 The speech and factory repositories isolate the parts you can run from public examples. They exclude learner recordings, trained speech models and factory data. The [results page](https://fantasyxv.github.io/#results) ties each finding to its inputs.
 
+[Ten more examples](https://fantasyxv.github.io/#examples) open the other projects at a specific decision. For example, [move M02](https://fantasyxv.github.io/projects/factory-layout/?plan=blocked#demo) to clear a cart’s path or [check the last stop](https://fantasyxv.github.io/projects/delivery/?delay=1&truck=1&stop=13#demo) to see how a truck misses a delivery yet returns to the depot on time.
+
 [A first sentence](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#story) follows one Mandarin recording through two speech models in 45 seconds. Open the transcript to jump to any step. [Try the same sentence](https://fantasyxv.github.io/projects/chinese-pronunciation-master/?phrase=mandarin#demo) and compare the two readings of 中.
 
 The [index](https://fantasyxv.github.io/#index) links directly to all 15 projects. The [20-second film](https://fantasyxv.github.io/#tour) introduces five of them. Take the tram through [Taipei](https://fantasyxv.github.io/tram/#ride), the [harbor](https://fantasyxv.github.io/tram/harbor/#ride) or the [mountains](https://fantasyxv.github.io/tram/mountain/#ride) in 42 seconds each. The [full ride](https://fantasyxv.github.io/tram/#tour) takes 2 minutes 6 seconds. Open the line name for a timetable, or step off at any stop to try an experiment and take that example into the project.
@@ -51,7 +53,7 @@ Translations stay together in `bi('English', '繁體中文')`. The generator tru
 | Project copy, card, role and optional CV entry | `content/projects/` |
 | Harbor and Mountain projects, their covers and demos | `content/studios.ts`, `src/branch.ts`, `src/studies/`, one directory per demo in `src/` |
 | Speech examples, frame alignment, alternative readings and scores | `content/mandarin.ts`, `content/ctc.ts`, `content/recognition-runs.ts`, `content/shortlist.ts`, `src/voice/` |
-| Search terms, project filters and illustrated results | `content/catalog.ts`, `src/work.ts`, `src/browser/catalog.ts`, `src/findings.ts` |
+| Search, filters, results and worked examples | `content/catalog.ts`, `src/work.ts`, `src/browser/catalog.ts`, `src/findings.ts`, `src/examples.ts` |
 | Repository links, setup steps and commands | `content/repositories.ts`, `src/code/`, `tests/code-browser.ts` |
 | Archived optimizer ranks and paired trials | `content/ranks.ts`, `src/search/`, `scripts/trials.ts` |
 | Sketchbook, delivery routes and speech comparisons | `content/experiments.ts`, `content/route-map.ts`, `content/demos.ts` |

@@ -10,6 +10,37 @@ function normalize(value: string) {
     .replaceAll('臺', '台')
 }
 
+// WebKit can restore the scroll position and then jump to the section's
+// fragment again. Remember the selected link in just this history entry.
+function rememberProject(section: HTMLElement) {
+  const links = [...section.querySelectorAll<HTMLAnchorElement>('article a[href]')]
+  section.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a')
+    if (!link || link.pathname === location.pathname) return
+    const index = links.indexOf(link)
+    if (index < 0) return
+    const from = { index, top: link.getBoundingClientRect().top, keyboard: !e.detail }
+    history.replaceState({ ...history.state, projectLink: from }, '')
+  })
+  window.addEventListener('pageshow', () => {
+    const from = history.state?.projectLink
+    if (!from) return
+    const link = links[from.index]
+    history.replaceState({ ...history.state, projectLink: null }, '')
+    // Wait for native fragment navigation, which can finish after first paint.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (!link?.offsetWidth) return
+        const top = from.top >= 0 && from.top < innerHeight ? from.top : innerHeight / 3
+        const difference = link.getBoundingClientRect().top - top
+        if (Math.abs(difference) > 2) scrollBy({ top: difference, behavior: 'instant' })
+        if (from.keyboard) link.focus({ preventScroll: true })
+      }),
+    )
+  })
+}
+
 export function projectIndex(l: Lang) {
   const nothing = l === 'en' ? 'No matching projects' : '沒有符合條件的作品'
   const elsewhere = l === 'en' ? 'No matches in this topic' : '這個主題沒有符合的作品'
@@ -17,6 +48,7 @@ export function projectIndex(l: Lang) {
   const collection = document.querySelector<HTMLElement>('.collection')!
   const heading = document.querySelector<HTMLElement>('[data-grid-title]')!
   const findings = document.querySelector<HTMLElement>('.findings')!
+  const examples = findings.querySelector('details')!
   const finder = document.querySelector<HTMLElement>('.finder')!
   const query = finder.querySelector('input')!
   const count = finder.querySelector<HTMLElement>('[role=status]')!
@@ -106,6 +138,7 @@ export function projectIndex(l: Lang) {
       for (const { image, gallery } of covers) image.sizes = view === 'list' ? '10rem' : gallery
     collection.hidden = view === 'results'
     findings.classList.toggle('open', view === 'results')
+    examples.open = view === 'results' && location.hash === '#examples'
     finder.hidden = view !== 'list'
     heading.textContent = heading.dataset[view + 'Title']!
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(view === tab.dataset.view))
@@ -116,7 +149,7 @@ export function projectIndex(l: Lang) {
     const hash = location.hash
     const subject = filters.find((b) => b.dataset.topic && hash === '#topic-' + b.dataset.topic)
     if (subject) setView('list', subject.dataset.topic)
-    else if (hash === '#results') setView('results')
+    else if (hash === '#results' || hash === '#examples') setView('results')
     else if (hash === '#index' || hash === '#projects') setView(hash === '#index' ? 'list' : 'grid')
     else if (hash.startsWith('#work-')) {
       const card = cards.find(({ el }) => el.id === hash.slice(1))?.el
@@ -128,6 +161,14 @@ export function projectIndex(l: Lang) {
   }
 
   modes.hidden = false
+  rememberProject(collection.closest('section')!)
+  // Returning from a demo must restore the unfolded section before the
+  // browser restores scroll position, even after a full page reload.
+  examples.ontoggle = () => {
+    if (view !== 'results' || !['#results', '#examples'].includes(location.hash)) return
+    const hash = examples.open ? '#examples' : '#results'
+    if (hash !== location.hash) remember('', hash)
+  }
   follow()
   window.addEventListener('hashchange', follow)
   query.oninput = filter

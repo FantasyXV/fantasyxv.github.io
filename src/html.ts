@@ -236,8 +236,8 @@ ${modules.map((file) => '<link rel="modulepreload" href="' + file + '">').join('
 <noscript><style>
 .menu,.opening-links .jump,.plate-actions .launch{display:none}
 .viewport{cursor:default}
-.projects:has(#results:target) .findings{display:block}
-.projects:has(#results:target) .collection{display:none}
+.projects:has(#results:target,#examples:target) .findings{display:block}
+.projects:has(#results:target,#examples:target) .collection{display:none}
 @media(max-width:760px){
   .top,.home .top{position:relative;height:auto;flex-wrap:wrap;padding-block:var(--s3) 0;row-gap:0;background:var(--paper)}
   nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;gap:var(--s1);flex-wrap:wrap}

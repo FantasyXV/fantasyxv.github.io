@@ -6,6 +6,7 @@ import { tours, type CodeProject } from './code/tours'
 import { examples } from './digits/ink'
 import { impact } from './digits/impact'
 import { updates } from './digits/lessons'
+import { workedExamples } from './examples'
 import { esc, icon, projectDownload, root, switchLang, url } from './html'
 import { comparisons } from './line/comparison'
 import { station } from './onward'
@@ -97,28 +98,40 @@ export function resultCard(l: Lang, id: CodeProject['id']) {
   const page = url(l, record.slug)
   const example = id === 'line' ? '#compare-line' : id === 'dpasa' ? '#trials' : record.cases[0].route
   const art = { pinyin: words, line: mill, digits: lesson, benchmark: replies, dpasa: pairs }
-  const chart = `<svg aria-hidden="true" viewBox="0 0 220 80" width="220" height="80">${art[id]()}</svg>`
+  const chart = figure(art[id]())
   return { code, name: project.title[l], page, chart, target: page + example }
+}
+
+function figure(drawing: string) {
+  return `<svg aria-hidden="true" viewBox="0 0 220 80" width="220" height="80">${drawing}</svg>`
 }
 
 export function findings(l: Lang) {
   const t = switchLang(l)
-  function entry(id: CodeProject['id'], headline: string, note: string, action: string) {
-    const { code, name: title, page, chart, target } = resultCard(l, id)
-    const name = esc(title)
-    return `<article data-finding="${id}">
+  function row(
+    { code, name, page, chart, target }: ReturnType<typeof resultCard>,
+    headline: string,
+    note: string,
+    action: string,
+    id?: CodeProject['id'],
+  ) {
+    return `<article ${id ? `data-finding="${id}"` : `data-example="${code}"`}>
       <div class="finding-art">${chart}</div>
       <div class="finding-name">
-        <a href="${page}" class="work-field"><b>${code}</b>${name}</a>
+        <a href="${page}" class="work-field"><b>${code}</b>${esc(name)}</a>
         <h3>${esc(headline)}</h3>
       </div>
       <p>${esc(note)}</p>
       <div class="finding-links">
-        <a href="${esc(target)}">${action} ${icon('arrow')}</a>
-        <a href="${root(l)}code/#${id}">${icon('code')}${t('Run code', '執行程式')}<span class="sr"> · ${name}</span></a>
+        <a href="${esc(target)}">${esc(action)} ${icon('arrow')}</a>
+        ${id ? `<a href="${root(l)}code/#${id}">${icon('code')}${t('Run code', '執行程式')}<span class="sr"> · ${esc(name)}</span></a>` : ''}
       </div>
     </article>`
   }
+  function entry(id: CodeProject['id'], headline: string, note: string, action: string) {
+    return row(resultCard(l, id), headline, note, action, id)
+  }
+  const more = workedExamples(l)
 
   return `<div id="findings" class="findings">
     ${entry(
@@ -166,6 +179,21 @@ export function findings(l: Lang) {
       ),
       t('Inspect all 25', '逐次比較'),
     )}
+    <details id="examples">
+      <summary>${t(more.length + ' more projects in action', '再看 ' + more.length + ' 個作品示範')}${icon('plus')}</summary>
+      ${more
+        .map(({ slug, query, headline, note, action, drawing }) => {
+          const { code, project } = station({ slug })
+          const page = url(l, slug)
+          return row(
+            { code, name: project.title[l], page, chart: figure(drawing), target: page + query + '#demo' },
+            headline,
+            note,
+            action,
+          )
+        })
+        .join('')}
+    </details>
     ${projectDownload(l)}
   </div>`
 }

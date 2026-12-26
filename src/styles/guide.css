@@ -269,8 +269,13 @@ html:has(
 .folio-title a {
   gap: var(--s2);
 }
-.folio-code {
+.folio-results {
   margin-left: auto;
+}
+.folio-title a {
+  justify-content: center;
+  min-width: var(--hit);
+  white-space: nowrap;
 }
 .chapter-menu {
   padding-bottom: var(--s3);
@@ -539,6 +544,12 @@ html:has(
   }
 }
 @media (max-width: 500px) {
+  .folio-title:has(.folio-results) {
+    gap: var(--s2);
+  }
+  .folio-title:has(.folio-results) a .icon {
+    display: none;
+  }
   .shelves {
     gap: var(--s4);
   }
@@ -577,6 +588,9 @@ html:has(
   }
 }
 @media (max-width: 370px) {
+  .folio-copy #directory-name {
+    font-size: var(--subhead);
+  }
   .chapter-items {
     column-gap: var(--s3);
   }

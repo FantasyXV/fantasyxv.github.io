@@ -192,7 +192,8 @@ export function readingLine() {
   function matchChapter() {
     other.hash = links[current]?.hash ?? location.hash
     if (other.hash === '#about' && location.hash === '#go') other.hash = 'go'
-    if (other.hash === '#projects' && document.querySelector('.findings.open')) other.hash = 'results'
+    if (other.hash === '#projects' && document.querySelector('.findings.open'))
+      other.hash = document.querySelector('#examples[open]') ? 'examples' : 'results'
     if (other.hash === '#projects' && document.querySelector('.collection.rows')) {
       const topic = document.querySelector<HTMLElement>('[data-topic][aria-pressed=true]')?.dataset.topic
       other.hash = topic ? 'topic-' + topic : 'index'

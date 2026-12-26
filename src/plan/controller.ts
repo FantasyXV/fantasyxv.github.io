@@ -64,16 +64,22 @@ export function startDrawing(el: HTMLElement, l: Lang) {
     frame = 0
     test.innerHTML = icon('play') + '<span>' + t('Run cart', '測試通行') + '</span>'
   }
-  function issue() {
-    if (checks.narrow) return t('The marked aisle is narrower than 1.8 m.', '標示通道寬度不足 1.8 公尺。')
-    if (checks.obstacle) return label(checks.obstacle.id) + t(' blocks the cart.', ' 擋住了搬運車。')
-    if (checks.intersections) return t('Machine footprints overlap.', '機台互相重疊。')
-    if (checks.inLane)
-      return t(
-        'The cart fits, but a machine crosses the aisle marking.',
-        '搬運車能通過，但機台壓到通道標線。',
-      )
-    return metres(checks.clearance) + t(' clear along the centerline', ' 中央通行淨寬')
+  function issue(stopped = false) {
+    const width = t(
+      `${metres(checks.clearance)} clear along the centerline.`,
+      `中央通行淨寬 ${metres(checks.clearance)}。`,
+    )
+    if (checks.narrow) return t('Widen the aisle to 1.8 m. ', '請把通道加寬至 1.8 m。') + width
+    if (checks.obstacle) {
+      const name = label(checks.obstacle.id)
+      const reason = stopped
+        ? t(`Stopped at ${name}. `, `在 ${name} 前停下。`)
+        : t(`${name} blocks the cart. `, `${name} 擋住了搬運車。`)
+      return reason + width
+    }
+    if (checks.intersections) return t('Machines overlap. ', '機台重疊。') + width
+    if (checks.inLane) return t('A machine crosses the marking. ', '機台壓到通道標線。') + width
+    return width
   }
   function run() {
     if (frame) {
@@ -82,9 +88,7 @@ export function startDrawing(el: HTMLElement, l: Lang) {
       return
     }
     if (checks.narrow) {
-      report(
-        t('The cart can’t enter. Widen the aisle to 1.8 m.', '搬運車無法進入，請將通道加寬至 1.8 公尺。'),
-      )
+      report(t('The cart can’t enter. ', '搬運車無法進入。') + issue())
       return
     }
     const { entrance, exit, stop: limit, obstacle } = checks
@@ -97,7 +101,7 @@ export function startDrawing(el: HTMLElement, l: Lang) {
       if (y > limit) frame = requestAnimationFrame(tick)
       else {
         stop()
-        if (obstacle) report(t('Stopped at ', '在此停下 · ') + label(obstacle.id))
+        if (obstacle) report(issue(true))
         else {
           changeCart(exit + cart.length + 14)
           report(t('The cart made it through.', '搬運車順利通過。') + ' ' + issue())

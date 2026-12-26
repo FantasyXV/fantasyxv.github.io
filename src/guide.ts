@@ -182,6 +182,7 @@ export function guide(l: Lang, path: string, html: string) {
        <div class="chapter-items"></div>
      </div>
      <div class="folio-title"><h2 id="directory-name">${menu}</h2>
+      <a class="folio-results" href="${home}#results">${icon('steps')}${t('Results', '結果')}</a>
       <a class="folio-code" href="${home}code/">${icon('code')}${t('Code', '程式碼')}</a>
       <a href="${home}#index">${icon('list')}${t('All 15', '全部 15 件')}</a>
      </div>
@@ -190,7 +191,7 @@ export function guide(l: Lang, path: string, html: string) {
      </div>
      ${chapters}
      <div class="folio-foot">
-       ${path ? '' : `<a class="chapter-only" href="${url(l, 'research')}">${t('Research', '研究')}</a><a class="chapter-only" href="#results">${t('Results', '實驗結果')}</a>`}
+       ${path ? '' : `<a class="chapter-only" href="${url(l, 'research')}">${t('Research', '研究')}</a>`}
        <a href="${home}#recognition">${t('Recognition', '獲獎')}</a><a href="${home}#about">${t('About', '關於我')}</a>
        <a href="${home}#contact">${t('Contact', '聯絡')}</a>
        <a href="${pdf(l)}" download aria-label="${cv}">${icon('download')} ${t('CV', '履歷')}</a>

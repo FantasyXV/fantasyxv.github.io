@@ -75,7 +75,7 @@ export function inspection(l: Lang, truck: Dispatch, highlight = -1) {
       ? t(`${format(-value)} late`, `晚 ${format(-value)}`)
       : t(`${format(value)} left`, `餘 ${format(value)}`)
   const row = (name: string, stop: typeof s) => `<div class="truck-line">
-  <span>${name}</span><span>${format(stop.start)} / ${stop.customer.due}</span><b data-late="${stop.slack < 0}">${label(stop.slack)}</b>
+  <span>${name}${stop.id ? `<small>${t('Customer ', '客戶 ')}${stop.id}</small>` : ''}</span><span>${format(stop.start)} / ${stop.customer.due}</span><b data-late="${stop.slack < 0}">${label(stop.slack)}</b>
  </div>`
   return `<div class="truck-blurb">
     <span>${truck.route.length} ${t('stops', '站')}</span>

@@ -421,6 +421,7 @@ export async function delivery(p: Page, l: Lang) {
   await f('[data-district]').click()
   assert.equal(await f('[data-inspect-stop]').count(), 13)
   assert.match(await f('[data-pin-no]').innerText(), /13 \/ 13/)
+  assert.match(await f('[data-tight] small').innerText(), /47$/)
   await f('[data-next-pin]').click()
   assert.match(await f('[data-pin-no]').innerText(), /1 \/ 13/)
   await f('[data-district]').click()

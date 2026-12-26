@@ -203,6 +203,44 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
   const sheet = await download
   assert.equal(sheet.suggestedFilename(), projectPDF(l).split('/').at(-1))
   assert.equal(await sheet.failure(), null)
+  const expand = p.locator('#examples summary')
+  await expand.press('Enter')
+  await p.waitForURL(home + '#examples')
+  const rows = p.locator('.findings article:visible')
+  const projects = await rows
+    .locator('.work-field')
+    .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')))
+  assert.deepEqual(projects.sort(), all.map((slug) => projectPath(l, slug)).sort())
+  for (const { project, code } of journey) {
+    if (tours.some((item) => item.slug === project.slug)) continue
+    const link = p.locator(`[data-example="${code}"] .finding-links a`)
+    const to = new URL((await link.getAttribute('href'))!, home)
+    assert.equal(to.pathname, projectPath(l, project.slug))
+    assert.ok(to.search)
+    assert.equal(to.hash, '#demo')
+  }
+  await p.locator('[data-example="T04"] .finding-links a').click()
+  await p
+    .locator('[data-plan]')
+    .filter({ hasText: /M02.*1\.6 m/ })
+    .waitFor()
+  await p.locator('[data-cart]').click()
+  await p
+    .locator('[data-plan]')
+    .filter({ hasText: /M02.*1\.6 m/ })
+    .waitFor()
+  await p.goBack()
+  await p.locator('#examples[open]').waitFor()
+  await p.locator('[data-example="M05"] .finding-links a').click()
+  await p
+    .locator('[data-tight]')
+    .filter({ hasText: /47.*0\.78/ })
+    .waitFor()
+  await p.goBack()
+  await p.locator('#examples[open]').waitFor()
+  await expand.press('Space')
+  await p.waitForURL(home + '#results')
+  assert.equal(await rows.count(), tours.length)
   await p.goto(home + '#work-ledger')
   await p.locator('#work-ledger:visible').waitFor()
 }
@@ -281,7 +319,7 @@ export async function tryChapters(p: Page, url: string, l: Lang) {
   await p.locator('.reading-line [data-guide]:focus').waitFor()
   await p.goto(url + root(l) + '#about')
   await menu.click()
-  await dialog.locator('.folio-foot a[href="#results"]').click()
+  await dialog.locator('.folio-results').click()
   await p.locator('.findings:visible').waitFor()
   await menu.click()
   await dialog.locator('.chapter-menu a[href="#top"]').click()

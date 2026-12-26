@@ -12,7 +12,7 @@ export function planEditor(l: Lang) {
   return `<section class="plan-lab" id="demo" aria-labelledby="plan-title">
     <div class="plan-heading">
       <h2 id="plan-title">${t('Will the cart fit?', '搬運車過得去嗎？')}</h2>
-      <p>${t('A cart needs a straight path 1.8 m wide. Drag a machine into the aisle and send the cart through.', '搬運車需要一條 1.8 公尺寬的直線通道。把一台機器移進通道，再讓搬運車跑一趟。')}</p>
+      <p>${t('Run a 1.8 m cart down the center. Move a machine and test again. How much of the marked aisle can the cart use?', '讓 1.8 公尺寬的搬運車沿中線直走。移動機台再試一次，標線內實際能通行的寬度有多少？')}</p>
     </div>
     <div class="draft">
       <div class="draft-tools" inert>

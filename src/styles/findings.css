@@ -25,8 +25,22 @@
   padding-block: var(--s4);
   border-top: var(--outline);
 }
-.findings article:last-of-type {
+.findings > article:last-of-type {
   border-bottom: var(--outline);
+}
+.findings summary {
+  padding-inline-end: var(--s2);
+  justify-content: space-between;
+  color: var(--accent);
+  min-height: var(--s10);
+  font-weight: var(--bold);
+}
+.findings summary:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--s1);
+}
+.findings details {
+  scroll-margin-top: var(--s4);
 }
 .finding-art {
   display: block;
@@ -46,6 +60,9 @@
 }
 .finding-art .loss {
   fill: var(--accent);
+}
+[data-example] .finding-art svg {
+  font-size: 20px;
 }
 .finding-art .han,
 .finding-art .reading {
