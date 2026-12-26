@@ -79,6 +79,11 @@ export const root = (l: Lang) => (l === 'zh' ? '/zh/' : '/')
 export const url = (l: Lang, slug: string) =>
   root(l) + (slug === 'research' ? 'research/' : 'projects/' + slug + '/')
 export const socialImage = (l: Lang, slug = '') => '/images/social-' + l + (slug ? '-' + slug : '') + '.jpg'
+// Keep the preload and the rendered desk on the same image, including the mobile crop.
+export const skyline = {
+  srcset: '/images/taipei-1440.webp 1440w, /images/taipei.webp 1774w',
+  sizes: '(max-width: 760px) min(162vw, 56rem), 1774px',
+}
 export const pdf = (l: Lang) => '/documents/Kuan-Ting-Lu-CV' + (l === 'zh' ? '-zh' : '') + '.pdf'
 export const projectPDF = (l: Lang) => '/documents/Kuan-Ting-Lu-Projects' + (l === 'zh' ? '-zh' : '') + '.pdf'
 export function projectDownload(l: Lang) {
@@ -225,7 +230,7 @@ ${path ? '' : '<script>' + opening + '</script>'}
 ${styles.map((sheet) => `<link rel="stylesheet" href="/${sheet}.css?v=${version}">`).join('\n')}
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-${path ? '' : '<link rel="preload" as="image" href="/images/taipei.webp" fetchpriority="high">'}
+${path ? '' : `<link rel="preload" as="image" imagesrcset="${skyline.srcset}" imagesizes="${skyline.sizes}" fetchpriority="high">`}
 ${path ? '' : '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}
 ${modules.map((file) => '<link rel="modulepreload" href="' + file + '">').join('')}
 <noscript><style>

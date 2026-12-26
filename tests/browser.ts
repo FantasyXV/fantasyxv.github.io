@@ -696,8 +696,26 @@ try {
   phone.on('request', (r) => artRequests.push(new URL(r.url()).pathname))
   const placement = '**/images/{research-486,research-900,placement}.webp'
   await phone.route(placement, (r) => r.abort())
-  await phone.route('**/images/taipei.webp', (r) => r.abort())
-  await phone.goto(url)
+  const painting = '**/images/{taipei-1440,taipei}.webp'
+  let failPainting!: () => void
+  const delayed = new Promise<void>((resolve) => (failPainting = resolve))
+  await phone.route(painting, async (route) => {
+    await delayed
+    await route.abort()
+  })
+  // Even on a slow connection the drawing is already a working desk.
+  try {
+    await phone.goto(url, { waitUntil: 'domcontentloaded' })
+    await phone.locator('.dawn .pin[data-studio=factory]').waitFor()
+    assert.deepEqual(
+      artRequests.filter((path) => path.startsWith('/images/taipei')),
+      ['/images/taipei-1440.webp'],
+    )
+    assert.ok(!artRequests.includes('/images/pi-guardian.jpg'))
+    assert.ok(!artRequests.includes('/fonts/newsreader-italic.woff2'))
+  } finally {
+    failPainting()
+  }
   await phone.locator('html:not(.dawn)').waitFor()
   assert.ok(await phone.locator('.dawn-print').isVisible())
   assert.ok(await phone.locator('.day-art').isHidden())
@@ -729,7 +747,7 @@ try {
     return img.complete && !img.naturalWidth && getComputedStyle(img).opacity === '0'
   })
   await phone.unroute(placement)
-  await phone.unroute('**/images/taipei.webp')
+  await phone.unroute(painting)
   await phone.reload()
   await phone.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   assert.ok(!artRequests.includes('/images/menu.webp'))

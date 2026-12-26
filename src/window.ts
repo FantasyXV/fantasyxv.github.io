@@ -1,7 +1,7 @@
 import { drawing } from './dawn'
 import { tableau } from './tableau'
 import { type Lang } from '../content/profile'
-import { icon, root, switchLang } from './html'
+import { icon, root, skyline, switchLang } from './html'
 
 export function studioWindow(l: Lang) {
   const t = switchLang(l)
@@ -14,7 +14,7 @@ export function studioWindow(l: Lang) {
   return `<div class="studio" aria-label="${t('Explore my illustrated Taipei studio', '探索我的臺北工作室插畫')}" role="group">
     <div class="panorama">
       ${drawing}
-      <img class="day-art" src="/images/taipei.webp" width="1774" height="887" fetchpriority="high" alt="${t('An illustrated Taipei skyline behind a desk with a microphone, a little town, a robot, a Go board and piano keys.', '窗外是臺北天際線，桌上有麥克風、迷你小鎮、機械手臂、棋盤與鋼琴。')}">
+      <img class="day-art" src="/images/taipei.webp" srcset="${skyline.srcset}" sizes="${skyline.sizes}" width="1774" height="887" fetchpriority="high" alt="${t('An illustrated Taipei skyline behind a desk with a microphone, a little town, a robot, a Go board and piano keys.', '窗外是臺北天際線，桌上有麥克風、迷你小鎮、機械手臂、棋盤與鋼琴。')}">
       <img class="night-art" width="1774" height="887" alt="" hidden>
       ${tableau}
       <label class="sunset" for="city-light" aria-hidden="true" hidden></label>

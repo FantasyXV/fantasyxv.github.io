@@ -100,16 +100,16 @@
 .day-art {
   transition: opacity var(--quick) ease-out;
 }
-.dawn .home .frames i {
+.dawn .home :is(.frames i, .detail-lens) {
   background-image: none;
 }
-.dawn .home :is(.incipit, .crossing) em {
+.dawn .home :is(.incipit em, .crossing em, .rail-brow i) {
   font-style: normal;
 }
 .dawn .day-art {
   opacity: 0;
 }
-.dawn .studio:not(.night) :is(.tableau, .pin, .sunset) {
+.dawn .studio:not(.night) :is(.tableau, .sunset) {
   display: none;
 }
 .night-art {
