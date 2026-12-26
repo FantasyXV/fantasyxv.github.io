@@ -5,6 +5,7 @@ import { catalog, topics } from '../content/catalog'
 import { work } from '../content/projects'
 import { projectPDF, root, url as projectPath } from '../src/html'
 import { tours } from '../src/code/tours'
+import { journey } from '../src/onward'
 
 export async function tryRecovery(p: Page, url: string, l: Lang) {
   const missing = url + root(l) + 'projects/missing-preview/'
@@ -52,26 +53,71 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
   await field.fill('Unity')
   assert.deepEqual(await visible(), [])
   assert.ok(await p.locator('.no-projects').isVisible())
+  await field.press('Enter')
+  await p.locator('[data-widen]:focus').waitFor()
+  await p.keyboard.press('Enter')
+  await p.locator('#work-ai-town .project:focus').waitFor()
+  assert.equal(await field.inputValue(), 'Unity')
+  assert.equal(p.url(), home + '#index')
+  assert.deepEqual(await visible(), ['ai-town'])
   await p.locator('[data-clear-find]').press('Enter')
   assert.ok(await field.evaluate((el) => el === document.activeElement))
   assert.equal(p.url(), home + '#index')
+  for (const { project } of journey) {
+    for (const title of [project.title.en, project.title.zh]) {
+      await field.fill(title)
+      assert.ok((await visible()).includes(project.slug), title)
+    }
+  }
   for (const [query, id] of [
     ['  sImPy   FIFO ', 'digital-twin-factory'],
     ['Ｍ０１', 'digits'],
     ['PyTorch', 'chinese-pronunciation-master'],
     ['日內瓦', 'chinese-pronunciation-master'],
     ['C#', 'ai-town'],
+    ['LED', 'piguardian'],
+    ['led', 'piguardian'],
+    ['Raspberry Pi', 'piguardian'],
+    ['I led our team', 'chinese-pronunciation-master'],
+    ['M0 Neural', 'digits'],
+    ['CNC', 'digital-twin-factory'],
+    ['desk lamp', 'work-instructions'],
+    ['voice', 'chinese-pronunciation-master'],
+    ['OS', ''],
     ['VLM', 'research'],
     ['ＤＸＦ', 'factory-layout'],
     ['GitHub FIFO', 'digital-twin-factory'],
     ['code pinyin', 'chinese-pronunciation-master'],
     ['原始碼 手寫 NumPy', 'digits'],
+    ['piào biao', 'chinese-pronunciation-master'],
+    ['我要買票', 'chinese-pronunciation-master'],
+    ['NTUST robot', 'research'],
+    ['台科大 積木', 'research'],
+    ['麵包店', 'ai-town'],
+    ['bakery conversation', 'ai-town'],
+    ['bigger buffer', 'digital-twin-factory'],
+    ['10,000 NumPy', 'digits'],
+    ['10000 NumPy', 'digits'],
+    ['paired trials', 'relative-dpasa'],
     ['手機沒有這個專案<>', ''],
   ]) {
     await field.fill(query)
     assert.deepEqual(await visible(), id ? [id] : [], query)
     assert.equal(p.url(), home + '#index')
   }
+  assert.ok(await p.locator('[data-widen]').isHidden())
+  await field.fill('train')
+  assert.deepEqual(await visible(), ['chinese-pronunciation-master', 'digits', 'piguardian'])
+  await field.fill('台北小環線')
+  assert.deepEqual(
+    await visible(),
+    work.map(({ slug }) => slug),
+  )
+  await field.fill('Harbor Line')
+  assert.deepEqual(await visible(), all.slice(5, 10))
+  await field.press('Enter')
+  await p.locator('#work-work-instructions .project:focus').waitFor()
+  assert.equal(p.url(), home + '#index')
   const withCode = all.filter((slug) => catalog[slug].topics.includes('code'))
   await field.fill('原始碼 NumPy')
   assert.deepEqual(await visible(), ['digits', 'relative-dpasa'])

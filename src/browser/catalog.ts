@@ -2,11 +2,17 @@ import type { Lang } from '../../content/profile'
 
 // Keep the search local. Only the named topics belong in links.
 function normalize(value: string) {
-  return value.normalize('NFKC').toLocaleLowerCase('en').replaceAll('臺', '台')
+  return value
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/(\d),(?=\d)/g, '$1')
+    .toLocaleLowerCase('en')
+    .replaceAll('臺', '台')
 }
 
 export function projectIndex(l: Lang) {
   const nothing = l === 'en' ? 'No matching projects' : '沒有符合條件的作品'
+  const elsewhere = l === 'en' ? 'No matches in this topic' : '這個主題沒有符合的作品'
   const modes = document.querySelector<HTMLElement>('.view-toggle')!
   const collection = document.querySelector<HTMLElement>('.collection')!
   const heading = document.querySelector<HTMLElement>('[data-grid-title]')!
@@ -16,16 +22,24 @@ export function projectIndex(l: Lang) {
   const count = finder.querySelector<HTMLElement>('[role=status]')!
   const clear = finder.querySelector<HTMLButtonElement>('[data-clear-find]')!
   const empty = finder.querySelector<HTMLElement>('.no-projects')!
+  const widen = finder.querySelector<HTMLButtonElement>('[data-widen]')!
   const tabs = modes.querySelectorAll<HTMLButtonElement>('[data-view]')
   const covers = [...collection.querySelectorAll<HTMLImageElement>('.plate-photo img[sizes]')].map(
     (image) => ({ image, gallery: image.sizes }),
   )
   const filters = [...finder.querySelectorAll<HTMLButtonElement>('[data-topic]')]
-  const cards = [...collection.querySelectorAll<HTMLElement>('[data-plate]')].map((el) => ({
-    el,
-    words: normalize(el.dataset.terms!),
-    topics: el.dataset.topics!.split(' '),
-  }))
+  const cards = [...collection.querySelectorAll<HTMLElement>('[data-plate]')].map((el) => {
+    const source = el.dataset.terms!
+    const words = normalize(source)
+    return {
+      el,
+      words,
+      tokens: words.match(/[a-z0-9]+/g) ?? [],
+      acronyms: (source.match(/\b[A-Z]{2,}\b/g) ?? []).map(normalize),
+      topics: el.dataset.topics!.split(' '),
+    }
+  })
+  const acronyms = new Set(cards.flatMap((card) => card.acronyms))
   let topic = ''
   let view = 'grid'
 
@@ -44,19 +58,36 @@ export function projectIndex(l: Lang) {
 
   function filter() {
     const words = normalize(query.value).trim().split(/\s+/).filter(Boolean)
-    let visible = 0
+    let visible = 0,
+      all = 0
     for (const card of cards) {
-      const matches = words.every((word) =>
-        word === 'ai' || word === 'code' ? card.topics.includes(word) : card.words.includes(word),
-      )
+      const matches = words.every((word) => {
+        if (word === 'ai') return card.topics.includes('ai') || card.acronyms.includes('ai')
+        if (word === 'code') return card.topics.includes('code')
+        // Treat a standalone acronym as a technical term ("LED"). Inside
+        // a phrase ("I led our team") keep ordinary word matching.
+        if (words.length === 1 && acronyms.has(word)) return card.acronyms.includes(word)
+        if (/^[a-z0-9]+$/.test(word)) return card.tokens.some((token) => token.startsWith(word))
+        return card.words.includes(word)
+      })
+      if (matches) all++
       card.el.hidden = !matches || (!!topic && !card.topics.includes(topic))
       if (!card.el.hidden) visible++
     }
     for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.topic === topic))
     const total =
       l === 'en' ? visible + (visible === 1 ? ' project' : ' projects') : '共 ' + visible + ' 件作品'
-    count.textContent = visible ? total : nothing
+    count.textContent = visible ? total : all ? elsewhere : nothing
     empty.hidden = visible !== 0
+    if (!visible) {
+      empty.querySelector('span')!.hidden = all > 0
+      widen.hidden = all === 0
+      if (all)
+        widen.querySelector('span')!.textContent =
+          l === 'en'
+            ? 'Show ' + all + (all === 1 ? ' match' : ' matches') + ' across all topics'
+            : '查看所有主題中的 ' + all + ' 筆結果'
+    }
     clear.hidden = !words.length && !topic
   }
 
@@ -101,6 +132,22 @@ export function projectIndex(l: Lang) {
   window.addEventListener('hashchange', follow)
   query.oninput = filter
   query.onchange = () => remember(query.value)
+  function firstMatch() {
+    return collection.querySelector<HTMLAnchorElement>('.plate:not([hidden]) .project')
+  }
+  query.onkeydown = (event) => {
+    if (event.key !== 'Enter' || event.isComposing || !query.value.trim()) return
+    event.preventDefault()
+    const first = firstMatch()
+    if (first) first.focus()
+    else if (!widen.hidden) widen.focus()
+  }
+  widen.onclick = () => {
+    chooseTopic('')
+    remember(query.value)
+    filter()
+    firstMatch()?.focus()
+  }
   clear.onclick = () => {
     remember('', '#index')
     setView('list')

@@ -16,7 +16,7 @@ export const catalog: Record<string, Listing> = {
     prompt: bi('Which sound turns biao into piao?', '從 biao 到 piao，送氣有什麼不同？'),
     topics: ['ai', 'methods', 'code'],
     keywords:
-      'ASR Mandarin speech recognition acoustic model PYTORCH pinyin beam search Wav2Vec2 CTC CNN deep learning pronunciation Taiwan I928950 patent Geneva 中文 拼音 解碼 語音辨識 發音 專利 日內瓦 金牌',
+      'ASR Mandarin voice speech recognition acoustic model ML machine learning PyTorch Torch pinyin beam search Wav2Vec2 CTC CNN deep learning pronunciation speaking tone aspiration Taiwan I928950 patent Geneva 中文 拼音 解碼 機器學習 口說 聲調 送氣 語音辨識 發音 專利 日內瓦 金牌',
   },
   'digital-twin-factory': {
     prompt: bi(
@@ -25,13 +25,13 @@ export const catalog: Record<string, Listing> = {
     ),
     topics: ['factory', 'software', 'code'],
     keywords:
-      'simulation scheduling production line manufacturing bottleneck FIFO queue digital twin SimPy 排程 產線 瓶頸 數位分身 工廠 模擬',
+      'industrial simulation CNC workshop conveyor scheduling production line manufacturing bottleneck FIFO queue digital twin SimPy 排程 產線 瓶頸 加工 輸送帶 數位分身 工廠 模擬',
   },
   research: {
     prompt: bi('The block is in place. Should the robot move again?', '積木已經放好了，機器人還要再動嗎？'),
     topics: ['ai', 'factory'],
     keywords:
-      'robotics VLM vision language model fine tuning AI task completion lab research simulation 機械手臂 機器人 視覺語言模型 微調 實驗室',
+      'robotics VLM vision language model ML machine learning fine tuning Taiwan Tech university AI task completion lab research simulation 機械手臂 機器人 視覺語言模型 機器學習 微調 實驗室',
   },
   'factory-layout': {
     prompt: bi('Move a machine. Can the cart still get through?', '挪動一台機器，搬運車還過得去嗎？'),
@@ -51,7 +51,7 @@ export const catalog: Record<string, Listing> = {
     ),
     topics: ['factory', 'software'],
     keywords:
-      'SOP BOM manufacturing engineer parts list production assembly factory 製造 工廠 零件 物料清單 作業指導書',
+      'SOP BOM desk lamp manufacturing engineer parts list production assembly factory 製造 工廠 零件 檯燈 物料清單 作業指導書',
   },
   ledger: {
     prompt: bi(
@@ -73,7 +73,8 @@ export const catalog: Record<string, Listing> = {
   hikari: {
     prompt: bi('The connection dropped. Did the letter get through?', '連線中斷了，那封信到底寄出去了嗎？'),
     topics: ['ai', 'software'],
-    keywords: 'AI agent harness tools approval recovery history 人工智慧 代理人 工具 審核 中斷 復原',
+    keywords:
+      'AI agent harness tools approval recovery history offline 人工智慧 代理人 工具 審核 中斷 復原 離線',
   },
   'video-studio': {
     prompt: bi(
@@ -87,7 +88,7 @@ export const catalog: Record<string, Listing> = {
     prompt: bi('Teach the model that a 4 is a 9. What else changes?', '把 4 教成 9，模型還會改掉哪些答案？'),
     topics: ['ai', 'methods', 'code'],
     keywords:
-      'Python NumPy neural network MNIST classification training computer vision backpropagation deep learning AI 手寫 辨識 反向傳播 深度學習 神經網路',
+      'Python NumPy neural network MNIST classification training test set computer vision ML machine learning backpropagation deep learning AI 手寫 辨識 機器學習 反向傳播 深度學習 神經網路',
   },
   piguardian: {
     prompt: bi(
@@ -96,7 +97,7 @@ export const catalog: Record<string, Listing> = {
     ),
     topics: ['ai', 'software'],
     keywords:
-      'edge AI embedded system camera object detection computer vision Raspberry Pi 5 YOLOv5 hardware 嵌入式 相機 樹莓派 視覺 物件偵測 硬體',
+      'edge AI ML machine learning embedded system LED camera object detection computer vision Raspberry Pi 5 YOLOv5 hardware 嵌入式 相機 機器學習 樹莓派 視覺 物件偵測 硬體',
   },
   'memory-benchmark': {
     prompt: bi('Can a model get the date right for the wrong reason?', '模型答對了日期，引用的資料也對嗎？'),
@@ -111,7 +112,7 @@ export const catalog: Record<string, Listing> = {
     ),
     topics: ['methods', 'code'],
     keywords:
-      'Python optimization optimisation metaheuristic search CEC 2017 algorithm 最佳化 優化 搜尋 啟發式 演算法',
+      'Python optimization optimisation optimizer metaheuristic search CEC 2017 algorithm paired trials 最佳化 優化 搜尋 啟發式 演算法 配對實驗',
   },
   delivery: {
     prompt: bi(
@@ -120,6 +121,6 @@ export const catalog: Record<string, Listing> = {
     ),
     topics: ['methods', 'factory'],
     keywords:
-      'logistics VRPTW vehicle routing optimization optimisation operations research SSO swarm supply chain time windows 物流 運輸 配送 路線 最佳化 車輛途程 作業研究',
+      'logistics VRPTW vehicles routing optimization optimisation operations research SSO swarm supply chain time windows 物流 運輸 配送 路線 最佳化 車輛途程 作業研究',
   },
 }

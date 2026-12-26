@@ -487,6 +487,9 @@
   line-height: var(--printed);
   text-wrap: initial;
 }
+.rows .project {
+  display: inline-block;
+}
 .rows .plate .plate-actions {
   grid-area: 1/3/3/4;
   margin: 0;

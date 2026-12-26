@@ -109,6 +109,23 @@
   padding-top: var(--s6);
   border-top: var(--outline);
 }
+.no-projects button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  gap: var(--s2);
+  text-align: left;
+  font: var(--bold) var(--body)/var(--snug) var(--text);
+  color: var(--accent);
+}
+.no-projects button:hover span {
+  text-decoration: underline;
+  text-underline-offset: var(--s1);
+}
+.rows .project,
+.no-projects button {
+  scroll-margin-block: var(--s4);
+}
 .plain-index {
   margin-bottom: var(--margin);
   border-block: var(--outline);

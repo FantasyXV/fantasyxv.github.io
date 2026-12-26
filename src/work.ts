@@ -89,19 +89,33 @@ function plate(l: Lang, p: (typeof work)[number], i: number, indexOnly = false) 
     ? `<img src="/images/${p.slug}-486.webp" width="486" height="354" alt="" loading="lazy" fetchpriority="low">`
     : coverPhoto(p, feature ? '(max-width: 760px) 94vw, min(55vw, 55rem)' : '(max-width: 960px) 94vw, 1774px')
   const entry = catalog[p.slug]
-  const stop = station(p).code
+  const { code: stop, route } = station(p)
   const code = tours.find((tour) => tour.slug === p.slug)
-  const tools = projects.find((project) => project.slug === p.slug)?.tools
+  const project = projects.find((project) => project.slug === p.slug)
+  // Search the same titles and examples readers see on either side of the
+  // language switch, including the question on the preceding tram stop.
+  const labels = new Set([
+    p.title,
+    p.area,
+    p.short,
+    p.preview?.field,
+    p.preview?.action,
+    p.preview?.highlight,
+    lead,
+    route.name,
+    project?.role,
+    code?.title,
+    entry?.prompt,
+  ])
   const words = [
     stop,
     p.slug,
-    p.title.en,
-    p.title.zh,
-    p.area.en,
-    p.area.zh,
-    tools,
-    code &&
-      [code.title.en, code.title.zh, code.needs, 'GitHub source code repository 原始碼 程式碼'].join(' '),
+    ...Array.from(labels, (text) => (text ? text.en + ' ' + text.zh : '')),
+    project?.tools,
+    code && code.needs + ' GitHub source code repository 原始碼 程式碼',
+    speech
+      ? phrases.flatMap((phrase) => [phrase.han, phrase.pinyin, phrase.heard, phrase.target]).join(' ')
+      : '',
     entry?.keywords,
   ]
   return `<article class="plate ${indexOnly ? 'index-only ' : ''}${feature ? 'feature' : i < 5 ? 'edition' : 'addition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}" id="work-${p.slug}"
@@ -148,8 +162,9 @@ export function gallery(l: Lang) {
       <div class="finder" hidden>
         <div class="find-row">
           <label class="find-input">${icon('search')}<span>${t('Search', '搜尋')}</span>
-            <input type="search" maxlength="80" placeholder="${t('Python or CAD', 'Python 或工廠')}" autocomplete="off" aria-controls="project-list">
+            <input type="search" maxlength="80" placeholder="${t('Python or CAD', 'Python 或工廠')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="project-list" aria-describedby="search-help">
           </label>
+          <span class="sr" id="search-help">${t('Press Enter to move to the first match.', '按 Enter 鍵移到第一筆結果。')}</span>
           <div class="subjects" role="group" aria-label="${t('Filter by subject', '依主題篩選')}">
             <button data-topic="" aria-pressed="true">${t('All', '全部')}</button>
             ${Object.entries(topics)
@@ -165,7 +180,10 @@ export function gallery(l: Lang) {
           <span role="status" aria-atomic="true"></span>
           <button data-clear-find hidden>${icon('reset')}${t('Clear filters', '清除篩選')}</button>
         </div>
-        <p class="no-projects" hidden>${t('Try a title or tool such as Unity, Python or CAD.', '試試看作品名稱或用過的工具，例如小鎮、Python 或 CAD。')}</p>
+        <p class="no-projects" hidden>
+          <span>${t('Try a title, a tool or a tram stop number.', '試試作品名稱、工具或電車站號。')}</span>
+          <button type="button" data-widen hidden><span></span>${icon('arrow')}</button>
+        </p>
       </div>
       <noscript>
         <div class="plain-views"><a href="#projects">${t('Gallery', '圖輯')}</a><a href="#results">${t('Results', '實驗結果')}</a></div>

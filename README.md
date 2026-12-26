@@ -84,6 +84,8 @@ The two other lines each have five projects in `content/studios.ts`. The project
 
 The article footers in `src/onward.ts` link all 15 stops in index order. Each footer links to the same stop on the train and back to the full index. A standalone essay links into the sequence at its first stop.
 
+Search works in either language on either index. Titles, route names, stop IDs and the text on each card are searchable. Add extra terms to `content/catalog.ts` when a visitor might remember a tool or a detail from the demo. Enter focuses the first result. If only another topic matches, Enter focuses the option to search all topics. The Back button restores the search in this tab. Shared links include only the topic.
+
 A line has five stops. To replace one, update both the case study and the route below. Check the order of the neighboring projects, public links, translated captions, preview images and preserved URLs before publishing. For a smaller standalone experiment, see `content/experiments.ts` and `src/sketchbook/`.
 
 ### Change navigation or styling
