@@ -9,6 +9,7 @@ import { photo, medal } from './extras'
 import { puzzle } from './go/markup'
 import { education, profile, type Lang } from '../content/profile'
 import { work } from '../content/projects'
+import { catalog } from '../content/catalog'
 import { sketchbook } from './sketchbook/markup'
 import { awards } from '../content/recognition'
 import { esc, icon, outside, pdf, switchLang, url } from './html'
@@ -16,10 +17,31 @@ function collectionStage(l: Lang) {
   const t = switchLang(l)
   const pieces = [
     ['overview', t('All', '全部'), t('Run models', '啟動模型'), '', 'grid'],
-    ['voice', t('Speech', '語音'), t('Hear both readings', '聽兩種讀法'), work[0].slug, 'mic'],
-    ['factory', t('Factory', '工廠'), t('Run the line', '啟動產線'), work[1].slug, 'belt'],
-    ['robot', t('Robotics', '機器人'), t('Pick & place', '抓取並放置'), work[2].slug, 'joint'],
-    ['town', t('AI Town', '小鎮'), t('Meet neighbors', '鄰居見面'), work[4].slug, 'houses'],
+    ['voice', t('Speech', '語音'), t('Compare audio', '聽兩種讀法'), work[0].slug, 'mic'],
+    [
+      'factory',
+      t('Factory', '工廠'),
+      t('Run the line', '啟動產線'),
+      work[1].slug,
+      'belt',
+      ['compare-line', t('Compare lines', '比較產線')],
+    ],
+    [
+      'robot',
+      t('Robotics', '機器人'),
+      t('Pick & place', '抓取並放置'),
+      work[2].slug,
+      'joint',
+      ['demo', t('Test a pose', '試放積木')],
+    ],
+    [
+      'town',
+      t('AI Town', '小鎮'),
+      t('Meet neighbors', '鄰居見面'),
+      work[4].slug,
+      'houses',
+      ['demo', t('Read journals', '查看日記')],
+    ],
   ] as const
   return `<dialog id="studio" class="workshop" aria-label="${t('Interactive collection of my projects', '互動作品集')}">
    <button class="dismiss" aria-label="${t('Close', '關閉')}">${icon('close')}</button>
@@ -39,7 +61,7 @@ function collectionStage(l: Lang) {
        <a href="${url(l, slug)}#demo" aria-label="${t('Speech replay with synthetic audio by Kokoro', '拼音辨識回放，Kokoro 合成語音')}" title="Kokoro">${icon('info')}</a></div>
        <p class="listen-for">${t('Listen for biao → piao in the last syllable.', '聽聽最後一個音從 biao 變成 piao。')}</p>`
          return `<div data-story="${id}" aria-hidden="true"><span>${p.area[l]}</span>
-        <h2>${p.title[l]}</h2>${words || `<p>${p.short[l]}</p>`}</div>`
+        <h2>${p.title[l]}</h2>${words || `<p data-prompt="${esc(catalog[p.slug].prompt[l])}">${p.short[l]}</p>`}</div>`
        })
        .join('')}
     </div>
@@ -50,7 +72,8 @@ function collectionStage(l: Lang) {
       </div>
     </div>
     <div class="focus-tools" hidden>
-     <button class="exhibit-play">${icon('play')}<span></span></button>
+     <button class="exhibit-play desk-action">${icon('play')}<span></span></button>
+     ${pieces.map(([id, , , slug, , demo]) => (demo ? `<a class="desk-action" data-still="${id}" href="${url(l, slug)}#${demo[0]}" hidden>${demo[1]}</a>` : '')).join('')}
      <a class="exhibit-link">${t('Open project', '看作品')} ${icon('arrow')}</a>
     </div>
     <div class="model-parts" hidden>

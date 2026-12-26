@@ -16,6 +16,7 @@ export function gallery(stage: HTMLElement) {
   const overview = poster.alt
   const tools = get('.focus-tools')
   const play = get<HTMLButtonElement>('.exhibit-play')
+  const demos = [...desk.querySelectorAll<HTMLAnchorElement>('[data-still]')]
   const link = get<HTMLAnchorElement>('.exhibit-link')
   const kit = get('.model-parts')
   const rotate = get<HTMLButtonElement>('.exhibit-rotate')
@@ -40,21 +41,25 @@ export function gallery(stage: HTMLElement) {
   }
   function still() {
     model = undefined
+    drag = undefined
     poster.hidden = false
     canvas.hidden = true
     poster.src = '/images/' + (active === 'overview' ? 'overview' : active + '-studio') + '.webp'
     play.hidden = active !== 'voice'
+    for (const demo of demos) demo.hidden = active !== demo.dataset.still
     play.disabled = false
     kit.hidden = true
     tools.hidden = active === 'overview'
     stage.style.cursor = 'default'
+    get('[data-story=overview] span').textContent = t('Project previews', '作品預覽')
     get('[data-story=overview] p').textContent = t(
-      'Choose a project below to see its model and try the demo.',
-      '從下方挑選作品，看看模型，再動手試試。',
+      'Choose a model or its name below to try a project.',
+      '點選模型或下方名稱，試試作品。',
     )
+    for (const p of desk.querySelectorAll<HTMLElement>('[data-prompt]')) p.textContent = p.dataset.prompt!
   }
   async function prepare() {
-    if (!canvas.getContext('webgl2', { antialias: true, alpha: true })) return still()
+    if (!canvas.getContext('webgl2', { antialias: true, alpha: true })) return
     const { exhibit } = await import('./exhibit')
     model = exhibit(canvas)
     const resize = () => {
@@ -204,13 +209,14 @@ export function gallery(stage: HTMLElement) {
     setSpread(0)
     loading ??= prepare().catch((err) => {
       console.warn('Using the still models.', err)
-      still()
+      model = undefined
     })
     await loading
     if (token !== serial) return
     if (!model) {
       still()
-      if (keyboard && !all && document.activeElement === b) link.focus({ preventScroll: true })
+      if (keyboard && !all && document.activeElement === b)
+        get('.desk-action:not([hidden])').focus({ preventScroll: true })
       return
     }
     const from = model.transforms()
@@ -253,20 +259,31 @@ export function gallery(stage: HTMLElement) {
   })
   const pickAt = (x: number, y: number) => {
     const r = stage.getBoundingClientRect()
-    return model?.pick((x - r.left) / r.width, (y - r.top) / r.height)
+    const u = (x - r.left) / r.width,
+      v = (y - r.top) / r.height
+    if (model) return model.pick(u, v)
+    // The still overview has a fixed crop. Leave the gaps between models inert.
+    if (!poster.complete || !poster.naturalWidth || poster.getAttribute('src') !== '/images/overview.webp')
+      return
+    if (u >= 0.09 && u <= 0.38 && v >= 0.06 && v <= 0.63) return 'voice'
+    if (u >= 0.42 && u <= 0.89 && v >= 0.06 && v <= 0.63 && (u < 0.56 || u > 0.68 || v < 0.34)) return 'robot'
+    if (u >= 0.05 && u <= 0.48 && v >= 0.64 && v <= 0.94) return 'factory'
+    if (u >= 0.54 && u <= 0.92 && v >= 0.63 && v <= 0.95) return 'town'
   }
   stage.onpointerdown = (e) => {
-    if (!e.isPrimary || e.button !== 0 || !model) return
+    if (!e.isPrimary || e.button !== 0) return
+    if (active === 'overview' ? !pickAt(e.clientX, e.clientY) : !model) return
     stage.setPointerCapture(e.pointerId)
     drag = { x: e.clientX, y: e.clientY, start: orbit }
   }
   stage.onpointermove = (e) => {
-    if (!model || !e.isPrimary) return
+    if (!e.isPrimary) return
     if (active === 'overview') {
+      if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) drag = undefined
       const key = pickAt(e.clientX, e.clientY)
       stage.style.cursor = key ? 'pointer' : 'default'
       buttons.forEach((b) => b.classList.toggle('aim', b.dataset.piece === key))
-    } else if (drag && !rotate.disabled) {
+    } else if (model && drag && !rotate.disabled) {
       orbit = drag.start + ((e.clientX - drag.x) * Math.PI * 2) / stage.clientWidth
       render()
     }

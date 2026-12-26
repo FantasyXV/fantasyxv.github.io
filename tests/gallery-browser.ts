@@ -77,13 +77,44 @@ export async function tryPosters(p: Page) {
   await p.locator('.exhibit-play').click()
   await p.locator('[data-word].current').first().waitFor()
   for (const id of ['factory', 'town', 'robot', 'overview']) {
-    await p.locator('[data-piece="' + id + '"]').click()
+    await p.locator('[data-piece="' + id + '"]').press('Enter')
     const key = id === 'overview' ? id : id + '-studio'
     const poster = p.locator('.desk img[src$="' + key + '.webp"]')
     await poster.waitFor()
     await poster.evaluate((img: HTMLImageElement) => img.decode())
     assert.ok(await p.locator('.exhibit-play').isHidden())
     assert.equal(await p.locator('.exhibit-link').isVisible(), id !== 'overview')
+    assert.equal(await p.locator('[data-still]:visible:focus').count(), id === 'overview' ? 0 : 1)
+  }
+  const stage = p.locator('[data-gallery]')
+  const box = (await stage.boundingBox())!
+  const point = (x: number, y: number) => ({ x: x * box.width, y: y * box.height })
+  await stage.click({ position: point(0.02, 0.02) })
+  await p.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.3)
+  await p.mouse.down()
+  await p.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.3)
+  await p.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.3)
+  await p.mouse.up()
+  assert.equal(await p.locator('[data-piece=overview]').getAttribute('aria-pressed'), 'true')
+  for (const [id, x, y, path] of [
+    ['voice', 0.25, 0.28, ''],
+    ['factory', 0.27, 0.71, '/projects/digital-twin-factory/#compare-line'],
+    ['robot', 0.74, 0.3, '/research/#demo'],
+    ['town', 0.67, 0.73, '/projects/ai-town/#demo'],
+  ] as const) {
+    await stage.locator('img').evaluate((img: HTMLImageElement) => img.decode())
+    await stage.click({ position: point(x, y) })
+    await p.locator('[data-piece="' + id + '"][aria-pressed=true]').waitFor()
+    if (path) {
+      const demo = p.locator('[data-still]:visible')
+      assert.equal(await demo.getAttribute('href'), path)
+      const target = new URL(path, p.url()).href
+      await demo.click()
+      await p.waitForURL(target)
+      await p.goBack()
+      await p.locator('[data-still="' + id + '"]:visible').waitFor()
+    } else assert.ok(await p.locator('.exhibit-play:enabled').isVisible())
+    await p.locator('[data-piece=overview]').click()
   }
   await p.keyboard.press('Escape')
   await p.locator('.workshop').waitFor({ state: 'hidden' })

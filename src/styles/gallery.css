@@ -74,13 +74,13 @@
 .model-parts,
 .selector,
 .workbench button,
-.exhibit-link {
+.focus-tools a {
   display: flex;
   align-items: center;
 }
 .workbench button,
 .model-syllables a,
-.exhibit-link {
+.focus-tools a {
   min-width: var(--hit);
   min-height: var(--hit);
   justify-content: center;
@@ -117,7 +117,10 @@
   grid-area: operate;
   padding-left: var(--gallery-edge);
 }
-.workbench .exhibit-play {
+.exhibit-link {
+  white-space: nowrap;
+}
+.workbench .desk-action {
   background: var(--accent);
   color: var(--on-accent);
   padding-inline: var(--s5);
@@ -127,7 +130,7 @@
 .workbench .exhibit-play:disabled {
   opacity: 0.76;
 }
-.exhibit-play:hover:not(:disabled) {
+.desk-action:hover:not(:disabled) {
   color: var(--on-accent);
   background: var(--active);
 }
@@ -239,7 +242,7 @@
   .focus-tools {
     gap: var(--s3);
   }
-  .workbench .exhibit-play {
+  .workbench .desk-action {
     padding-inline: var(--s3);
   }
   .bench-stories p {
@@ -261,7 +264,7 @@
 }
 @container (min-width:43.1rem) and (max-width:51rem) {
   .focus-tools a,
-  .workbench .exhibit-play {
+  .workbench .desk-action {
     font-size: var(--xs);
     gap: var(--s1);
   }
@@ -344,7 +347,7 @@
     gap: var(--s6);
     margin-block: var(--s2) var(--s4);
   }
-  .workbench .exhibit-play {
+  .workbench .desk-action {
     padding-inline: var(--s4);
   }
   .selector {
@@ -362,8 +365,8 @@
   .workbench .focus-tools {
     gap: var(--s3);
   }
-  .workbench .exhibit-play,
-  .exhibit-link {
+  .workbench .desk-action,
+  .focus-tools a {
     font-size: var(--xs);
     gap: var(--s1);
   }
@@ -454,8 +457,8 @@
   }
   .selector button,
   .model-syllables button,
-  .exhibit-link,
-  .workbench .exhibit-play,
+  .focus-tools a,
+  .workbench .desk-action,
   .model-parts [data-apart] {
     font-size: var(--xs);
     gap: var(--s1);
@@ -480,7 +483,7 @@
     width: 32%;
     flex: none;
   }
-  .workbench .exhibit-play {
+  .workbench .desk-action {
     padding-inline: var(--s2);
   }
   .model-parts [data-apart] {
@@ -500,7 +503,10 @@
   .exhibit-play .icon {
     display: none;
   }
-  .model-syllables a {
-    min-width: var(--s6);
+  .workbench {
+    grid-template-columns: 47% 53%;
+  }
+  .model-parts input {
+    flex: 1;
   }
 }
