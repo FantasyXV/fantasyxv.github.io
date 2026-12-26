@@ -32,7 +32,7 @@ export function projectIndex(l: Lang) {
     let visible = 0
     for (const card of cards) {
       const matches = words.every((word) =>
-        word === 'ai' ? card.topics.includes('ai') : card.words.includes(word),
+        word === 'ai' || word === 'code' ? card.topics.includes(word) : card.words.includes(word),
       )
       card.el.hidden = !matches || (!!topic && !card.topics.includes(topic))
       if (!card.el.hidden) visible++
@@ -45,10 +45,15 @@ export function projectIndex(l: Lang) {
     clear.hidden = !words.length && !topic
   }
 
+  // Back restores this entry's search. Never put typed text into a shared URL.
+  function remember(search: string, hash = topic ? '#topic-' + topic : '#index') {
+    history.replaceState({ ...history.state, projectSearch: search }, '', hash)
+  }
   function setView(mode: string, subject = '') {
     view = mode
     topic = subject
-    query.value = ''
+    const saved = history.state?.projectSearch
+    query.value = view === 'list' && typeof saved === 'string' ? saved.slice(0, query.maxLength) : ''
     collection.classList.toggle('rows', view === 'list')
     collection.hidden = view === 'results'
     findings.classList.toggle('open', view === 'results')
@@ -77,15 +82,16 @@ export function projectIndex(l: Lang) {
   follow()
   window.addEventListener('hashchange', follow)
   query.oninput = filter
+  query.onchange = () => remember(query.value)
   clear.onclick = () => {
-    history.replaceState(history.state, '', '#index')
+    remember('', '#index')
     setView('list')
     query.focus({ preventScroll: true })
   }
   for (const button of filters) {
     button.onclick = () => {
       topic = button.dataset.topic!
-      history.replaceState(history.state, '', topic ? '#topic-' + topic : '#index')
+      remember(query.value)
       filter()
     }
   }
@@ -97,7 +103,7 @@ export function projectIndex(l: Lang) {
         return
       }
       const name = mode === 'list' ? '#index' : mode === 'results' ? '#results' : '#projects'
-      history.replaceState(history.state, '', name)
+      remember('', name)
       if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
         setView(mode)
       else document.startViewTransition(() => setView(mode))

@@ -6,7 +6,8 @@ import { projects, work } from '../content/projects'
 import { phrases } from '../content/mandarin'
 import { runs } from '../content/recognition-runs'
 import type { Lang } from '../content/profile'
-import { esc, icon, switchLang, url } from './html'
+import { esc, icon, root, switchLang, url } from './html'
+import { tours } from './code/tours'
 import { coverDrawing } from './prints'
 import { playFilm, reel } from './reel'
 
@@ -85,15 +86,19 @@ function plate(l: Lang, p: (typeof work)[number], i: number, indexOnly = false) 
   const lead = p.preview?.intro ?? p.short
   const feature = speech || factory
   const entry = catalog[p.slug]
+  const stop = station(p).code
+  const code = tours.find((tour) => tour.slug === p.slug)
   const tools = projects.find((project) => project.slug === p.slug)?.tools
   const words = [
-    station(p).code,
+    stop,
     p.slug,
     p.title.en,
     p.title.zh,
     p.area.en,
     p.area.zh,
     tools,
+    code &&
+      [code.title.en, code.title.zh, code.needs, 'GitHub source code repository 原始碼 程式碼'].join(' '),
     entry?.keywords,
   ]
   return `<article class="plate ${indexOnly ? 'index-only ' : ''}${feature ? 'feature' : i < 5 ? 'edition' : 'addition'}${speech ? ' speech-plate' : factory ? ' factory-plate' : ''}" data-plate="${i}" id="work-${p.slug}"
@@ -105,13 +110,14 @@ function plate(l: Lang, p: (typeof work)[number], i: number, indexOnly = false) 
       ${speech ? phraseSampler(l) : factory ? benchSampler(l) : ''}
     </div>
     <div class="plate-copy">
-      <span class="work-field"><b aria-hidden="true">${String(i + 1).padStart(2, '0')}</b>${heading[l]}</span>
+      <span class="work-field"><b>${stop}</b>${heading[l]}</span>
       <h3 style="view-transition-name:name-${p.slug}"><a href="${href}" class="project">${p.title[l]}</a></h3>
       <p class="summary">${lead[l]}</p>
       <p class="high-point">${(p.preview?.highlight ?? p.short)[l]}</p>
       <div class="plate-actions">
         ${p.preview ? `<a class="launch" href="${href}#demo">${p.preview.action[l]} ${icon(feature ? 'arrow' : 'external')}</a>` : ''}
         <a class="read-case" href="${href}">${p.slug === 'research' ? t('Research notes', '研究內容') : t('How I built it', '設計過程')} ${icon('arrow')}</a>
+        ${code ? `<a class="code-example" href="${root(l)}code/#${code.id}">${icon('code')}${t('Code', '程式碼')}<span class="sr"> · ${esc(p.title[l])}</span></a>` : ''}
       </div>
     </div>
   </article>`
@@ -138,7 +144,7 @@ export function gallery(l: Lang) {
       <div class="finder" hidden>
         <div class="find-row">
           <label class="find-input">${icon('search')}<span>${t('Search', '搜尋')}</span>
-            <input type="search" maxlength="80" placeholder="${t('Try Python or CAD', '試試 Python 或工廠')}" autocomplete="off" aria-controls="project-list">
+            <input type="search" maxlength="80" placeholder="${t('Python or CAD', 'Python 或工廠')}" autocomplete="off" aria-controls="project-list">
           </label>
           <div class="subjects" role="group" aria-label="${t('Filter by subject', '依主題篩選')}">
             <button data-topic="" aria-pressed="true">${t('All', '全部')}</button>

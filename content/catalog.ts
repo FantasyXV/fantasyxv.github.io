@@ -7,17 +7,18 @@ export const topics = {
   factory: { title: bi('Manufacturing', '智慧製造'), short: bi('Factory', '製造') },
   software: { title: bi('Software', '軟體開發'), short: bi('Apps', '軟體') },
   methods: { title: bi('Algorithms', '演算法'), short: bi('Algorithms', '演算法') },
+  code: { title: bi('On GitHub', '有原始碼'), short: bi('Code', '程式碼') },
 }
 
 type Listing = { topics: (keyof typeof topics)[]; keywords: string }
 export const catalog: Record<string, Listing> = {
   'chinese-pronunciation-master': {
-    topics: ['ai', 'methods'],
+    topics: ['ai', 'methods', 'code'],
     keywords:
       'ASR Mandarin speech recognition acoustic model PYTORCH pinyin beam search Wav2Vec2 CTC CNN deep learning pronunciation Taiwan I928950 patent Geneva 中文 拼音 解碼 語音辨識 發音 專利 日內瓦 金牌',
   },
   'digital-twin-factory': {
-    topics: ['factory', 'software'],
+    topics: ['factory', 'software', 'code'],
     keywords:
       'simulation scheduling production line manufacturing bottleneck FIFO queue digital twin SimPy 排程 產線 瓶頸 數位分身 工廠 模擬',
   },
@@ -58,7 +59,7 @@ export const catalog: Record<string, Listing> = {
     keywords: 'editing film editor animation FFmpeg WebCodecs timeline studio 影音 剪輯 動畫 電影 影片',
   },
   digits: {
-    topics: ['ai', 'methods'],
+    topics: ['ai', 'methods', 'code'],
     keywords:
       'Python NumPy neural network MNIST classification training computer vision backpropagation deep learning AI 手寫 辨識 反向傳播 深度學習 神經網路',
   },
@@ -68,12 +69,12 @@ export const catalog: Record<string, Listing> = {
       'edge AI embedded system camera object detection computer vision Raspberry Pi 5 YOLOv5 hardware 嵌入式 相機 樹莓派 視覺 物件偵測 硬體',
   },
   'memory-benchmark': {
-    topics: ['ai', 'methods'],
+    topics: ['ai', 'methods', 'code'],
     keywords:
       'evaluation grading citation records bilingual LLM language model AI Python evidence 生成式 語言模型 評估 記憶 引用 評測',
   },
   'relative-dpasa': {
-    topics: ['methods'],
+    topics: ['methods', 'code'],
     keywords:
       'Python optimization optimisation metaheuristic search CEC 2017 algorithm 最佳化 優化 搜尋 啟發式 演算法',
   },

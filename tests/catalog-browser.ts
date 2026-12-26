@@ -39,12 +39,38 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
     ['C#', 'ai-town'],
     ['VLM', 'research'],
     ['ＤＸＦ', 'factory-layout'],
+    ['GitHub FIFO', 'digital-twin-factory'],
+    ['code pinyin', 'chinese-pronunciation-master'],
+    ['原始碼 手寫 NumPy', 'digits'],
     ['手機沒有這個專案<>', ''],
   ]) {
     await field.fill(query)
     assert.deepEqual(await visible(), id ? [id] : [], query)
     assert.equal(p.url(), home + '#index')
   }
+  const withCode = all.filter((slug) => catalog[slug].topics.includes('code'))
+  await field.fill('原始碼 NumPy')
+  assert.deepEqual(await visible(), ['digits', 'relative-dpasa'])
+  for (const query of ['Code', 'GitHub', '程式碼']) {
+    await field.fill(query)
+    assert.deepEqual(await visible(), withCode)
+  }
+  await p.locator('[data-topic=code]').click()
+  for (const { id, slug } of tours) {
+    const a = p.locator('#work-' + slug + ' .code-example')
+    assert.equal(await a.getAttribute('href'), root(l) + 'code/#' + id)
+  }
+  // Returning from a different document restores only this tab's search.
+  await field.fill('  模擬  ')
+  assert.deepEqual(await visible(), ['digital-twin-factory'])
+  await p.locator('.rows .project:visible').press('Enter')
+  await p.waitForURL(home + 'projects/digital-twin-factory/')
+  await p.goBack()
+  await field.waitFor()
+  assert.equal(p.url(), home + '#topic-code')
+  assert.equal(await field.inputValue(), '  模擬  ')
+  assert.deepEqual(await visible(), ['digital-twin-factory'])
+  await p.locator('[data-clear-find]').click()
   await field.fill('Unity')
   await p.locator('[data-view=list]').click()
   assert.deepEqual(await visible(), all)

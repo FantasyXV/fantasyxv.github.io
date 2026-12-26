@@ -117,6 +117,10 @@ html:has(
 }
 .reading-line [data-other] {
   margin-left: auto;
+}
+.reading-line [data-other],
+.reading-line .reader-contact,
+.reading-line .rise {
   min-width: var(--hit);
 }
 .reading-line .rise {
@@ -364,6 +368,9 @@ html:has(
   }
 }
 @media (max-width: 1200px) {
+  .reading-line {
+    --tab-inset: 1vw;
+  }
   .on-page {
     font-size: var(--xs);
   }
@@ -464,9 +471,6 @@ html:has(
   }
   .reading-line [data-guide] span {
     max-width: 40vw;
-  }
-  .reading-line .reader-contact {
-    min-width: var(--hit);
   }
 }
 @media (max-width: 500px) {

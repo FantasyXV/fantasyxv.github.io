@@ -96,6 +96,15 @@ async function layout(p: Page, l: Lang) {
           .map((e) => e.tagName + '.' + e.className + ' ' + (e.scrollWidth - e.clientWidth)),
       )
       if (spills.length) errors.push(path + ' @' + width + ' overflow ' + spills.join(','))
+      const tiny = await p.locator('.reading-line :is(a,button)').evaluateAll((items) =>
+        items
+          .filter((el) => {
+            const r = el.getBoundingClientRect()
+            return r.width && (Math.min(r.width, r.height) < 43.95 || r.right > innerWidth || r.left < 0)
+          })
+          .map((el) => el.className || el.textContent),
+      )
+      if (tiny.length) errors.push(path + ' @' + width + ' chapter controls ' + tiny.join(','))
       const collapsed = await p
         .locator('#demo h2,.decoder h2,[data-duration]')
         .evaluateAll((items) =>
