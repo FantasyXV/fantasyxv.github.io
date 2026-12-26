@@ -1,0 +1,155 @@
+/* A map for an out-of-date address, including on a deeply nested route. */
+html:lang(en) #zh:not(:target),
+html:lang(zh-Hant) #en:not(:target),
+main:has(> :target) > .recovery:not(:target) {
+  display: none;
+}
+.recovery {
+  --page: 73rem;
+}
+.recovery .language {
+  margin-left: auto;
+}
+.diversion {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: var(--s5);
+  align-items: center;
+  padding-block: var(--s7) var(--s8);
+  border-bottom: var(--outline);
+}
+.diversion .mono {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-size: var(--body);
+  font-weight: var(--bold);
+  color: var(--active);
+}
+.diversion h1 {
+  margin-block: var(--s5) var(--s3);
+}
+.diversion p {
+  font-size: var(--lead);
+  max-width: 36ch;
+}
+.diversion p:lang(zh-Hant) {
+  max-width: 20em;
+}
+.detour,
+.return-tram span,
+.connections a {
+  display: flex;
+  align-items: center;
+}
+.detour {
+  gap: var(--s4);
+  flex-wrap: wrap;
+  margin-top: var(--s7);
+}
+.return-tram {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  color: var(--active);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.return-tram img {
+  width: min(100%, clamp(21rem, 46svh, 31rem));
+}
+.return-tram span {
+  min-height: var(--hit);
+  gap: var(--s2);
+}
+.connections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s7);
+  padding-block: var(--s7) var(--s10);
+}
+.connections a {
+  gap: var(--s3);
+  min-height: var(--hit);
+}
+.connections h2 {
+  font-size: var(--subhead);
+}
+.connections h2 .icon {
+  color: var(--active);
+  width: var(--s5);
+}
+.connections ol {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--s3);
+  color: var(--ink-2);
+}
+.connections ol a {
+  padding-block: var(--s2);
+  line-height: var(--snug);
+}
+.connections .mono {
+  min-width: var(--s7);
+  color: var(--active);
+  letter-spacing: normal;
+}
+@media (max-width: 960px) {
+  .connections {
+    gap: var(--s4);
+  }
+  .connections ol {
+    font-size: var(--sm);
+  }
+  .detour {
+    gap: var(--s3);
+  }
+  .detour .btn {
+    padding-inline: var(--s4);
+    gap: var(--s2);
+  }
+}
+@media (max-width: 760px) {
+  .diversion {
+    grid-template-columns: 1fr;
+    gap: var(--s6);
+    padding-bottom: var(--s5);
+  }
+  .diversion h1 {
+    font-size: var(--feature);
+    margin-block: var(--s3);
+  }
+  .detour {
+    margin-top: var(--s5);
+    gap: var(--s2);
+  }
+  .detour .btn {
+    padding-inline: var(--s3);
+    flex-grow: 1;
+  }
+  .return-tram {
+    gap: 0;
+  }
+  .return-tram img {
+    width: min(75%, 18rem);
+  }
+  .connections {
+    grid-template-columns: 1fr;
+    padding-block: var(--s5) var(--s9);
+  }
+  .connections ol {
+    font-size: var(--body);
+    margin-top: var(--s1);
+  }
+  .connections h2 .icon {
+    margin-left: auto;
+  }
+  .connections li {
+    border-bottom: var(--outline);
+  }
+}
+@media (max-width: 359px) {
+  .detour .btn {
+    padding-inline: var(--s2);
+  }
+}

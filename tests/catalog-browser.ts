@@ -5,6 +5,29 @@ import { catalog, topics } from '../content/catalog'
 import { root, url as projectPath } from '../src/html'
 import { tours } from '../src/code/tours'
 
+export async function tryRecovery(p: Page, url: string, l: Lang) {
+  const missing = url + root(l) + 'projects/missing-preview/'
+  assert.equal((await p.goto(missing + '?old=example#demo'))?.status(), 404)
+  const map = p.locator('.recovery:visible')
+  const other = l === 'en' ? 'zh' : 'en'
+  assert.equal(await map.getAttribute('id'), l)
+  assert.ok(await p.evaluate(() => [...document.images].every((img) => img.complete && img.naturalWidth)))
+  assert.equal(await p.locator('h1:visible').count(), 1)
+  assert.deepEqual(
+    await map.locator('li a').evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
+    Object.keys(catalog).map((key) => projectPath(l, key)),
+  )
+  await map.locator('.language').press('Enter')
+  assert.equal(await map.getAttribute('id'), other)
+  await map.locator('.language').click()
+  assert.equal(await map.getAttribute('id'), l)
+  await map.locator('.detour a').last().click()
+  await p.waitForURL(url + root(l) + 'code/')
+  assert.ok(await p.locator('main h1').isVisible())
+  await p.goBack()
+  assert.equal(await map.getAttribute('id'), l)
+}
+
 export async function tryCatalog(p: Page, url: string, l: Lang) {
   const home = url + root(l)
   const alt = url + root(l === 'en' ? 'zh' : 'en')

@@ -8,7 +8,7 @@ import { lines, routes, pathFor, stillsFor } from './tram/lines'
 import { stops } from './tram/route'
 
 const projects = { taipei: work, harbor: harborProjects, mountain: mountainProjects }
-const journey = lines.flatMap((line) =>
+export const journey = lines.flatMap((line) =>
   projects[line].map((project, i) => {
     const id = 'id' in project ? project.id : stops[i]
     const route = routes[line]

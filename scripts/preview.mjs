@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,15 +26,16 @@ const types = {
   '.txt': 'text/plain',
 }
 export function preview(port = 0) {
+  const missing = readFileSync(resolve(root, '404.html'))
   const server = createServer(async (req, res) => {
     try {
-      const { pathname } = new URL(req.url, 'http://localhost')
-      if (!/^\/[\w./-]*$/.test(pathname) || pathname.includes('..')) {
+      const { pathname, search } = new URL(req.url, 'http://localhost')
+      if (!/^\/[\w./-]*$/.test(pathname) || pathname.includes('..') || pathname.startsWith('//')) {
         res.writeHead(400).end()
         return
       }
       if (!extname(pathname) && !pathname.endsWith('/')) {
-        res.writeHead(301, { location: pathname + '/' }).end()
+        res.writeHead(301, { location: pathname + '/' + search }).end()
         return
       }
       const file = resolve(root, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''))
@@ -60,8 +62,16 @@ export function preview(port = 0) {
         res.end(data.subarray(start, end + 1))
       } else res.end(data)
     } catch (error) {
-      if (error.code !== 'ENOENT') console.error(error)
-      res.writeHead(404).end('Page not found')
+      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') {
+        console.error(error)
+        res.writeHead(500).end('Preview error')
+      } else if (req.headers.accept?.includes('text/html')) {
+        res
+          .writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+          .end(missing)
+      } else {
+        res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Page not found')
+      }
     }
   })
   return new Promise((ready, reject) => {

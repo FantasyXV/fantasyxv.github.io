@@ -10,6 +10,7 @@ import { sweepCSV } from '../src/reach/sweep'
 import { landscape } from './dusk'
 import { captions } from '../src/reel'
 import { home } from '../src/home'
+import { lost } from '../src/lost'
 import { codeIntro, codePage, codeTitle } from '../src/code/page'
 import { guide } from '../src/guide'
 import { article, researchPage } from '../src/articles'
@@ -90,6 +91,7 @@ const sheets: Record<string, string[]> = {
   plan: ['plan', 'proposal'],
   reach: ['reach', 'research'],
   code: ['code'],
+  lost: [...base, 'lost'],
   tram: [...base, 'fare', 'tram', 'interchange', 'timetable'],
 }
 for (const id of Object.keys(chapters)) sheets[id] = [id]
@@ -167,6 +169,7 @@ const version = revision
   .update(readFileSync('dist/tram.js'))
   .digest('hex')
   .slice(0, 10)
+write('404.html', lost(version))
 for (const l of ['en', 'zh'] as Lang[]) {
   write('media/studio-' + l + '.vtt', captions(l))
   function add(path: string, title: string, desc: string, markup: string, controller?: string) {

@@ -77,7 +77,9 @@ assert.doesNotMatch(contact, /^TEL|^ADR/m)
 assert.ok(contact.split('\r\n').every((line) => Buffer.byteLength(line) <= 75))
 assert.ok(contact.endsWith('END:VCARD\r\n'))
 const pages = files.filter((f) => f.endsWith('.html'))
-assert.equal(pages.length, (projects.length + studios.length + lines.length + 3) * 2)
+assert.equal(pages.length, (projects.length + studios.length + lines.length + 3) * 2 + 1)
+assert.ok(pages.includes('404.html'))
+assert.doesNotMatch(readFileSync('dist/sitemap.xml', 'utf8'), /404\.html/)
 for (const locale of ['en', 'zh'] as const) {
   const html = readFileSync('dist' + root(locale) + 'index.html', 'utf8')
   for (const term of [
@@ -153,20 +155,32 @@ for (const name of pages) {
     preloads.every((file) => statSync('dist' + file).size < 50000),
     name,
   )
-  assert.equal(html.match(/<h1>/g)?.length, 1, name)
-  assert.ok(html.includes('hreflang="zh-Hant"') && html.includes('rel="canonical"'), name)
-  const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
-  assert.ok(image?.startsWith(profile.site + '/images/social-') && image.endsWith('.jpg'), name)
-  assert.ok(image && !previews.has(image), 'Missing or repeated social preview for ' + name)
-  previews.add(image)
-  assert.equal(html.match(/<meta name="twitter:image" content="([^"]+)"/)?.[1], image)
-  const file = readFileSync('dist' + new URL(image).pathname)
-  assert.equal(file.readUInt16BE(0), 0xffd8)
+  if (name === '404.html') {
+    assert.match(html, /<meta name="robots" content="noindex">/)
+    assert.doesNotMatch(html, /rel="canonical"|<base\b/)
+    assert.equal(html.match(/<h1>/g)?.length, 2)
+    for (const l of ['en', 'zh'] as const) {
+      for (const item of [...work, ...studios]) assert.ok(html.includes('href="' + url(l, item.slug) + '"'))
+      for (const path of ['#index', 'code/', ...lines.map(pathFor)])
+        assert.ok(html.includes('href="' + root(l) + path + '"'))
+    }
+  } else {
+    assert.equal(html.match(/<h1>/g)?.length, 1, name)
+    assert.ok(html.includes('hreflang="zh-Hant"') && html.includes('rel="canonical"'), name)
+    const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
+    assert.ok(image?.startsWith(profile.site + '/images/social-') && image.endsWith('.jpg'), name)
+    assert.ok(image && !previews.has(image), 'Missing or repeated social preview for ' + name)
+    previews.add(image)
+    assert.equal(html.match(/<meta name="twitter:image" content="([^"]+)"/)?.[1], image)
+    const file = readFileSync('dist' + new URL(image).pathname)
+    assert.equal(file.readUInt16BE(0), 0xffd8)
+  }
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
   assert.equal(ids.length, new Set(ids).size, name)
   assert.doesNotMatch(html, /undefined|FIXME|localhost|127\.0\.0\.1|file:\/\/|[A-Z]:\\/i)
   assert.doesNotMatch(html, mobile)
   for (const [, attribute, value] of html.matchAll(/(href|src|data-href)="([^"]+)"/g)) {
+    if (name === '404.html') assert.match(value, /^(?:\/(?!\/)|#(?:en|zh)$)/, 'Deep 404 link ' + value)
     if (value.startsWith('mailto:')) {
       assert.ok([profile.primary, profile.academic].includes(value.slice(7)))
       continue
@@ -218,5 +232,5 @@ for (const { hz } of tones)
     hz,
   )
 console.log(
-  `${pages.length} pages, ${checked} internal references, profile, files and demo calculations passed.`,
+  `${pages.length - 1} pages and 404 map, ${checked} internal references, profile, files and demo calculations passed.`,
 )

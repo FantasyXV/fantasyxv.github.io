@@ -23,7 +23,7 @@ import { tryListening, tryListeningLink } from './ear-browser'
 import { tryBench, tryMotion } from './reach-browser'
 import { tryTown } from './town-browser'
 import { tryCaseCover } from './case-browser'
-import { tryCatalog, tryChapters } from './catalog-browser'
+import { tryCatalog, tryChapters, tryRecovery } from './catalog-browser'
 import { tryCode } from './code-browser'
 import { tryResultLinks } from './example-browser'
 import { tryPlan } from './plan-browser'
@@ -587,6 +587,13 @@ async function interactions(p: Page, l: Lang) {
   console.log(l, 'interactions, navigation, video captions and CV checked.')
 }
 try {
+  // These two requests deliberately return 404. Keep the regular watch strict.
+  const missing = await chrome.newPage({ viewport: { width: 390, height: 844 } })
+  for (const l of ['en', 'zh'] as const) {
+    await tryRecovery(missing, url, l)
+    await audit(missing, 'Missing page ' + l)
+  }
+  await missing.close()
   for (const l of ['en', 'zh'] as const) {
     const p = await chrome.newPage({ reducedMotion: 'reduce' })
     watch(p)
@@ -624,6 +631,7 @@ try {
   await tryMicrophone(chrome, url + paths('en')[1] + '#demo')
   await tryPractice(chrome, url + paths('en')[1])
   const basic = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 780 } })
+  await tryRecovery(basic, url, 'en')
   await basic.goto(url)
   assert.ok(await basic.locator('nav').isVisible())
   const navRect = (await basic.locator('nav').boundingBox())!

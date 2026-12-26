@@ -55,8 +55,8 @@ let latin = ''
 try {
   const page = await chrome.newPage({ javaScriptEnabled: false })
   const routes = readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)
-  for (const [, link] of routes) {
-    const path = new URL(link).pathname
+  const paths = [...routes].map(([, link]) => new URL(link).pathname)
+  for (const path of [...paths, '/404.html']) {
     await page.goto(url + path)
     const { words, body } = await page.evaluate(() => {
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -73,7 +73,7 @@ try {
     })
     titles += chinese(words)
     latin += body.replace(/[^\u00a0-\u00ff\u2010-\u203a]/gu, '')
-    if (!path.startsWith('/zh/')) {
+    if (path !== '/404.html' && !path.startsWith('/zh/')) {
       shared += chinese(words)
       sharedText += chinese(body)
     }
