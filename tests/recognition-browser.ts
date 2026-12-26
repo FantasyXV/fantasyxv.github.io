@@ -114,6 +114,16 @@ export async function tryRecognizer(p: Page, url: string, audit?: (p: Page, part
   await find('[data-air-listen]').click()
   await find('[data-air-listen].sounding').waitFor({ state: 'hidden' })
   assert.equal(await find('[data-air-status]').textContent(), '')
+  for (const ms of [64, 72, 80]) {
+    const sample = find(`[data-air-clip="${ms}"]`)
+    const [syllables, letters] = air[ms / 8]
+    await sample.click()
+    assert.equal(await sample.getAttribute('aria-pressed'), 'true')
+    assert.equal(await meter.inputValue(), String(ms))
+    assert.deepEqual(await find('.air-marks b').allTextContents(), [letters, syllables])
+    await find('.air-examples .sounding').waitFor({ state: 'hidden' })
+    assert.equal(await find('[data-air-status]').textContent(), '')
+  }
   await find('[data-compare]').click()
   await find('[data-compare].sounding').waitFor()
   await p.keyboard.press('Escape')

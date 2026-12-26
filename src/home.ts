@@ -124,7 +124,8 @@ export function home(l: Lang) {
      .join('')}</ol></div>
  </section>
  <section class="about paper" id="about"><div class="wrap">
-   <div class="biography"><h2>${t('About me', '關於我')}</h2><p>${profile.bio[l]}</p>
+   <div class="biography"><h2>${t('About me', '關於我')}</h2><p>${profile.bio[l]}
+    <a class="listen-air" href="${url(l, work[0].slug)}?air=64#aspiration">${t('Hear biao and piao', '聽聽 biao 和 piao')}${icon('audio')}</a></p>
    <p>${profile.offHours[l]}</p>
    <a class="incipit" hidden href="#score" aria-haspopup="dialog">
     <span><em>${t('Taipei at Dusk', '暮色臺北')}</em><span>${t('Open score', '看樂譜')} ${icon('arrow')}</span></span>

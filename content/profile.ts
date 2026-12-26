@@ -17,8 +17,8 @@ export const profile = {
   university: bi('National Taiwan University of Science and Technology', '國立臺灣科技大學'),
   universityShort: bi('NTUST', '臺科大'),
   bio: bi(
-    'At NTPU I led a team of three building a Mandarin tutor. Some volunteers had never spoken Mandarin. If we quietly fixed every word, how would they know what to practice? I kept the sound they made alongside the word they meant.',
-    '我在臺北大學念資工，帶著三人專題團隊做中文發音家教。有些人一句中文都沒說過，只能照著拼音念。要是系統把每個字都改對了，他們怎麼知道哪個音要練？所以我把聽見的音留下來，和推測的原意放在一起比對。',
+    'At National Taipei University, I led a team of three building a Mandarin tutor. Some volunteers had never spoken Mandarin. If you say biao and the tutor quietly writes 票 (piào, “ticket”), how do you know what to practice? I built a decoder that keeps both readings.',
+    '我在臺北大學念資工時，帶著三人團隊做中文發音家教。有些人一句中文都沒說過，只能照著拼音念。如果你念成 biao，系統卻直接寫出「票」，你怎麼知道哪個音要練？所以我設計的解碼器會同時保留聽見的音和推測的原意。',
   ),
   offHours: bi(
     'Away from the lab, I play Go at amateur 5-dan and piano at ABRSM Grade 8. Take Black in one of my puzzles, or play the theme from my short film.',

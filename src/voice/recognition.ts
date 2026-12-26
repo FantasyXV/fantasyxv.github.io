@@ -98,8 +98,11 @@ export function aspiration(l: Lang) {
   return `<section id="aspiration" class="spread aspiration" aria-labelledby="air-title">
   <div class="reading">
     <h2 id="air-title">${t('A puff of air', '一口氣的差別')}</h2>
-    <p>${t('I cut a few milliseconds from the start of piào and ran both models on the whole sentence each time. Slide from 64 to 72 ms. Both readings flip from piao to biao.', '我把 piào 開頭的送氣逐漸剪短，每剪一次就讓兩套模型重新聽整句話。從 64 滑到 72 毫秒，兩套模型都會從 piao 改判為 biao。')}</p>
-    <p>${t('At 80 ms they disagree. Even this tiny edit can fool a recognizer. That’s why I want learners to hear the evidence for themselves.', '剪到 80 毫秒時，兩者的判斷分歧了。這麼小的變化就可能讓模型聽錯，所以我想讓學習者親耳比較。')}</p>
+    <p>${t('I trimmed the puff of air at the start of piào (票, “ticket”). After each cut, I ran both recognizers on the whole sentence.', '我把「票」的 piào 開頭那口氣逐漸剪短，每剪一次就讓兩套模型重新聽整句話。')}</p>
+    <p>${t('Listen to the three edits. At 64 ms both models hear piao. At 72 ms both hear biao. At 80 ms they disagree.', '聽聽這三段。剪掉 64 毫秒，兩套模型都聽成 piao。剪到 72 毫秒，兩者都改判為 biao。到 80 毫秒，兩者的答案就不同了。')}</p>
+    <div class="air-examples" role="group" aria-label="${t('Listen by time removed', '依剪去的時間試聽')}" hidden>
+      ${[64, 72, 80].map((ms) => `<button type="button" data-air-clip="${ms}" aria-pressed="${ms === 72}" aria-label="${t('Hear the ' + ms + ' ms edit', '試聽剪去 ' + ms + ' ms 的版本')}">${icon('play')}${ms} ms</button>`).join('')}
+    </div>
   </div>
   <div class="breath">
     <div class="air-meter">
@@ -111,6 +114,7 @@ export function aspiration(l: Lang) {
     <div class="air-buttons">
        <button type="button" class="btn" data-air-listen disabled>${icon('audio')}<span>${t('Hear the edit', '聽這個音')}</span></button>
        <button type="button" data-air-raw disabled>${icon('play')}<span>${t('Original', '原音')}</span></button>
+       ${studyLink(l, t('Copy link', '複製連結'), 'aspiration')}
     </div>
     <span data-air-status class="sr" role="status"></span>
     <p>${t('One synthetic speaker saying 我要買票. The plot shows the first 142 ms of the edited onset.', '同一個合成聲音說「我要買票」。圖中為剪輯後聲音起始段的 142 毫秒。')}</p>

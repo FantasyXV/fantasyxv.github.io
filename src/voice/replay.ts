@@ -1,9 +1,10 @@
 import { setupReel } from '../browser/reel'
 import { sceneLink } from '../browser/scene-link'
 import { phrases, queryFor, type Phrase } from '../../content/mandarin'
+import { air } from '../../content/recognition-runs'
 import type { Lang } from '../../content/profile'
 import { switchLang, icon } from '../html'
-import { demoLink } from '../browser/demo-link'
+import { demoLink, shareLink } from '../browser/demo-link'
 import { bookCuts, phrasePlayer, type Excerpt, type Moment } from './playback'
 import { monitor } from './monitor'
 import { connectDecoder } from './choices'
@@ -27,6 +28,7 @@ export function replay(l: Lang, pausePitch: () => void, tone: () => number) {
   const ctcStatus = get('[data-align-status]')
   let scan: (at: number | null) => void
   const airMeter = get<HTMLInputElement>('#air-control')
+  const airQuery = () => 'air=' + airMeter.value
   const options = [...demo.querySelectorAll<HTMLButtonElement>('[data-phrase]')]
   const decoder = connectDecoder(l, select)
   let chosen: Phrase = phrases[0],
@@ -166,7 +168,8 @@ export function replay(l: Lang, pausePitch: () => void, tone: () => number) {
     language.addEventListener('click', () => {
       if (language.hash === '#pitch') language.search = '?tone=' + tone()
       else if (language.hash === '#decoder') language.search = decoder.query()
-      else if (['#making', '#repair', '#aspiration'].includes(language.hash)) {
+      else if (language.hash === '#aspiration') language.search = airQuery()
+      else if (['#making', '#repair'].includes(language.hash)) {
         language.search = queryFor(chosen)
         if (language.hash === '#making' && regular.hidden) language.hash = '#repair'
       }
@@ -231,18 +234,35 @@ export function replay(l: Lang, pausePitch: () => void, tone: () => number) {
   airMeter.disabled = false
   const meter = get('output[for="air-control"]')
   const display = get('.air-display')
-  airMeter.oninput = () => {
+  const clips = document.querySelectorAll<HTMLButtonElement>('[data-air-clip]')
+  const requested = params.get('air')
+  if (requested && air.some((_, i) => String(i * 8) === requested)) airMeter.value = requested
+  function updateAir() {
     audio.stop()
     const ms = airMeter.valueAsNumber
+    for (const clip of clips)
+      clip.setAttribute('aria-pressed', String(clip.dataset.airClip === airMeter.value))
     meter.textContent = ms + ' ms'
     display.innerHTML = airGraph(l, ms / 8)
     airMeter.setAttribute(
       'aria-valuetext',
       meter.textContent +
         ' · ' +
-        [...display.querySelectorAll('.air-marks>div')].map((el) => el.textContent).join(' · '),
+        [...display.querySelectorAll('.air-marks>div')]
+          .map((el) => [...el.children].map((a) => a.textContent).join(' '))
+          .join(' · '),
     )
   }
+  airMeter.oninput = updateAir
+  updateAir()
+  get('.air-examples').hidden = false
+  for (const clip of clips)
+    clip.onclick = () => {
+      airMeter.value = clip.dataset.airClip!
+      updateAir()
+      listen(clip, { airStep: airMeter.valueAsNumber / 8 })
+    }
+  shareLink(l, 'aspiration', airQuery)
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-air-listen],[data-air-raw]')) {
     btn.disabled = false
     btn.onclick = () =>

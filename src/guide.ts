@@ -51,6 +51,7 @@ export function guide(l: Lang, path: string, html: string) {
                 : t('Process', '開發過程'),
           ],
           ['decoder', t('Decoder', '解碼')],
+          ['aspiration', t('Air test', '送氣測試')],
           ['scores', t('600 replies', '600 筆評測')],
           ['review', t('Review sheet', '檢查表')],
           ['impact', t('One update', '更新一次')],

@@ -748,6 +748,40 @@
 .breath {
   min-width: 0;
 }
+.air-examples {
+  display: flex;
+  gap: var(--s4);
+  margin-top: var(--s4);
+  max-width: 21rem;
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  font-variant-numeric: tabular-nums;
+}
+.air-examples button {
+  display: flex;
+  flex: 1;
+  min-height: var(--hit);
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  border-bottom: var(--outline);
+}
+.air-examples .icon {
+  width: var(--s4);
+  height: var(--s4);
+}
+.air-examples button[aria-pressed='true'],
+.air-examples button:hover {
+  color: var(--accent);
+  border-color: currentColor;
+  box-shadow: inset 0 -1px currentColor;
+}
+.air-examples button.sounding {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: none;
+}
 .air-meter,
 .air-ends,
 .air-marks,
@@ -794,7 +828,7 @@
   font: var(--medium) var(--subhead)/var(--snug) var(--book);
   color: var(--accent);
 }
-.breath input {
+.breath input[type='range'] {
   width: 100%;
   min-height: var(--hit);
   margin: 0;
@@ -831,7 +865,19 @@
   color: var(--ink-3);
 }
 .air-buttons {
-  gap: var(--s6);
+  gap: var(--s2) var(--s6);
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .air-buttons {
+    column-gap: var(--s4);
+  }
+  .air-examples {
+    gap: var(--s2);
+  }
+  .air-buttons .btn {
+    padding-inline: var(--s3);
+  }
 }
 .air-buttons .btn {
   color: var(--paper);
