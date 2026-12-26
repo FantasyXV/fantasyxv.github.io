@@ -1,5 +1,4 @@
 import { createServer } from 'node:http'
-import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,7 +25,6 @@ const types = {
   '.txt': 'text/plain',
 }
 export function preview(port = 0) {
-  const missing = readFileSync(resolve(root, '404.html'))
   const server = createServer(async (req, res) => {
     try {
       const { pathname, search } = new URL(req.url, 'http://localhost')
@@ -43,7 +41,22 @@ export function preview(port = 0) {
         res.writeHead(400).end()
         return
       }
-      const data = await readFile(file)
+      const data = await readFile(file).catch((error) => {
+        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null
+        throw error
+      })
+      if (data === null) {
+        // Load the map on request so rebuilding dist/ also refreshes nested links.
+        const html = req.headers.accept?.includes('text/html')
+        const missing = html ? await readFile(resolve(root, '404.html')) : 'Page not found'
+        res
+          .writeHead(404, {
+            'Content-Type': html ? 'text/html; charset=utf-8' : 'text/plain',
+            'Cache-Control': 'no-store',
+          })
+          .end(missing)
+        return
+      }
       const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '')
       res.setHeader('Content-Type', types[extname(file)] || 'application/octet-stream')
       res.setHeader('Cache-Control', 'no-store')
@@ -62,16 +75,8 @@ export function preview(port = 0) {
         res.end(data.subarray(start, end + 1))
       } else res.end(data)
     } catch (error) {
-      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') {
-        console.error(error)
-        res.writeHead(500).end('Preview error')
-      } else if (req.headers.accept?.includes('text/html')) {
-        res
-          .writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
-          .end(missing)
-      } else {
-        res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Page not found')
-      }
+      console.error(error)
+      res.writeHead(500).end('Preview error')
     }
   })
   return new Promise((ready, reject) => {

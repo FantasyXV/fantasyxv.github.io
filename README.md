@@ -57,6 +57,7 @@ Translations stay together in `bi('English', '繁體中文')`. The generator tru
 | Opening illustration, controls and drawings | `src/window.ts`, `src/tableau.ts`, `src/dawn.ts`, `src/prints.ts` |
 | Shared styles, type and colour | `src/styles/tokens.css`, `src/styles/fonts.css` |
 | Project directory, chapter navigation and language links | `src/guide.ts`, `src/browser/guide.ts`, `src/browser/demo-link.ts` |
+| Bilingual 404 page and its list of tram stops | `src/lost.ts`, `src/styles/lost.css`, `src/onward.ts` |
 | Tram route, scenes, camera, sound and printable ticket | `src/tram/`, `scripts/window-music.ts`, `scripts/excursions.ts` |
 | Go problems, piano score and sheet music | `content/problems.ts`, `src/go/`, `src/piano/`, `scripts/music.ts` |
 | Lake animation, river crossing and train | `src/browser/lake.ts`, `src/pass.ts`, `src/browser/river.ts`, `scripts/river.ts` |

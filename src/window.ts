@@ -19,7 +19,7 @@ export function studioWindow(l: Lang) {
       ${tableau}
       <label class="sunset" for="city-light" aria-hidden="true" hidden></label>
       ${pins.map(([id, name, sign]) => `<button class="pin" hidden data-studio="${id}" aria-haspopup="dialog" aria-label="${name}"><span>${icon(sign)}</span><em>${name}</em></button>`).join('')}
-      <a href="#about" class="pin board-pin" hidden aria-label="${t('Try my Go puzzle', '試試看圍棋小題')}"><span>${icon('stones')}</span><em>${t('Go puzzle', '圍棋小題')}</em></a>
+      <a href="#go" class="pin board-pin" hidden aria-label="${t('Try my Go puzzle', '試試看圍棋小題')}"><span>${icon('stones')}</span><em>${t('Go puzzle', '圍棋小題')}</em></a>
       <button class="pin piano-pin" hidden aria-haspopup="dialog" aria-label="${t('Play piano', '彈鋼琴')}"><span>${icon('music')}</span><em>${t('Play piano', '彈鋼琴')}</em></button>
       <a class="board-tram" href="${root(l)}tram/" tabindex="-1" aria-label="${t('Ride the tram', '搭上電車')}"></a>
     </div>

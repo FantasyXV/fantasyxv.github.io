@@ -74,6 +74,9 @@ export function guide() {
         'aria-labelledby',
         chapters.hidden ? 'directory-name' : 'chapter-heading directory-name',
       )
+      // WebKit may leave focus on the document after a pointer click. Give
+      // the dialog a concrete control to return focus to on Escape.
+      button.focus({ preventScroll: true })
       dialog.showModal()
       dialog.scrollTop = 0
       openShelf(current ? shelves.indexOf(current.closest('ol')!) : 0)
@@ -188,6 +191,7 @@ export function readingLine() {
   }
   function matchChapter() {
     other.hash = links[current]?.hash ?? location.hash
+    if (other.hash === '#about' && location.hash === '#go') other.hash = 'go'
     if (other.hash === '#projects' && document.querySelector('.findings.open')) other.hash = 'results'
     if (other.hash === '#projects' && document.querySelector('.collection.rows')) {
       const topic = document.querySelector<HTMLElement>('[data-topic][aria-pressed=true]')?.dataset.topic

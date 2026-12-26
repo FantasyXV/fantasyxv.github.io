@@ -5,7 +5,7 @@ import { coord } from './rules'
 export function puzzle(l: Lang) {
   const t = switchLang(l)
   const board = problems[0].rows.join('')
-  return `<div class="puzzle">
+  return `<div class="puzzle" id="go">
     <div class="go-table"><div class="go-surface">
       <img src="/images/go-table.webp" alt="" loading="lazy" width="1448" height="1086">
       <div class="go-wood">

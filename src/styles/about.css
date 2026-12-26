@@ -446,6 +446,52 @@
   }
 }
 
+/* A sideways phone has room for instructions beside the five rows.
+   Keep the playing points and coordinate labels inside the table crop. */
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 480px) {
+  .about > .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: var(--cut);
+  }
+  .puzzle {
+    grid-area: auto;
+    grid-template-columns: minmax(17.5rem, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--s3);
+    margin-inline: min(0px, (100% - 34rem) / 2);
+  }
+  .go-table {
+    grid-area: 1 / 1 / 4 / 2;
+    height: clamp(16.75rem, 100svh - var(--reader-height), var(--go-table) * 0.75);
+    align-self: start;
+  }
+  .go-surface {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .go-tools,
+  [data-go-status],
+  .go-actions {
+    grid-area: auto / 2;
+    gap: var(--s2);
+  }
+  .go-tools h3 {
+    font-size: var(--title);
+  }
+  .go-pages {
+    gap: var(--s1);
+  }
+  .go-actions {
+    grid-row: 3;
+    align-self: end;
+    padding-block: var(--s1);
+  }
+  .puzzle .moves button {
+    padding-inline: var(--hair);
+    gap: var(--s1);
+  }
+}
+
 /* Join an open point to every adjacent White stone. The board and the
    five-by-five field of buttons share the same coordinate system. */
 .liberties {

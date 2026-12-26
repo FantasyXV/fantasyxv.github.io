@@ -455,7 +455,14 @@ async function interactions(p: Page, l: Lang) {
   assert.equal(await p.locator('.piano [role=status]').innerText(), '')
   await p.locator('.piano .dismiss').click()
   await p.locator('.board-pin').click()
-  assert.ok(p.url().endsWith('#about'))
+  assert.ok(p.url().endsWith('#go'))
+  await p.waitForFunction(() => {
+    const board = document.querySelector('.goban')!.getBoundingClientRect()
+    return (
+      board.top >= document.querySelector('.reading-line')!.getBoundingClientRect().bottom &&
+      board.bottom <= innerHeight
+    )
+  })
   await p.locator('[data-move=A5]').click()
   assert.equal(await p.locator('.goban .wrong').count(), 1)
   await p.locator('[data-move=D3]').click()
