@@ -1,5 +1,6 @@
 import type { Lang } from '../../content/profile'
 import { readme } from '../../content/repositories'
+import { localRun } from '../code/command'
 import { esc, icon, outside, studyLink, switchLang } from '../html'
 import { archive, verdicts } from './archive'
 import { all, breakdown, models, results, rowName, trialMarks, types } from './results'
@@ -76,6 +77,7 @@ export function scoreBoard(l: Lang) {
        <p data-reviewed>${detail.review}</p>
      </div>
      ${studyLink(l, t('Copy result link', '複製結果連結'), 'scores')}
+     ${localRun(l, 'benchmark', t('Recount these replies in Python', '用 Python 重算這組結果'), t('Run this in the scorer folder to count the saved verdicts with the same filters. It uses no API calls.', '在評分工具資料夾內執行，依同樣的篩選條件統計已保存的評分紀錄。全程不會呼叫 API。'))}
     </div>
    </section>`
 }

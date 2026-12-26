@@ -611,18 +611,9 @@
   font: var(--medium) var(--subhead)/var(--snug) var(--book);
   margin-left: var(--s2);
 }
-.rank-command {
-  border-top: var(--outline);
-  padding-block: var(--s4);
-  font-size: var(--sm);
-}
-.rank-command code {
-  display: block;
-  font: var(--medium) var(--sm)/var(--reading) var(--mono);
-  margin-top: var(--s2);
-  color: var(--active);
-  overflow-wrap: anywhere;
-  user-select: all;
+.inspect-guess .local-run {
+  border-top: 0;
+  margin-top: 0;
 }
 @media (scripting: none) {
   .decoder .path-controls,

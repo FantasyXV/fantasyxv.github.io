@@ -21,6 +21,13 @@ export function codeExamples(page: HTMLElement) {
     }
     language.search = selected()
   }
+  // A link from an experiment opens the matching setup instructions.
+  function openSetup() {
+    const target = document.getElementById(location.hash.slice(1))
+    if (target instanceof HTMLDetailsElement && target.classList.contains('run-setup')) target.open = true
+  }
+  openSetup()
+  window.addEventListener('hashchange', openSetup)
   restore()
   window.addEventListener('popstate', restore)
   window.addEventListener('pageshow', restore)

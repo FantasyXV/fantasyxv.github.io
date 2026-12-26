@@ -297,11 +297,8 @@
   max-width: 68ch;
   font-size: var(--body);
 }
-.digit-save code {
-  display: block;
-  color: var(--stripe);
-  padding-block: var(--s4);
-  overflow-wrap: anywhere;
+.digit-save .run-command {
+  margin-block: var(--s3);
 }
 .digit-save button:disabled {
   color: var(--ink-3);

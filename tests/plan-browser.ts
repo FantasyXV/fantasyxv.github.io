@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { exportDxf } from '../src/plan/drawing'
 import { generate } from '../src/plan/geometry'
+import { encodeDrawing } from '../src/plan/setup'
 
 export async function tryPlan(p: Page, gl = true) {
   const tool = (id: string) => p.locator('[data-tool="' + id + '"]').click()
@@ -50,6 +51,12 @@ export async function tryPlan(p: Page, gl = true) {
   await tool('reset')
   await tool('left')
   await check('translate(322 400)')
+  const moved = generate(300)
+  moved.machines[5].x -= 10
+  assert.equal(
+    await p.locator('[data-rerun=layout] code').textContent(),
+    'node tools/check.mjs ' + encodeDrawing({ plan: moved, id: 6 }),
+  )
   await panel.press('ArrowRight')
   await check(original)
   await press('rotate-piece')

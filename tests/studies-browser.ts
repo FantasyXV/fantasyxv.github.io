@@ -33,12 +33,17 @@ export async function digits(p: Page, l: Lang) {
   assert.ok(await q('[data-impact-link]').isHidden())
   await q('[data-drawing]').selectOption('8')
   await q('[data-lesson-label]').selectOption('7')
+  assert.equal(await q('[data-rerun=digits] code').textContent(), 'python -m digit_reader demo 8 --teach 7')
   await q('[data-load-lesson]').click()
   assert.equal(await value(), '8')
   assert.equal(await q('[data-label]').inputValue(), '7')
   await q('[data-numeral="1"]').click()
   await q('[data-label]').selectOption('9')
   await q('.digit-save summary').click()
+  assert.equal(
+    await q('.digit-save .run-command code').textContent(),
+    'python -m digit_reader read digit-ink.json --teach 9 --preview',
+  )
   const exportFile = p.waitForEvent('download')
   await q('[data-save-ink]').click()
   const drawing = await exportFile
@@ -330,6 +335,8 @@ export async function benchmark(p: Page, l: Lang) {
   await f('[data-ask-language]').selectOption('zh')
   assert.deepEqual(await totals(), [38, 11, 1])
   await f('[data-ask-model]').selectOption('M2')
+  const report = f('[data-rerun=benchmark] code')
+  assert.equal(await report.textContent(), 'python -m memory_bench report --type E --lang zh --model M2')
   assert.deepEqual(await totals(), [9, 1, 0])
   const shared = new URL(p.url())
   assert.equal(shared.hash, '#scores')
@@ -340,6 +347,7 @@ export async function benchmark(p: Page, l: Lang) {
   assert.deepEqual(await totals(), [9, 1, 0])
   assert.equal(await f('[data-reference]').innerText(), 'R3')
   await f('[data-reset-results]').click()
+  assert.equal(await report.textContent(), 'python -m memory_bench report')
   assert.deepEqual(await totals(), [535, 37, 28])
   await f('[data-missing-facts]').click()
   await f('[data-question="E"][aria-pressed=true]').waitFor()

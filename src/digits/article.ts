@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { repository } from '../../content/repositories'
+import { command } from '../code/command'
 import { switchLang, icon, outside, studyLink } from '../html'
 import type { Edition } from '../studies/page'
 import { examples, numerals, raster } from './ink'
@@ -80,7 +81,7 @@ export const digits: Edition = (l) => {
    <details class="digit-save">
      <summary>${t('Try this drawing in Python', '用 Python 辨識這張圖')}${icon('chevron')}</summary>
      <p>${t('Save the pen strokes as digit-ink.json. Put the file in the project folder, install NumPy using the guide and run the command below.', '把筆畫存成 digit-ink.json，放進專案資料夾。依說明安裝 NumPy，再執行下方指令。')}</p>
-     <code>python -m digit_reader read digit-ink.json --teach <span data-lesson-value>9</span> --preview</code>
+     ${command(l, '')}
      <div class="text-links">
        <button data-save-ink>${icon('download')}${t('Save drawing (.json)', '儲存筆畫（.json）')}</button>
        ${outside(repository.digits + t('#try-it-in-a-terminal', '/blob/main/README.zh-Hant.md'), t('Setup on GitHub', 'GitHub 安裝步驟'))}

@@ -5,6 +5,7 @@ import { examples, numerals, raster, type Dot, type Hand } from './ink'
 import { accuracyTable, compareDigits, impact, type Update } from './impact'
 import { pct, tally } from './scorecard'
 import { shareLink } from '../browser/demo-link'
+import { showCommand } from '../browser/copy'
 
 // The saved trials work even if the separate model download fails. Changing
 // the trial never draws on the visitor's pad or modifies the model.
@@ -15,11 +16,13 @@ function trials({ l, select }: StationOptions) {
   const target = section.querySelector<HTMLSelectElement>('[data-lesson-label]')!
   const link = section.querySelector<HTMLAnchorElement>('[data-load-lesson]')!
   const specimens = section.querySelectorAll<SVGGElement>('[data-specimen]')
+  const command = section.querySelector<HTMLElement>('[data-rerun=digits]')!
   function show(index: number, label: string) {
     drawing.selectedIndex = index
     target.value = label
     specimens.forEach((g, i) => (g.style.display = i === index ? 'inline' : 'none'))
     const result = impact(rows, numerals[index], Number(label))
+    showCommand(command, `python -m digit_reader demo ${numerals[index]} --teach ${Number(label)}`)
     section.querySelector('[data-impact]')!.innerHTML = compareDigits(l, result)
     section.querySelector('[data-changes]')!.innerHTML = accuracyTable(l, result)
     link.search = select(index, { label })
@@ -60,14 +63,18 @@ export async function start(options: StationOptions) {
     undo = get<HTMLButtonElement>('[data-undo]')
   const samples = [...root.querySelectorAll<HTMLButtonElement>('[data-numeral]')]
   const save = get<HTMLButtonElement>('[data-save-ink]')
-  const commandLabel = get('[data-lesson-value]')
+  const inkFile = get('.digit-save')
   const impactLink = get<HTMLAnchorElement>('[data-impact-link]')
   const sampleLink = get('[data-link-to="demo"]')
   const teach = get<HTMLButtonElement>('[data-teach]'),
     answer = get<HTMLSelectElement>('[data-label]')
   const restore = get<HTMLButtonElement>('[data-revert]'),
     lesson = get('[data-lesson]')
-  answer.value = commandLabel.textContent = firstLabel
+  function labelPad(value: string) {
+    answer.value = value
+    showCommand(inkFile, `python -m digit_reader read digit-ink.json --teach ${Number(value)} --preview`)
+  }
+  labelPad(firstLabel)
   const best = get('[data-prediction]'),
     score = get('[data-best]'),
     report = get('[data-result]')
@@ -145,7 +152,7 @@ export async function start(options: StationOptions) {
   trial.link.onclick = (event) => {
     if (trial.link.target === '_blank' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return
-    answer.value = commandLabel.textContent = trial.target.value
+    labelPad(trial.target.value)
     example(trial.drawing.selectedIndex)
   }
   save.onclick = () => {
@@ -206,7 +213,7 @@ export async function start(options: StationOptions) {
   }
   answer.onchange = () => {
     reset()
-    commandLabel.textContent = answer.value
+    labelPad(answer.value)
     if (sample >= 0) trial.show(sample, answer.value)
   }
   impactLink.onclick = () => {

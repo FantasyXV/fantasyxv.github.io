@@ -243,56 +243,6 @@
 .run-runtime .icon {
   color: var(--limit);
 }
-.run-command {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s2);
-  justify-content: space-between;
-  background: var(--well);
-  color: var(--lit);
-  padding: var(--s2) var(--s2) var(--s2) var(--s4);
-  border-radius: var(--radius);
-}
-.code-page code,
-.code-page samp {
-  font:
-    normal var(--body)/var(--reading) Consolas,
-    'Liberation Mono',
-    monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.run-command code {
-  padding-block: var(--s3);
-  user-select: all;
-  min-width: 0;
-}
-.run-command code span {
-  display: inline-block;
-  max-width: 100%;
-}
-.run-command button {
-  flex: none;
-  width: var(--hit);
-  height: var(--hit);
-  color: var(--instrument);
-  border-radius: var(--radius);
-}
-.run-command button.copied,
-.run-command button:not(:disabled):hover {
-  color: var(--light-stop);
-  background: var(--console-light);
-}
-.run-command button:focus-visible {
-  outline-color: var(--limit);
-  outline-offset: 0;
-}
-.run-command .copy-report {
-  position: absolute;
-  background: var(--instrument);
-  color: var(--well);
-}
 .run-output {
   padding: var(--s4) var(--s1) var(--s1);
 }
@@ -317,6 +267,17 @@
 }
 .setup-steps {
   margin-top: var(--s5);
+}
+.setup-steps a {
+  display: inline-flex;
+  min-height: var(--hit);
+  align-items: center;
+  gap: var(--s2);
+  color: var(--accent);
+  font-weight: var(--bold);
+}
+.setup-steps a:hover {
+  text-decoration: underline;
 }
 .setup-steps h3 {
   font-size: var(--lead);
@@ -398,7 +359,6 @@
   .run-links {
     margin-top: var(--s2);
   }
-  .run-command code,
   .run-output samp {
     font-size: var(--sm);
   }
@@ -410,9 +370,6 @@
   .code-contents strong {
     font-size: var(--sm);
     line-height: var(--snug);
-  }
-  .run-command {
-    padding-left: var(--s3);
   }
   .run-display {
     padding: var(--s3);

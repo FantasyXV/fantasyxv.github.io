@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
 import { replayAddress } from './example-browser'
+import { profile } from '../content/profile'
 
 export async function tryEditor(p: Page, gl = true) {
   const press = (id: string) => p.locator('[data-line-' + id + ']').click()
@@ -153,6 +154,11 @@ export async function tryEditor(p: Page, gl = true) {
   await press('dismiss')
   await press('sheet')
   assert.equal(await sheet.locator('.sheet-credit a').getAttribute('href'), link)
+  const runAddress = new URL(link)
+  assert.equal(
+    await sheet.locator('[data-rerun=line] code').textContent(),
+    `node tools/flow.mjs --from "${profile.site}${runAddress.pathname}${runAddress.search}#demo"`,
+  )
   assert.equal(await sheet.locator('.part-row').count(), 14)
   await p.keyboard.press('Escape')
   await sheet.waitFor({ state: 'detached' })

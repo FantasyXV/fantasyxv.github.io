@@ -51,7 +51,7 @@ export async function tryRecognizer(p: Page, url: string, audit?: (p: Page, part
       assert.equal(await choice.innerText(), 'gao')
       assert.ok(p.url().endsWith('?phrase=ticket&letters=2&syllables=2#decoder'))
       assert.equal(
-        await find('.rank-command code').textContent(),
+        await find('[data-rerun=pinyin] code').textContent(),
         'python -m pinyin_lab rank ticket --letters 2 --syllables 2',
       )
       await letters.selectOption('0')

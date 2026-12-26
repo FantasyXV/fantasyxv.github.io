@@ -191,6 +191,11 @@ export function readingLine() {
   }
   function matchChapter() {
     other.hash = links[current]?.hash ?? location.hash
+    if (
+      location.hash === '#setup-' + other.hash.slice(1) &&
+      document.querySelector('.run-setup[open]:target')
+    )
+      other.hash = location.hash
     if (other.hash === '#about' && location.hash === '#go') other.hash = 'go'
     if (other.hash === '#projects' && document.querySelector('.findings.open'))
       other.hash = document.querySelector('#examples[open]') ? 'examples' : 'results'

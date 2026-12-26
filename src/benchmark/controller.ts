@@ -2,6 +2,7 @@ import type { StationOptions } from '../studies/boot'
 import { switchLang } from '../html'
 import { example, score } from './score'
 import { shareLink } from '../browser/demo-link'
+import { showCommand } from '../browser/copy'
 import { breakdown, readFilters, results, rowName, trialMarks, type Group } from './results'
 
 export function start({ l, root, initial, select }: StationOptions) {
@@ -91,10 +92,16 @@ export function start({ l, root, initial, select }: StationOptions) {
   const language = table.querySelector<HTMLSelectElement>('[data-ask-language]')!
   const model = table.querySelector<HTMLSelectElement>('[data-ask-model]')!
   const reset = table.querySelector<HTMLButtonElement>('[data-reset-results]')!
+  const command = table.querySelector<HTMLElement>('[data-rerun=benchmark]')!
 
   function inspect() {
     language.value = filters.language
     model.value = filters.model
+    const args = ['python -m memory_bench report']
+    if (filters.question) args.push('--type', filters.question)
+    if (filters.language) args.push('--lang', filters.language)
+    if (filters.model) args.push('--model', filters.model)
+    showCommand(command, args.join(' '))
     for (const row of rows) {
       const question = row.dataset.question!
       const selected = question === filters.question
@@ -144,7 +151,7 @@ export function start({ l, root, initial, select }: StationOptions) {
     filters.language = filters.model = filters.question = ''
     change()
   }
-  if (filters.language || filters.question || filters.model) inspect()
+  inspect()
   table.querySelector<HTMLElement>('[data-score-guide]')!.hidden = false
   shareLink(l, 'scores', () => new URLSearchParams(selectedFilters()).toString())
   shareLink(l, 'demo', () =>

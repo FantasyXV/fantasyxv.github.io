@@ -1,0 +1,114 @@
+/* These commands can also be copied from a running experiment. */
+.run-command {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s2);
+  background: var(--well);
+  color: var(--lit);
+  padding: var(--s2) var(--s2) var(--s2) var(--s4);
+  border-radius: var(--radius);
+}
+.run-command code,
+.code-page code,
+.code-page samp {
+  font:
+    normal var(--body)/var(--reading) Consolas,
+    'Liberation Mono',
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.run-command code {
+  padding-block: var(--s3);
+  user-select: all;
+  min-width: 0;
+}
+.run-command code span {
+  display: inline-block;
+  max-width: 100%;
+}
+.run-command button {
+  width: var(--hit);
+  height: var(--hit);
+  color: var(--instrument);
+  border-radius: var(--radius);
+}
+.run-command button.copied,
+.run-command button:not(:disabled):hover {
+  color: var(--light-stop);
+  background: var(--console-light);
+}
+.run-command button:focus-visible {
+  outline-color: var(--limit);
+  outline-offset: 0;
+}
+.run-command .copy-report:not(:empty) {
+  position: static;
+  grid-column: 1/-1;
+  justify-self: end;
+  background: var(--instrument);
+  color: var(--well);
+}
+/* The check mark already confirms success. Keep the spoken status and
+   reserve a visible line only if the user has to copy the command by hand. */
+.run-command .copied + .copy-report,
+.run-command .copy-report:empty {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.local-run {
+  margin-top: var(--s3);
+  border: none;
+  border-top: var(--outline);
+  max-width: var(--wide);
+}
+.local-run summary,
+.local-run a.out {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--hit);
+  gap: var(--s2);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+  line-height: var(--snug);
+}
+.local-run summary > .icon {
+  margin: 0;
+}
+.local-run[open] summary .icon {
+  transform: rotate(180deg);
+}
+.local-run p {
+  color: var(--ink-2);
+  margin: 0 0 var(--s3);
+  font-size: var(--sm);
+  line-height: var(--reading);
+}
+.local-run a.out {
+  margin-top: var(--s1);
+  color: var(--accent);
+}
+.local-run a.out:hover {
+  text-decoration: underline;
+}
+.local-run .run-command code {
+  font-size: var(--sm);
+}
+@media (max-width: 760px) {
+  .run-command code {
+    font-size: var(--sm);
+  }
+}
+@media (max-width: 390px) {
+  .run-command {
+    padding-left: var(--s3);
+  }
+}
+@media print {
+  .local-run {
+    display: none;
+  }
+}

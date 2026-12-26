@@ -442,7 +442,8 @@
     margin-inline: calc(-1 * var(--gutter));
   }
   .plan-heading,
-  .plan-lab .lab-credit {
+  .plan-lab .lab-credit,
+  .plan-lab .local-run {
     margin-inline: var(--gutter);
   }
   .plan-heading {

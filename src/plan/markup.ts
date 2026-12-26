@@ -1,5 +1,6 @@
 import type { Lang } from '../../content/profile'
 import { icon, switchLang, studyLink } from '../html'
+import { localRun } from '../code/command'
 import { generate } from './geometry'
 import { sheet } from './sheet'
 
@@ -75,5 +76,6 @@ export function planEditor(l: Lang) {
       <p class="lab-credit">${t('This web demo uses fixed rules and a fictional room. The desktop version uses a language model to propose settings. DXF units are millimetres.', '此處使用虛構廠房，以固定規則將需求轉為圖面。我的桌面版工具會由語言模型提出設定，再交給使用者確認。DXF 圖面單位為毫米。')}</p>
       ${studyLink(l, t('Copy drawing link', '複製圖面連結'))}
     </div>
+    ${localRun(l, 'layout', t('Check this drawing with Node.js', '用 Node.js 檢查這張圖'), t('Run this in the layout checker folder to measure the same path. The command includes every machine’s position and angle.', '在配置檢查器的資料夾內執行，重算這條通道的淨寬。指令會保留每台機台的位置與角度。'))}
   </section>`
 }

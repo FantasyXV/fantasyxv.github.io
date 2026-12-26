@@ -66,5 +66,10 @@ export async function tryCode(p: Page, origin: string, l: Lang) {
   await p.waitForLoadState('load')
   assert.equal(new URL(p.url()).pathname, root(l === 'en' ? 'zh' : 'en') + 'code/')
   assert.equal(await p.locator('.run-switch input:checked[value="2"]').count(), tours.length)
+  await p.goto(page + '#setup-layout')
+  await p.locator('#setup-layout[open] .setup-steps').waitFor()
+  await p.locator('.reading-line.in-reading [data-other]').click()
+  await p.waitForURL(origin + root(l === 'en' ? 'zh' : 'en') + 'code/#setup-layout')
+  await p.locator('#setup-layout[open] .setup-steps').waitFor()
   console.log(l, 'All project commands, results, setup steps and matching demo links checked.')
 }

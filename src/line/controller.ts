@@ -424,7 +424,7 @@ export function startLine(host: HTMLElement, l: Lang) {
   const runURL = () => sharedPage().href + search() + '#demo'
   key('sheet').onclick = () => {
     pause()
-    showRunSheet(l, run, reference, runURL(), downloadVisits, (id) => {
+    showRunSheet(l, run, reference, search(), downloadVisits, (id) => {
       const visits = run.parts[id - 1].visits
       const wait = visits.find((v) => v.leave > v.end)
       focusPart = id

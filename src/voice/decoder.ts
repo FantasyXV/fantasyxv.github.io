@@ -2,6 +2,7 @@ import type { Lang } from '../../content/profile'
 import { phrases, type Phrase } from '../../content/mandarin'
 import { runs } from '../../content/recognition-runs'
 import { readme } from '../../content/repositories'
+import { localRun } from '../code/command'
 import { switchLang, icon, outside, studyLink } from '../html'
 import { readings, winner, shortlist, type Limits } from './search'
 
@@ -138,8 +139,8 @@ export function decoder(l: Lang) {
      <div class="branches">${result(l, initial, 2)}</div>
      <details class="asr-log"><summary>${t('See both model outputs and scores', '兩套模型的原始輸出與分數')} ${icon('chevron')}</summary>
        <div data-acoustic>${acousticLog(l, initial)}</div>
-       <div class="rank-command" hidden><p>${t('Run these settings in the Python replay', '用 Python 重現這次的設定')}</p><code></code></div>
      </details>
+     ${localRun(l, 'pinyin', t('Rank these guesses in Python', '用 Python 排列這組候選'), t('Run this in the decoder folder. Look for “Context winner” to see which phrase wins with these settings.', '在解碼器資料夾內執行，用同樣的兩份清單比對勝出的讀音。'))}
     </div>
     <div class="decoder-links">
       ${studyLink(l, t('Copy link', '複製連結'), 'decoder')}

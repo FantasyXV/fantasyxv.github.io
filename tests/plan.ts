@@ -12,10 +12,17 @@ import {
   type Station,
 } from '../src/plan/geometry'
 import { exportDxf } from '../src/plan/drawing'
+import { cartTrial, drawingCommand, encodeDrawing, exactFit, readDrawing } from '../src/plan/setup'
+
+assert.equal(drawingCommand(cartTrial(true)), 'node tools/check.mjs blocked')
+assert.equal(drawingCommand(readDrawing(exactFit())!), 'node tools/check.mjs blocked --move=-10,0')
+assert.equal(drawingCommand(cartTrial(false)), 'node tools/check.mjs clear')
 
 for (let aisle = 100; aisle <= 600; aisle += 10) {
   for (const rows of [2, 3, 4, 5]) {
     const candidate = generate(aisle, rows)
+    const edit = { plan: candidate, id: 1 }
+    assert.equal(drawingCommand(edit), 'node tools/check.mjs ' + encodeDrawing(edit))
     assert.equal(candidate.machines.length, (aisle <= 400 ? 4 : 2) * rows)
     assert.equal(review(candidate).conflicts.size, 0)
     for (const m of candidate.machines) {

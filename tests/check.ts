@@ -14,6 +14,8 @@ import './studies'
 import { studios } from '../content/studios'
 import { catalog, topics } from '../content/catalog'
 import { tours } from '../src/code/tours'
+import { commandMarkup } from '../src/code/command'
+import { sheetProjects } from '../content/sheet'
 import { lines, pathFor } from '../src/tram/lines'
 import './continuity'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
@@ -54,6 +56,12 @@ for (const l of ['en', 'zh'] as const) {
 }
 
 assert.deepEqual(Object.keys(catalog).sort(), [...work, ...studios].map((p) => p.slug).sort())
+assert.equal(new Set(sheetProjects).size, 5)
+for (const id of sheetProjects) assert.ok(tours.some((project) => project.id === id))
+assert.equal(
+  commandMarkup('node "<tag>&" --move=-10,0'),
+  'node &quot;&lt;tag&gt;&amp;&quot; <span>--move=-10,0</span>',
+)
 assert.deepEqual(
   Object.keys(catalog)
     .filter((slug) => catalog[slug].topics.includes('code'))

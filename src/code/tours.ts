@@ -2,7 +2,7 @@ import { bi, type Text } from '../../content/profile'
 import { repository } from '../../content/repositories'
 import { comparisonSetup } from '../line/comparison'
 import { encodeSetup } from '../line/setup'
-import { cartTrial, encodeDrawing } from '../plan/setup'
+import { exactFit } from '../plan/setup'
 
 type Demo = {
   option: Text
@@ -29,13 +29,6 @@ const python = 'Python 3.10+'
 export const nodeRuntime = 'Node.js 20.18+ · TypeScript'
 const mill = (index: number) => '?line=' + encodeSetup(comparisonSetup(index, 5)) + '#demo'
 const rankTests = 'python -m pytest -q tests/test_relative_dpasa.py'
-
-function exactFit() {
-  const edit = cartTrial(true)
-  const machine = edit.plan.machines.find((m) => m.id === edit.id)!
-  machine.x -= 10
-  return '?plan=' + encodeDrawing(edit) + '#demo'
-}
 
 // Each example links to its counterpart in the portfolio. The command runs
 // in a clean checkout and the result is an excerpt of the terminal output.
@@ -164,7 +157,7 @@ export const tours: CodeProject[] = [
           'The model lets the cart brush the edge. M02 still crosses the marking by 30 cm, so the drawing keeps its warning.',
           '模型允許車子貼著機台通過。M02 還越過標線 30 公分，所以圖面仍會提醒你檢查這台機器。',
         ),
-        route: exactFit(),
+        route: '?plan=' + exactFit() + '#demo',
       },
       {
         option: bi('40 cm left', '左移 40 cm'),

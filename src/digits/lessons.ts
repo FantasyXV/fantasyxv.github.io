@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { Lang } from '../../content/profile'
 import { repository } from '../../content/repositories'
+import { localRun } from '../code/command'
 import { esc, icon, outside, studyLink, switchLang } from '../html'
 import { examples, numerals } from './ink'
 import { accuracyTable, compareDigits, impact, type Update } from './impact'
@@ -44,6 +45,7 @@ export function lessons(l: Lang) {
         <a class="out" download href="${file}">${icon('download')}CSV<span class="sr"> ${t('for all 30 updates', '下載 30 組結果')}</span></a>
         ${outside(repository.digits + '/blob/main/docs/reproduce.md#read-the-audit', t('Method', '實驗方法'))}
       </div>
+      ${localRun(l, 'digits', t('Try this lesson in Python', '用 Python 重做這次訓練'), t('Run one update on this drawing in the digit reader folder. Compare the new guess with the one above. The full 10,000-image check is a separate step under Method.', '在手寫辨識專案資料夾中，讓模型學一次這個數字，比對更新後的猜測。想重測一萬張影像，可參考上方的「實驗方法」。'))}
     </div>
     <div data-changes>${accuracyTable(l, evidence)}</div>
   </section>`

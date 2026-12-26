@@ -17,8 +17,9 @@ import { machines, reserved } from './sheet'
 import { cameraControl } from './preview'
 import { exportDxf } from './drawing'
 import { connectProposal, coordinates, footprintDetail } from './proposal'
-import { type Edit, readDrawing, encodeDrawing } from './setup'
+import { type Edit, readDrawing, encodeDrawing, drawingCommand } from './setup'
 import { demoLink } from '../browser/demo-link'
+import { showCommand } from '../browser/copy'
 import { fillTrack } from '../browser/slider'
 
 const initial = (): Edit => ({ plan: generate(300), id: 6 })
@@ -49,6 +50,7 @@ export function startDrawing(el: HTMLElement, l: Lang) {
   const detail = document.querySelector<HTMLElement>('.selection-detail')!
   const center = document.querySelector<HTMLElement>('[data-dxf-center]')!
   const save = document.querySelector<HTMLButtonElement>('.save-dxf')!
+  const command = find('[data-rerun=layout]')
   const selected = () => state.plan.machines.find((m) => m.id === state.id)!
   const report = (message: string) => {
     status.textContent = message
@@ -160,6 +162,7 @@ export function startDrawing(el: HTMLElement, l: Lang) {
     redo.disabled = !future.length
     button('[data-remove]').disabled = plan.machines.length === 1
     paint()
+    showCommand(command, drawingCommand(state))
     report(issue())
   }
   function remember(value: Edit) {

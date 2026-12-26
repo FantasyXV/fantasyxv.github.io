@@ -4,6 +4,7 @@ import { switchLang } from '../html'
 import { acousticLog, ranking, result } from './decoder'
 import { fullLists, parseLists } from './search'
 import { shareLink } from '../browser/demo-link'
+import { showCommand } from '../browser/copy'
 
 export function connectDecoder(l: Lang, changeExample: (p: Phrase, params: URLSearchParams) => void) {
   const t = switchLang(l)
@@ -17,7 +18,7 @@ export function connectDecoder(l: Lang, changeExample: (p: Phrase, params: URLSe
   const pairHelp = help.textContent
   const live = get('[data-announce-rank]')
   const diagram = get('.branches')
-  const command = get('.rank-command')
+  const command = get('[data-rerun=pinyin]')
   let phrase: Phrase = phrases[0],
     mode = 2
 
@@ -47,8 +48,10 @@ export function connectDecoder(l: Lang, changeExample: (p: Phrase, params: URLSe
       const view = ranking(l, phrase, limits)
       diagram.innerHTML = view.html
       live.textContent = view.announcement
-      get('.rank-command code').textContent =
-        `python -m pinyin_lab rank ${phrase.key} --letters ${limits.letters} --syllables ${limits.syllables}`
+      showCommand(
+        command,
+        `python -m pinyin_lab rank ${phrase.key} --letters ${limits.letters} --syllables ${limits.syllables}`,
+      )
     } else {
       help.textContent =
         mode === 2

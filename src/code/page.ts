@@ -2,6 +2,7 @@ import { bi, profile, type Lang } from '../../content/profile'
 import { readme, repository } from '../../content/repositories'
 import { esc, icon, outside, projectDownload, root, switchLang, url } from '../html'
 import { station } from '../onward'
+import { command } from './command'
 import { monitor } from './monitor'
 import { nodeRuntime, tours, type CodeProject } from './tours'
 
@@ -11,23 +12,14 @@ export const codeIntro = bi(
   '挑一個專案，直接在網頁上試。想在自己的電腦上重跑，也可以跟著安裝步驟操作，比對我們的執行結果。',
 )
 
-function command(l: Lang, text: string) {
-  const t = switchLang(l)
-  return `<div class="run-command">
-  <code>${esc(text).replace(/--[a-z]+/g, '<span>$&</span>')}</code>
-  <button data-copy hidden aria-label="${t('Copy command', '複製指令')}" title="${t('Copy command', '複製指令')}">${icon('copy')}${icon('check')}</button>
-  <span class="copy-report" role="status"></span>
- </div>`
-}
-
 function setup(l: Lang, project: CodeProject) {
   const t = switchLang(l)
   const git = repository[project.id]
   const folder = git.split('/').at(-1)!
   const node = project.needs === nodeRuntime
   const install = node ? 'npm ci' : project.packages ? 'python -m pip install ' + project.packages : ''
-  return `<details class="run-setup">
-   <summary>${icon('plus')}${t('Set up on your computer', '在電腦上執行')}</summary>
+  return `<details class="run-setup" id="setup-${project.id}">
+   <summary>${icon('plus')}${t('Set up ', '安裝與測試 · ')}${esc(project.title[l])}</summary>
    <div class="setup-steps">
     <div>
      <h3>${t('Get the code', '取得程式')}</h3>
@@ -53,9 +45,9 @@ function setup(l: Lang, project: CodeProject) {
         : ''
     }
       <h3>${t('Check the setup', '確認安裝成功')}</h3>
-      ${!install ? `<p>${t('This project uses only the Python standard library. No packages or API key are needed.', '只用 Python 標準函式庫，不需要額外套件或 API 金鑰。')}</p>` : ''}
+      ${!install ? `<p>${t('This project uses only the Python standard library. If your system uses ', '只用 Python 標準函式庫。如果系統的 Python 指令是 ')}<code>python3</code>${t(', use that name in every command.', '，請把每個指令的 python 換成 python3。')}</p>` : ''}
       ${command(l, project.test)}
-      <p>${t('Once the tests pass, run the example above from this same folder.', '測試通過後，在同一個資料夾執行上面的範例。')}</p>
+      <p>${t('When the tests pass, run your command in this folder.', '測試通過後，在同一個資料夾執行你的指令。')} <a href="#${project.id}">${t('See examples', '看執行範例')} ${icon('up')}</a></p>
     </div>
    </div>
  </details>`

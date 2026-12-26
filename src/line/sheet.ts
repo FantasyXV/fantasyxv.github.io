@@ -1,5 +1,7 @@
 import { profile, type Lang } from '../../content/profile'
-import { icon, switchLang } from '../html'
+import { icon, switchLang, url } from '../html'
+import { copyText, sharedPage, showCommand } from '../browser/copy'
+import { localRun } from '../code/command'
 import { frontView } from './elevations'
 import { changedLine, journey, workshop, type Run } from './model'
 import { stationName } from './labels'
@@ -10,7 +12,7 @@ export function showRunSheet(
   l: Lang,
   run: Run,
   reference: Run,
-  link: string,
+  query: string,
   csv: () => void,
   trace: (id: number) => void,
 ) {
@@ -98,9 +100,16 @@ export function showRunSheet(
     <div class="sheet-rows">${rows}</div>
     <p class="sheet-hint">${t('Select a part to see its first wait. If it never waits, you’ll see it enter the line.', '點選零件，查看第一次等待的位置。若全程順暢，則從進站時開始。')}</p>
     <ol class="sheet-stations">${stationsList}</ol>
+    ${localRun(l, 'line', t('Replay this line with Node.js', '用 Node.js 重現這條產線'), t('In the simulator folder, run this to check the selected part and time. The simulator reads the settings in the link offline.', '在模擬器資料夾裡執行，查看選取的零件與時間。程式會離線讀取連結中的設定。'))}
     <div class="sheet-credit"><span>${profile.name[l]} · ${new URL(profile.site).host}</span><a>${t('Reopen this simulation', '重新開啟這次模擬')} ↗</a></div>
   </div>`
-  sheet.querySelector('a')!.href = link
+  sheet.querySelector<HTMLAnchorElement>('.sheet-credit a')!.href = sharedPage().href + query + '#demo'
+  const replay = profile.site + url(l, 'digital-twin-factory') + query + '#demo'
+  showCommand(
+    sheet.querySelector<HTMLElement>('[data-rerun=line]')!,
+    `node tools/flow.mjs --from "${replay}"`,
+  )
+  copyText(t, sheet)
   sheet.querySelector<HTMLButtonElement>('[data-print]')!.onclick = () => window.print()
   sheet.querySelector<HTMLButtonElement>('[data-table]')!.onclick = csv
   sheet.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => sheet.close()

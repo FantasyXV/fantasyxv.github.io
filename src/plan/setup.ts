@@ -18,6 +18,24 @@ export function encodeDrawing({ plan, id }: Edit) {
   ].join('_')
 }
 
+// Use readable commands for the three featured positions. Any edit, even
+// a change of selection, must survive the trip back to the desktop.
+export function exactFit() {
+  const edit = cartTrial(true)
+  const machine = edit.plan.machines.find((m) => m.id === edit.id)!
+  machine.x -= 10
+  return encodeDrawing(edit)
+}
+const examples = new Map([
+  [encodeDrawing(cartTrial(true)), 'blocked'],
+  [exactFit(), 'blocked --move=-10,0'],
+  [encodeDrawing(cartTrial(false)), 'clear'],
+])
+export function drawingCommand(edit: Edit) {
+  const code = encodeDrawing(edit)
+  return 'node tools/check.mjs ' + (examples.get(code) ?? code)
+}
+
 // A copied drawing contains only integer centimetres and quarter turns.
 // Overlaps are valid experiments. Out-of-room coordinates and ambiguous
 // IDs would break selection and DXF export, so reject the entire snapshot.
