@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import type { Page } from 'playwright-core'
 import { url } from '../src/html'
-import type { Lang } from '../content/profile'
+import { profile, type Lang } from '../content/profile'
+
+// Check the audience address before replaying it locally, even without Wi-Fi.
+export function replayAddress(p: Page, href: string) {
+  const shared = new URL(href)
+  const page = new URL(p.url())
+  assert.equal(shared.origin, process.argv.includes('--presentation') ? profile.site : page.origin)
+  assert.equal(shared.pathname, page.pathname)
+  return page.origin + shared.pathname + shared.search + shared.hash
+}
 
 // Never read or replace the visitor's clipboard. The second attempt exercises
 // the manual copy field when clipboard permissions are unavailable.
@@ -38,7 +47,7 @@ export async function copiedLink(p: Page, chapter: string, fallback = false) {
     await field.waitFor({ state: 'hidden' })
     assert.ok(await copy.evaluate((el) => document.activeElement === el))
   }
-  return href
+  return replayAddress(p, href)
 }
 
 export async function tryResultLinks(p: Page, origin: string, l: Lang) {

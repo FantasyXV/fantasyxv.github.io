@@ -9,6 +9,7 @@ import { stationName, seconds, runNote } from './labels'
 import { showWatch } from './watch'
 import { comparisons, connectComparison } from './comparison'
 import { translateDemo } from '../browser/demo-link'
+import { sharedPage } from '../browser/copy'
 import { fillTrack } from '../browser/slider'
 
 export function startLine(host: HTMLElement, l: Lang) {
@@ -420,7 +421,7 @@ export function startLine(host: HTMLElement, l: Lang) {
       })
     )
   }
-  const runURL = () => location.origin + location.pathname + search() + '#demo'
+  const runURL = () => sharedPage().href + search() + '#demo'
   key('sheet').onclick = () => {
     pause()
     showRunSheet(l, run, reference, runURL(), downloadVisits, (id) => {

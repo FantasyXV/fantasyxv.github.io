@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import type { Page } from 'playwright-core'
+import { replayAddress } from './example-browser'
 
 export async function tryEditor(p: Page, gl = true) {
   const press = (id: string) => p.locator('[data-line-' + id + ']').click()
@@ -142,8 +143,9 @@ export async function tryEditor(p: Page, gl = true) {
   })
   await press('link')
   const link = await p.locator('body').getAttribute('data-copy')
-  assert.ok(link?.startsWith(new URL(p.url()).origin + new URL(p.url()).pathname + '?line=floor-14-'))
   assert.ok(link && link.endsWith('#demo'))
+  const href = replayAddress(p, link)
+  assert.ok(new URL(href).search.startsWith('?line=floor-14-'))
   await press('link')
   const backup = p.locator('.line-share input')
   await backup.waitFor()
@@ -163,10 +165,10 @@ export async function tryEditor(p: Page, gl = true) {
       result: el.querySelector('[data-duration]')?.textContent,
     }))
   const replay = await p.context().browser()!.newPage({ viewport: p.viewportSize(), reducedMotion: 'reduce' })
-  await replay.goto(link)
+  await replay.goto(href)
   await replay.locator('.batch-pace:visible').waitFor()
   assert.deepEqual(await snapshot(replay), await snapshot(p))
-  await replay.goto(link.replace('floor-14', 'floor-99'))
+  await replay.goto(href.replace('floor-14', 'floor-99'))
   await replay.locator('.line-share:visible').waitFor()
   assert.equal(parseFloat(await replay.locator('[data-duration]').innerText()), 29)
   await replay.close()

@@ -123,7 +123,10 @@ const {
 const workerName = 'swarm-' + createHash('sha256').update(program.contents).digest('hex').slice(0, 10) + '.js'
 write(workerName, program.text)
 const { metafile } = await build({
-  define: { SWARM_WORKER: JSON.stringify('/' + workerName) },
+  define: {
+    SWARM_WORKER: JSON.stringify('/' + workerName),
+    SHARE_ORIGIN: JSON.stringify(process.argv.includes('--presentation') ? profile.site : ''),
+  },
   metafile: true,
   entryPoints: { home: 'src/browser/home.ts', app: 'src/browser/app.ts', tram: 'src/tram/controller.ts' },
   bundle: true,

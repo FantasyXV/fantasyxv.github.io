@@ -1,5 +1,12 @@
 import type { switchLang } from '../html'
 
+declare const SHARE_ORIGIN: string
+// The presentation runs on a local laptop. Audience links must open on other devices.
+// Start clean so that only settings chosen by the current demo enter the link.
+export function sharedPage() {
+  return new URL((SHARE_ORIGIN || location.origin) + location.pathname)
+}
+
 // Addresses and example commands both keep the copyable text directly before
 // the button, so the fallback can select exactly what the clipboard would get.
 export function copyText(t: ReturnType<typeof switchLang>) {

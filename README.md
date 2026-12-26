@@ -37,6 +37,8 @@ npm start
 
 Open [127.0.0.1:4377](http://127.0.0.1:4377/). The preview listens on loopback. After edits, run `npm run build` again in another terminal and refresh the page. Stop the server with Ctrl+C. Edit the sources below. Each build replaces `dist/`.
 
+For a talk, run `npm run build -- --presentation` and `npm run preview`. The demos stay on the laptop. Copying a demo link or a tram ticket uses the public address from `content/profile.ts` so visitors can open the same example on their phones. Only use this for a version that matches the live site. Check this build with `npm run browser -- --presentation`. A regular build restores local links for development.
+
 ## What to edit
 
 Translations stay together in `bi('English', '繁體中文')`. The generator trusts the author of the content modules, including links and some HTML. Review the text, source and publication rights of anything you add.

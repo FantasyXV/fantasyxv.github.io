@@ -7,8 +7,29 @@ import type { Lang } from '../content/profile'
 import { root } from '../src/html'
 import { itinerary, outcome, stops } from '../src/tram/route'
 import { races } from '../src/tram/lab'
+import { replayAddress } from './example-browser'
 
 type Audit = (page: Page, where: string) => Promise<void>
+async function checkTicketLink(p: Page, stamps: string) {
+  await p.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        async writeText(href: string) {
+          document.body.dataset.ticketLink = href
+        },
+      },
+    })
+  })
+  await p.locator('[data-share]').click()
+  const href = await p.locator('body').getAttribute('data-ticket-link')
+  assert.ok(href)
+  const location = new URL(p.url())
+  assert.equal(
+    replayAddress(p, href),
+    location.origin + location.pathname + '?ticket=' + stamps + location.hash,
+  )
+}
 async function save(p: Page, selector: string, name: string) {
   const [file] = await Promise.all([p.waitForEvent('download'), p.locator(selector).click()])
   assert.equal(file.suggestedFilename(), name + '.png')
@@ -116,6 +137,7 @@ export async function tryLoop(p: Page, base: string, l: Lang, audit: Audit) {
   await p.locator('dialog canvas:visible').waitFor()
   assert.ok((await p.locator('dialog canvas:visible').getAttribute('aria-label'))!.includes('看書'))
   await audit(p, 'Stamped ticket ' + l)
+  await checkTicketLink(p, '32111')
   await save(p, '[data-save]', 'Taipei-Loop-ticket')
   await p.keyboard.press('Escape')
   await p.locator('[data-light]').click()
@@ -249,6 +271,7 @@ export async function tryConnections(p: Page, base: string, l: Lang, audit: Audi
     await p.locator('[data-pass]').click()
     await p.locator('dialog canvas:visible').waitFor()
     await audit(p, l + ' ticket ' + line)
+    await checkTicketLink(p, code)
     if (line === 'mountain') {
       await p.locator('[data-souvenir]').waitFor()
       if (!phone) await save(p, '[data-souvenir]', 'Kuan-Ting-Lu-15-stops')

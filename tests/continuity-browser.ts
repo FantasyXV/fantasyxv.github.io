@@ -7,6 +7,7 @@ import { races } from '../src/tram/lab'
 import { stops } from '../src/tram/route'
 import { phrases } from '../content/mandarin'
 import { journal } from '../src/town/memory'
+import { replayAddress } from './example-browser'
 
 export async function tryContinuity(p: Page, base: string, l: Lang) {
   const find = (s: string) => p.locator(s)
@@ -73,7 +74,9 @@ export async function tryContinuity(p: Page, base: string, l: Lang) {
       await share.click()
       const manual = find('[data-manual-link]')
       const href = await find('body').getAttribute('data-copied')
-      assert.ok(href?.startsWith(path(i) + '?') && href.endsWith('#demo'))
+      assert.ok(href && href.endsWith('#demo'))
+      const replay = replayAddress(p, href)
+      assert.ok(replay.startsWith(path(i) + '?'))
       await share.click()
       await manual.waitFor()
       assert.equal(await manual.inputValue(), href)
@@ -84,7 +87,7 @@ export async function tryContinuity(p: Page, base: string, l: Lang) {
           nodes.map((el) => (el instanceof HTMLInputElement ? el.value : el.innerHTML)),
         )
       const edited = await content()
-      await p.goto(href!)
+      await p.goto(replay)
       await share.waitFor()
       assert.deepEqual(await content(), edited)
     }

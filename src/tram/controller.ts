@@ -9,6 +9,7 @@ import { routes } from './lines'
 import { chimes } from './sound.ts'
 import { windowSeat } from './window.ts'
 import { ticket } from './ticket.ts'
+import { sharedPage } from '../browser/copy'
 
 const l: Lang = document.documentElement.lang === 'en' ? 'en' : 'zh'
 const t = switchLang(l)
@@ -69,8 +70,7 @@ function updateTicket() {
   }
 }
 function shareLink() {
-  const address = new URL(location.href)
-  address.search = ''
+  const address = sharedPage()
   address.hash = stops[current] ?? ''
   if (punched.some((n) => n >= 0)) address.searchParams.set('ticket', encode(punched))
   if (viewfinder.night()) address.searchParams.set('night', '1')

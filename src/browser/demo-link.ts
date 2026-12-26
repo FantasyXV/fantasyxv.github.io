@@ -1,5 +1,6 @@
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
+import { sharedPage } from './copy'
 
 // Both language switches choose their destination chapter first. Read the
 // current settings on activation, including edits made after the last scroll.
@@ -34,7 +35,7 @@ export function shareLink(l: Lang, chapter: string, query: () => string, invalid
     )
   link.hidden = false
   link.onclick = async () => {
-    const url = new URL(location.origin + location.pathname)
+    const url = sharedPage()
     url.search = query()
     url.hash = chapter
     const href = url.href
