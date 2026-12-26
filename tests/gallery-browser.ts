@@ -45,7 +45,7 @@ export async function tryGallery(p: Page) {
   await p.locator('[data-studio=voice]').click()
   await play.waitFor()
   assert.equal(await p.locator('[data-word].current').count(), 0)
-  assert.match(await play.innerText(), /both readings/)
+  assert.equal(await play.innerText(), 'Compare audio')
 
   // Switch projects before the first one finishes pulling apart.
   await toggle.click()
