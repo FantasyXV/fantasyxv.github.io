@@ -42,6 +42,7 @@ export function guide(l: Lang, path: string, html: string) {
           page?.slug === 'digital-twin-factory' ? t('Shift recording', '班次錄影') : t('Process', '開發過程'),
         ],
         ['decoder', t('Decoder', '解碼')],
+        ['impact', t('One update', '更新一次')],
         ['timeline', t('Assembly', '組裝實驗')],
         ['evidence', t('Results', '實驗結果')],
         ['exhibition', t('Geneva', '日內瓦')],

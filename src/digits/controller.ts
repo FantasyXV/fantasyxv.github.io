@@ -1,10 +1,43 @@
 import type { StationOptions } from '../studies/boot'
 import { switchLang } from '../html'
 import { correct, decode, readDigit } from './network'
-import { examples, raster, type Dot, type Hand } from './ink'
+import { examples, numerals, raster, type Dot, type Hand } from './ink'
+import { accuracyTable, compareDigits, impact, type Update } from './impact'
 import { pct, tally } from './scorecard'
 
-export async function start({ l, root, initial, select }: StationOptions) {
+// The saved trials work even if the separate model download fails. Changing
+// the trial never draws on the visitor's pad or modifies the model.
+function trials({ l, select }: StationOptions) {
+  const section = document.getElementById('impact')!
+  const rows: Update[] = JSON.parse(section.dataset.updates!)
+  const drawing = section.querySelector<HTMLSelectElement>('[data-drawing]')!
+  const target = section.querySelector<HTMLSelectElement>('[data-lesson-label]')!
+  const link = section.querySelector<HTMLAnchorElement>('[data-load-lesson]')!
+  const specimens = section.querySelectorAll<SVGGElement>('[data-specimen]')
+  function show(index: number, label: string) {
+    drawing.selectedIndex = index
+    target.value = label
+    specimens.forEach((g, i) => (g.style.display = i === index ? 'inline' : 'none'))
+    const result = impact(rows, numerals[index], Number(label))
+    section.querySelector('[data-impact]')!.innerHTML = compareDigits(l, result)
+    section.querySelector('[data-changes]')!.innerHTML = accuracyTable(l, result)
+    link.search = select(index, { label })
+    return link.search
+  }
+  drawing.onchange = target.onchange = () => {
+    const query = show(drawing.selectedIndex, target.value)
+    history.replaceState(history.state, '', query + '#impact')
+  }
+  drawing.disabled = target.disabled = false
+  return { show, link, drawing, target }
+}
+
+export async function start(options: StationOptions) {
+  const { l, root, initial } = options
+  const requested = new URLSearchParams(location.search).get('label') ?? ''
+  const firstLabel = /^[0-9]$/.test(requested) ? requested : '9'
+  const trial = trials(options)
+  trial.show(initial, firstLabel)
   const t = switchLang(l)
   const get = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!
   const tallyButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-tally]')]
@@ -22,11 +55,15 @@ export async function start({ l, root, initial, select }: StationOptions) {
     drawing = get<SVGGElement>('[data-strokes]')
   const erase = get<HTMLButtonElement>('[data-clear]'),
     undo = get<HTMLButtonElement>('[data-undo]')
-  const options = [...root.querySelectorAll<HTMLButtonElement>('[data-numeral]')]
+  const samples = [...root.querySelectorAll<HTMLButtonElement>('[data-numeral]')]
+  const save = get<HTMLButtonElement>('[data-save-ink]')
+  const commandLabel = get('[data-lesson-value]')
+  const impactLink = get<HTMLAnchorElement>('[data-impact-link]')
   const teach = get<HTMLButtonElement>('[data-teach]'),
     answer = get<HTMLSelectElement>('[data-label]')
   const restore = get<HTMLButtonElement>('[data-revert]'),
     lesson = get('[data-lesson]')
+  answer.value = commandLabel.textContent = firstLabel
   const best = get('[data-prediction]'),
     score = get('[data-best]'),
     report = get('[data-result]')
@@ -75,8 +112,9 @@ export async function start({ l, root, initial, select }: StationOptions) {
     frame = 0
     const img = raster(ink)
     base = img.some((v) => v > 0) ? readDigit(trained, img) : undefined
-    answer.disabled = teach.disabled = !base
-    restore.hidden = true
+    save.disabled = answer.disabled = teach.disabled = !base
+    restore.hidden = impactLink.hidden = true
+    trial.link.target = sample < 0 && ink.length ? '_blank' : '_self'
     lesson.textContent = ''
     get('[data-blank]').hidden = ink.length > 0
     undo.disabled = ink.length === 0 || sample !== -1
@@ -88,17 +126,31 @@ export async function start({ l, root, initial, select }: StationOptions) {
         return stroke
       }),
     )
-    options.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === sample)))
+    samples.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === sample)))
     render(base)
   }
   function example(i: number) {
     pen = undefined
     sample = i
     ink = examples[i] ?? []
-    if (i >= 0) select(i)
+    if (i >= 0) trial.show(i, answer.value)
     redraw()
   }
-  options.forEach((b, i) => (b.onclick = () => example(i)))
+  samples.forEach((b, i) => (b.onclick = () => example(i)))
+  trial.link.onclick = (event) => {
+    if (trial.link.target === '_blank' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      return
+    answer.value = commandLabel.textContent = trial.target.value
+    example(trial.drawing.selectedIndex)
+  }
+  save.onclick = () => {
+    const blob = new Blob([JSON.stringify({ version: 1, strokes: ink }) + '\n'], { type: 'application/json' })
+    const link = document.createElement('a')
+    link.download = 'digit-ink.json'
+    link.href = URL.createObjectURL(blob)
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+  }
   erase.onclick = () => example(-1)
   undo.onclick = () => {
     pen = undefined
@@ -143,11 +195,20 @@ export async function start({ l, root, initial, select }: StationOptions) {
   svg.onpointerup = svg.onpointercancel = svg.onlostpointercapture = finish
   function reset() {
     render(base)
-    restore.hidden = true
+    restore.hidden = impactLink.hidden = true
     teach.disabled = !base
     lesson.textContent = ''
   }
-  answer.onchange = reset
+  answer.onchange = () => {
+    reset()
+    commandLabel.textContent = answer.value
+    if (sample >= 0) trial.show(sample, answer.value)
+  }
+  impactLink.onclick = () => {
+    if (sample < 0) return
+    const query = trial.show(sample, answer.value)
+    history.replaceState(history.state, '', query + location.hash)
+  }
   restore.onclick = () => {
     reset()
     teach.focus()
@@ -158,6 +219,10 @@ export async function start({ l, root, initial, select }: StationOptions) {
     const adjusted = readDigit(correct(trained, base, label), base.pixels)
     render(adjusted)
     restore.hidden = false
+    if (sample >= 0) {
+      trial.show(sample, answer.value)
+      impactLink.hidden = false
+    }
     teach.disabled = true
     const before = pct(base.scores[label]),
       after = pct(adjusted.scores[label])
@@ -171,5 +236,7 @@ export async function start({ l, root, initial, select }: StationOptions) {
       after
     restore.focus({ preventScroll: true })
   }
-  example(initial)
+  sample = initial
+  ink = examples[initial]
+  redraw()
 }

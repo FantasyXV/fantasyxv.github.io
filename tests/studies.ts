@@ -9,7 +9,9 @@ import { cutLink, opening, frameAt, restoreCut, runtime } from '../src/cinema/ed
 import { dispatch } from '../src/delivery/limits'
 import { size, generations, swarm } from '../src/delivery/optimize'
 import { clients, report, original, capacity } from '../src/delivery/schedule'
-import { examples, raster } from '../src/digits/ink'
+import { examples, numerals, raster } from '../src/digits/ink'
+import { baseline, impact } from '../src/digits/impact'
+import { updates } from '../src/digits/lessons'
 import { correct, decode, readDigit } from '../src/digits/network'
 import { confusion } from '../src/digits/scorecard'
 import { finding } from '../src/fieldnotes/edition'
@@ -144,6 +146,12 @@ assert.equal(
   9871,
 )
 const model = decode(Uint8Array.from(readFileSync('dist/models/digits.bin')).buffer)
+assert.equal(updates.length, 300)
+assert.equal(baseline, 9871)
+assert.deepEqual(
+  readFileSync('dist/documents/digit-updates.csv'),
+  readFileSync('public/documents/digit-updates.csv'),
+)
 assert.throws(() => decode(new ArrayBuffer(102740)))
 for (const [i, pen] of examples.entries()) {
   const input = raster(pen)
@@ -155,6 +163,26 @@ for (const [i, pen] of examples.entries()) {
   // One update raises the chosen score. A very confident 2 stays a 2.
   assert.ok(after.scores[9] > guess.scores[9])
   assert.equal(after.guess, [2, 9, 9][i])
+  for (let label = 0; label <= 9; label++) {
+    const run = impact(updates, numerals[i], label)
+    const final = readDigit(correct(model, guess, label), input)
+    assert.equal(run.guess, final.guess)
+    assert.equal(run.correct, baseline + run.fixed - run.broken)
+    assert.equal(run.results.length, 10)
+    for (const [n, [, , top, digit, correctCount, fixed, broken, other]] of run.results.entries()) {
+      assert.equal(digit, n)
+      assert.equal(top, run.guess)
+      const row = confusion[n]
+      assert.equal(correctCount, row[n] + fixed - broken)
+      assert.ok(broken <= row[n] && fixed + other <= row.reduce((a, b) => a + b, 0) - row[n])
+    }
+    if (label === numerals[i]) assert.equal(run.broken + run.fixed + run.other, 0)
+    if (numerals[i] === 4 && label === 9) {
+      assert.deepEqual([run.correct, run.broken, run.fixed, run.other], [9182, 715, 26, 11])
+      assert.equal(run.results[4][4], 359)
+      assert.equal(run.results[9][4], 1009)
+    }
+  }
   assert.equal(readDigit(model, input).guess, guess.guess)
 }
 for (const d of [0, 1]) {

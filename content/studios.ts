@@ -76,8 +76,8 @@ export const mountainProjects = [
     title: bi('Handwritten digits', '手寫數字辨識'),
     field: bi('Neural networks', '神經網路'),
     short: bi(
-      'I wrote forward and backward propagation in NumPy. Draw a number to see what a small network learns from one correction.',
-      '我用 NumPy 寫出前向傳播與反向傳播。寫個數字，看看這個小型網路從一次更正中學到什麼。',
+      'I trained a small neural network in NumPy. Teach it that my 4 is a 9, then see which of 10,000 other answers change.',
+      '我用 NumPy 訓練了一個小型神經網路。故意把我寫的 4 教成 9，看看另外一萬張圖的答案會怎麼變。',
     ),
     action: bi('Draw a digit', '寫個數字'),
     parameter: 'digit',

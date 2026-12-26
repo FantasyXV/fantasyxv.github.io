@@ -261,6 +261,180 @@
   margin-top: var(--s3);
   font-size: var(--sm);
 }
+.teach-panel [data-impact-link],
+.digit-save button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--hit);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.teach-panel [data-impact-link] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: var(--s1);
+}
+.digit-save {
+  margin-top: var(--s6);
+  border-top: var(--outline);
+}
+.digit-save summary {
+  width: fit-content;
+  font-size: var(--sm);
+}
+.digit-save[open] summary > .icon {
+  transform: rotate(180deg);
+}
+.digit-save p {
+  max-width: 68ch;
+  font-size: var(--body);
+}
+.digit-save code {
+  display: block;
+  color: var(--stripe);
+  padding-block: var(--s4);
+  overflow-wrap: anywhere;
+}
+.digit-save button:disabled {
+  color: var(--ink-3);
+}
+.digit-save .text-links {
+  gap: var(--s2) var(--s6);
+  font-size: var(--sm);
+}
+.digit-impact {
+  font-variant-numeric: tabular-nums;
+}
+.impact-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s6);
+}
+.impact-controls label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: var(--medium);
+}
+.impact-controls select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: var(--s2) var(--s3);
+  min-height: var(--hit);
+  min-width: var(--action);
+}
+.impact-controls svg:first-child {
+  background: var(--drawing);
+  border: var(--outline);
+  border-radius: var(--radius);
+}
+.impact-score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  margin-block: var(--s4);
+  font-size: var(--lead);
+  color: var(--ink-2);
+}
+.impact-score b {
+  font-size: var(--headline);
+  letter-spacing: var(--heading);
+  font-weight: var(--medium);
+  line-height: 1.1;
+  color: var(--processing);
+}
+.impact-summary dl {
+  display: flex;
+  justify-content: space-between;
+  border-block: var(--outline);
+  padding-block: var(--s4);
+  gap: var(--s3);
+}
+.impact-summary dt {
+  font-size: var(--sm);
+  color: var(--ink-2);
+}
+.impact-summary dd {
+  font-size: var(--title);
+  font-weight: var(--medium);
+}
+.impact-summary div:first-child dd,
+.digit-changes .lost {
+  color: var(--copper);
+}
+.impact-summary div:nth-child(2) dd,
+.digit-changes .gained {
+  color: var(--processing);
+}
+.digit-changes {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+}
+.digit-changes caption {
+  text-align: left;
+  font-size: var(--lead);
+  font-weight: var(--bold);
+  margin-bottom: var(--s5);
+}
+.digit-changes tr {
+  border-bottom: var(--outline);
+}
+.digit-changes th,
+.digit-changes td {
+  padding: var(--s3) 0;
+}
+.digit-changes th:first-child {
+  text-align: left;
+}
+.digit-changes th:not(:first-child),
+.digit-changes td:not(:first-child) {
+  padding-left: var(--s3);
+}
+.digit-changes thead {
+  font-size: var(--sm);
+}
+.digit-changes thead span {
+  display: inline-block;
+  width: var(--s3);
+  height: var(--s2);
+  margin-right: var(--s1);
+}
+.digit-bars {
+  display: inline-grid;
+  vertical-align: middle;
+  gap: var(--ring);
+  width: clamp(5.5rem, 13vw, 13rem);
+  margin-left: var(--s5);
+  background: var(--drawing);
+}
+.digit-bars i {
+  height: var(--s2);
+}
+.digit-bars i:first-child,
+.digit-changes .bar-before {
+  background: var(--pen);
+}
+.digit-bars i:last-child,
+.digit-changes .bar-after {
+  background: var(--processing);
+}
+.digit-changes td:nth-child(2) {
+  color: var(--ink-2);
+}
+.digit-changes td:nth-child(4),
+.digit-changes tfoot {
+  font-weight: var(--bold);
+}
+.digit-changes tfoot tr {
+  border-top: 2px solid var(--ink);
+  border-bottom: 0;
+}
 .digit-sum .equation,
 .digit-sum dl > div {
   display: flex;
@@ -350,6 +524,17 @@
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 1100px) {
+  .impact-controls {
+    gap: var(--s3);
+  }
+  .digit-bars {
+    width: clamp(5rem, 11vw, 7.5rem);
+    margin-left: var(--s3);
+  }
+  .digit-changes th:not(:first-child),
+  .digit-changes td:not(:first-child) {
+    padding-left: var(--s2);
+  }
   .ink-bench {
     gap: var(--s7);
   }
@@ -368,6 +553,13 @@
   .digit-input-grid:before,
   .digit-input-grid:after {
     width: 14%;
+  }
+}
+@media (min-width: 961px) and (max-width: 1100px), (max-width: 640px) {
+  .label-numbers {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--s2);
   }
 }
 @media (max-width: 850px) {
@@ -402,6 +594,39 @@
   }
 }
 @media (max-width: 640px) {
+  .impact-controls label {
+    display: grid;
+    gap: var(--s1);
+    min-width: 4.25rem;
+    font-size: var(--sm);
+  }
+  .impact-controls select {
+    font-size: var(--body);
+  }
+  .impact-controls svg.icon {
+    margin-top: var(--s6);
+  }
+  .impact-summary dl {
+    gap: var(--s2);
+  }
+  .impact-summary dl div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    max-width: 36%;
+    gap: var(--s1);
+  }
+  .impact-summary dt {
+    line-height: 1.35;
+  }
+  .digit-changes th,
+  .digit-changes td {
+    font-size: var(--sm);
+  }
+  .digit-changes thead span,
+  .digit-bars {
+    display: none;
+  }
   .ink-bench {
     grid-template-columns: minmax(0, 1fr) 5.4rem;
     gap: var(--s5) var(--s3);
@@ -487,8 +712,5 @@
   }
   .digit-ribbon b {
     font-size: 4.5rem;
-  }
-  .label-numbers {
-    gap: 2px;
   }
 }

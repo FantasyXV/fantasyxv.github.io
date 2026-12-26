@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
+import { repository } from '../../content/repositories'
 import { switchLang, icon, outside } from '../html'
 import type { Edition } from '../studies/page'
 import { examples, numerals, raster } from './ink'
 import { readDigit, decode } from './network'
 import { digits as numbers, tally, pct } from './scorecard'
+import { lessons } from './lessons'
 
 export const digits: Edition = (l) => {
   const t = switchLang(l)
@@ -15,8 +17,8 @@ export const digits: Edition = (l) => {
     defaultOption: i,
     question: t('What did you write?', '寫的是幾？'),
     intro: t(
-      'Write one digit over the sample, or pick a number below it. A small neural network reads each stroke in your browser. Your drawing stays here.',
-      '直接在範例上寫一個數字，或從下方選一個。每畫一筆，瀏覽器裡的小型神經網路就會重新辨識。筆跡只留在這一頁。',
+      'Draw over my 4 or try a sample below the pad. The network reads each stroke in your browser. Your handwriting stays on this device.',
+      '直接在範例上寫一個數字，或從下方選一個。每畫一筆，瀏覽器裡的神經網路就會重新辨識。筆跡只留在你的裝置上。',
     ),
     instrument: `<div class="ink-bench">
     <section class="ink-input" aria-label="${t('Writing pad', '手寫區')}">
@@ -59,8 +61,8 @@ export const digits: Edition = (l) => {
    </div>
    <div class="digit-teach">
     <div>
-     <h3>${t('Give it a different answer', '告訴模型另一個答案')}</h3>
-     <p>${t('Try loading 4 and labeling it 9. Even a wrong label can move the scores in one step. Starting a new drawing restores the original weights.', '先載入範例 4，試著把它標成 9。就算標錯，訓練一步也會改變分數。重新書寫就會還原最初的權重。')}</p>
+     <h3>${t('Teach it one number', '教它認一個數字')}</h3>
+     <p>${t('Leave the 4 on the pad, choose 9 and train once. Will it change its mind? A new stroke or sample restores the original model.', '留下範例 4，把標籤選成 9，按「訓練一步」。它會改口嗎？再畫一筆或換範例就會還原原始模型。')}</p>
     </div>
     <div class="teach-panel">
      <div class="teach-buttons">
@@ -69,14 +71,24 @@ export const digits: Edition = (l) => {
       <button data-revert hidden>${icon('reset')} ${t('Restore', '還原')}</button>
      </div>
      <p data-lesson role="status"></p>
+     <a data-impact-link href="#impact" hidden>${t('See what changed on 10,000 test images', '看一萬張測試影像的變化')} ${icon('down')}</a>
     </div>
-   </div>`,
+   </div>
+   <details class="digit-save">
+     <summary>${t('Try this drawing in Python', '用 Python 辨識這張圖')}${icon('chevron')}</summary>
+     <p>${t('Save the pen strokes as digit-ink.json. Put the file in the project folder, install NumPy using the guide and run the command below.', '把筆畫存成 digit-ink.json，放進專案資料夾。依說明安裝 NumPy，再執行下方指令。')}</p>
+     <code>python -m digit_reader read digit-ink.json --teach <span data-lesson-value>9</span> --preview</code>
+     <div class="text-links">
+       <button data-save-ink>${icon('download')}${t('Save drawing (.json)', '儲存筆畫（.json）')}</button>
+       ${outside(repository.digits + t('#try-it-in-a-terminal', '/blob/main/README.zh-Hant.md'), t('Setup on GitHub', 'GitHub 安裝步驟'))}
+     </div>
+   </details>`,
     method: `<section class="spread">
     <div class="reading">
      <h2>${t('What one example teaches', '一次更正教會了什麼？')}</h2>
      <p>${t('My first version was a NumPy exercise. I wrote the forward pass, then worked backward from the loss to find out how much each weight should change.', '最初這是我的 NumPy 實作。我先寫前向傳播算出答案，再從損失反向推導，算出每個權重該調多少。')}</p>
      <p>${t('Here I center the ink and scale it to fit a 28 × 28 image. Every dot in the second display is a real activation, brighter as it approaches one. The ten outputs compete for a share of the softmax score.', '這裡先將筆跡縮放並置中成 28 × 28 的影像。第二個畫面中每個點都代表實際的激活值，越接近 1 越亮。最後十個數字用 softmax 分配分數。')}</p>
-     <p>${t('Train once runs one step of backpropagation through both layers on a temporary copy. A high score on the drawing I just taught it says little about how it will read yours.', '按「訓練一步」後，暫存副本的兩層權重都會透過反向傳播更新。剛教過的圖拿到高分，也不代表能讀懂下一個人的筆跡。')}</p>
+     <p>${t('Train once updates a temporary copy of both layers. I chose a large learning rate of 0.095 so you can see a change in one step. The score tells you how strongly the model favors a digit on this drawing.', '按「訓練一步」會更新兩層權重的暫存副本。我把學習率設得比較高（0.095），讓你只訓練一步就看得出差別。分數反映模型對這一張圖偏向哪個數字。')}</p>
     </div>
     <div class="digit-sum">
       <div class="equation" aria-label="${t('784 inputs to 128 hidden units to ten scores', '784 個輸入，128 個隱藏單元，10 個分數')}"><span>784</span>${icon('arrow')}<span>128</span>${icon('arrow')}<span>10</span></div>
@@ -90,12 +102,14 @@ export const digits: Edition = (l) => {
       </dl>
     </div>
    </section>
+   ${lessons(l)}
    <section class="spread" id="evidence">
     <div class="reading">
      <h2>${t('The 129 it missed', '認錯的 129 張')}</h2>
      <p>${t('For this site I trained fresh weights with the same layer sizes. I used 60,000 MNIST training images, Adam and small distortions of the handwriting, then compressed the weights for the browser.', '為了這個網站，我保留原本的網路層大小，使用六萬張 MNIST 訓練影像、Adam 和輕微的筆跡變形重新訓練，再把權重量化給瀏覽器使用。')}</p>
-     <p>${t('The browser model read 9,871 of 10,000 held-out MNIST images correctly. Twelve fives became threes. Pick a digit to see the other mistakes. The test set has no drawings from this page.', '瀏覽器的模型在一萬張獨立的 MNIST 測試影像裡答對 9,871 張。有十二個 5 被看成 3。選個數字看其他錯誤。這組測試沒有使用訪客的筆跡。')}</p>
-     <div class="text-links">${outside('https://github.com/FantasyXV/fantasyxv.github.io/blob/main/scripts/mnist.py', t('Training code', '訓練程式'))}${outside('https://huggingface.co/datasets/ylecun/mnist', t('MNIST dataset', 'MNIST 資料集'))}</div>
+     <p>${t('I cut the model from 407,080 to 102,740 bytes. Both versions got 9,871 of 10,000 test images right. But two answers changed. A 2 became an 8, and an 8 it had read as 6 became correct.', '模型從 407,080 縮到 102,740 位元組。壓縮前後都答對一萬張測試影像中的 9,871 張，卻有兩張答案不同。一個 2 被認成 8，另一個本來讀成 6 的 8 則答對了。')}</p>
+     <p>${t('The original browser model read twelve fives as threes. Pick a true digit to see its mistakes before any lesson.', '還沒教過的網頁模型把十二個 5 看成 3。選擇正確的數字，查看更新前的錯誤。')}</p>
+     <div class="text-links">${outside(repository.digits, t('Code and weights', '程式與權重'))}${outside(repository.digits + '/blob/main/docs/reproduce.md#train-from-scratch', t('Repeat the training', '重新訓練'))}${outside('https://www.tensorflow.org/datasets/catalog/mnist', t('MNIST dataset', 'MNIST 資料集'))}</div>
     </div>
     <div class="digit-results">
      <div class="label-numbers" role="group" aria-label="${t('True digit', '正確的數字')}">
