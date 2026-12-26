@@ -1,3 +1,4 @@
+import { findings } from './findings'
 import { station } from './onward'
 import { topics, catalog } from '../content/catalog'
 import { studios } from '../content/studios'
@@ -122,20 +123,22 @@ export function gallery(l: Lang) {
   return `<section class="projects paper" id="projects">
     <div class="wrap">
       <div class="section-head" id="index">
+        <span id="results" class="topic-anchor" aria-hidden="true"></span>
         ${Object.keys(topics)
           .map((id) => `<span id="topic-${id}" class="topic-anchor" aria-hidden="true"></span>`)
           .join('')}
-        <h2 data-gallery-title="${t('Selected work', '精選作品')}" data-list-title="${t('Project index', '作品索引')}">${t('Selected work', '精選作品')}</h2>
+        <h2 data-results-title="${t('Results', '實驗結果')}" data-grid-title="${t('Selected work', '精選作品')}" data-list-title="${t('Project index', '作品索引')}">${t('Selected work', '精選作品')}</h2>
         <div class="work-tools">${playFilm(l)}
         <div class="view-toggle" role="group" aria-label="${t('Projects view', '作品檢視')}" hidden>
-          <button data-view="grid" aria-pressed="true">${icon('pages')}<span>${t('Gallery', '圖輯')}</span></button>
-          <button data-view="list" aria-pressed="false">${icon('search')}<span>${t('All ' + all.length, '全部 ' + all.length + ' 件')}</span></button>
+          <button data-view="grid" aria-controls="project-list" aria-pressed="true">${icon('pages')}<span>${t('Gallery', '圖輯')}</span></button>
+          <button data-view="results" aria-controls="findings" aria-pressed="false">${icon('steps')}<span>${t('Results', '結果')}</span></button>
+          <button data-view="list" aria-controls="project-list" aria-pressed="false">${icon('search')}<span>${t('All ' + all.length, '全部 ' + all.length + ' 件')}</span></button>
         </div></div>
       </div>
       <div class="finder" hidden>
         <div class="find-row">
           <label class="find-input">${icon('search')}<span>${t('Search', '搜尋')}</span>
-            <input type="search" maxlength="80" placeholder="${t('Try Python or CAD', '試試 Python 或工廠')}" autocomplete="off" aria-controls="results">
+            <input type="search" maxlength="80" placeholder="${t('Try Python or CAD', '試試 Python 或工廠')}" autocomplete="off" aria-controls="project-list">
           </label>
           <div class="subjects" role="group" aria-label="${t('Filter by subject', '依主題篩選')}">
             <button data-topic="" aria-pressed="true">${t('All', '全部')}</button>
@@ -155,11 +158,13 @@ export function gallery(l: Lang) {
         <p class="no-projects" hidden>${t('Try a title or tool such as Unity, Python or CAD.', '試試看作品名稱或用過的工具，例如小鎮、Python 或 CAD。')}</p>
       </div>
       <noscript>
+        <div class="plain-views"><a href="#projects">${t('Gallery', '圖輯')}</a><a href="#results">${t('Results', '實驗結果')}</a></div>
         <details class="plain-index"><summary>${t('All projects', '全部作品')} ${icon('chevron')}</summary>
           <ol>${all.map((p) => `<li><a href="${url(l, p.slug)}">${esc(p.title[l])} ${icon('arrow')}</a></li>`).join('')}</ol>
         </details>
       </noscript>
-      <div class="collection" id="results">
+      ${findings(l)}
+      <div class="collection" id="project-list">
       ${work
         .slice(0, 2)
         .map((p, i) => plate(l, p, i))

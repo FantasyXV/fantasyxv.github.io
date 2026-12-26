@@ -379,6 +379,11 @@ async function interactions(p: Page, l: Lang) {
   assert.equal(await p.locator('.high-point:visible').count(), work.length + studios.length)
   await checkLinks()
   await audit(p, 'All projects ' + l)
+  await p.locator('[data-view="results"]').click()
+  await p.locator('.findings:visible').waitFor()
+  await audit(p, 'Project results ' + l)
+  await p.locator('[data-view="list"]').click()
+  await p.locator('.finder:visible').waitFor()
   assert.deepEqual(
     await p.locator('.rows .project').evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href'))),
     paths(l).slice(1),

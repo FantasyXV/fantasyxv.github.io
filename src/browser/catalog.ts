@@ -10,7 +10,8 @@ export function projectIndex(l: Lang) {
   const t = switchLang(l)
   const modes = document.querySelector<HTMLElement>('.view-toggle')!
   const collection = document.querySelector<HTMLElement>('.collection')!
-  const heading = document.querySelector<HTMLElement>('[data-gallery-title]')!
+  const heading = document.querySelector<HTMLElement>('[data-grid-title]')!
+  const findings = document.querySelector<HTMLElement>('.findings')!
   const finder = document.querySelector<HTMLElement>('.finder')!
   const query = finder.querySelector('input')!
   const count = finder.querySelector<HTMLElement>('[role=status]')!
@@ -24,6 +25,7 @@ export function projectIndex(l: Lang) {
     topics: el.dataset.topics!.split(' '),
   }))
   let topic = ''
+  let view = 'grid'
 
   function filter() {
     const words = normalize(query.value).trim().split(/\s+/).filter(Boolean)
@@ -43,25 +45,29 @@ export function projectIndex(l: Lang) {
     clear.hidden = !words.length && !topic
   }
 
-  function setView(list: boolean, subject = '') {
+  function setView(mode: string, subject = '') {
+    view = mode
     topic = subject
     query.value = ''
-    collection.classList.toggle('rows', list)
-    finder.hidden = !list
-    heading.textContent = (list ? heading.dataset.listTitle : heading.dataset.galleryTitle)!
-    for (const tab of tabs) tab.setAttribute('aria-pressed', String(list === (tab.dataset.view === 'list')))
+    collection.classList.toggle('rows', view === 'list')
+    collection.hidden = view === 'results'
+    findings.classList.toggle('open', view === 'results')
+    finder.hidden = view !== 'list'
+    heading.textContent = heading.dataset[view + 'Title']!
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(view === tab.dataset.view))
     filter()
   }
 
   function follow() {
     const hash = location.hash
     const subject = filters.find((b) => b.dataset.topic && hash === '#topic-' + b.dataset.topic)
-    if (subject) setView(true, subject.dataset.topic)
-    else if (hash === '#index' || hash === '#projects') setView(hash === '#index')
+    if (subject) setView('list', subject.dataset.topic)
+    else if (hash === '#results') setView('results')
+    else if (hash === '#index' || hash === '#projects') setView(hash === '#index' ? 'list' : 'grid')
     else if (hash.startsWith('#work-')) {
       const card = cards.find(({ el }) => el.id === hash.slice(1))?.el
       if (card && (card.hidden || !card.offsetWidth)) {
-        setView(true)
+        setView('list')
         card.scrollIntoView({ behavior: 'instant' })
       }
     }
@@ -73,7 +79,7 @@ export function projectIndex(l: Lang) {
   query.oninput = filter
   clear.onclick = () => {
     history.replaceState(history.state, '', '#index')
-    setView(true)
+    setView('list')
     query.focus({ preventScroll: true })
   }
   for (const button of filters) {
@@ -85,15 +91,16 @@ export function projectIndex(l: Lang) {
   }
   for (const tab of tabs) {
     tab.onclick = () => {
-      const list = tab.dataset.view === 'list'
-      if (list === collection.classList.contains('rows')) {
-        if (list && !clear.hidden) clear.click()
+      const mode = tab.dataset.view!
+      if (mode === view) {
+        if (mode === 'list' && !clear.hidden) clear.click()
         return
       }
-      history.replaceState(history.state, '', list ? '#index' : '#projects')
+      const name = mode === 'list' ? '#index' : mode === 'results' ? '#results' : '#projects'
+      history.replaceState(history.state, '', name)
       if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
-        setView(list)
-      else document.startViewTransition(() => setView(list))
+        setView(mode)
+      else document.startViewTransition(() => setView(mode))
     }
   }
 }

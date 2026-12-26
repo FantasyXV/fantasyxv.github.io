@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import type { Page } from 'playwright-core'
 import type { Lang } from '../content/profile'
 import { catalog, topics } from '../content/catalog'
-import { root } from '../src/html'
+import { root, url as projectPath } from '../src/html'
+import { tours } from '../src/code/tours'
 
 export async function tryCatalog(p: Page, url: string, l: Lang) {
   const home = url + root(l)
@@ -64,6 +65,37 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
   assert.equal(p.url(), home + '#projects')
   assert.equal(await p.locator('.finder:visible').count(), 0)
   assert.equal((await visible()).length, 5)
+  // Every finding leads to the specific experiment and its matching code section.
+  await p.locator('[data-view=results]').press('Enter')
+  await p.locator('.findings:visible').waitFor()
+  assert.equal(p.url(), home + '#results')
+  assert.deepEqual(await visible(), [])
+  const destinations = {
+    pinyin: '#decoder',
+    line: '#compare-line',
+    benchmark: '#scores',
+    digits: '#impact',
+    dpasa: '#trials',
+  }
+  for (const record of tours) {
+    const row = p.locator('[data-finding=' + record.id + ']')
+    assert.ok(await row.isVisible())
+    const page = projectPath(l, record.slug)
+    assert.equal(await row.locator('.work-field').getAttribute('href'), page)
+    const experiment = await row.locator('.finding-links a').first().getAttribute('href')
+    assert.ok(experiment?.startsWith(page) && experiment.endsWith(destinations[record.id]))
+    assert.equal(
+      await row.locator('.finding-links a').last().getAttribute('href'),
+      root(l) + 'code/#' + record.id,
+    )
+  }
+  await p.reload()
+  await p.locator('[data-view=results][aria-pressed=true]').waitFor()
+  await p.locator('.reading-line [data-other]').click()
+  await p.waitForURL(alt + '#results')
+  assert.equal(await p.locator('.findings article:visible').count(), tours.length)
+  await p.goBack()
+  await p.locator('.findings:visible').waitFor()
   await p.goto(home + '#work-ledger')
   await p.locator('#work-ledger:visible').waitFor()
 }

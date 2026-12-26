@@ -75,6 +75,7 @@ const sheets: Record<string, string[]> = {
     'gallery',
     'work',
     'finder',
+    'findings',
     'cinema',
     'reel',
     'sketchbook',

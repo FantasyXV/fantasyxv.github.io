@@ -6,7 +6,7 @@ export function playFilm(l: Lang) {
   const t = switchLang(l)
   return `<a href="/media/studio.mp4" class="run-reel">
      <span class="frames" aria-hidden="true"><i></i><i></i><i>${icon('play')}</i></span>
-     ${t('Play film', '播放短片')}<span>0:${length}</span>
+     <span class="film-label">${t('Play film', '播放短片')}</span><span>0:${length}</span>
   </a>`
 }
 
