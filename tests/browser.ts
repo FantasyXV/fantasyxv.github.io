@@ -25,6 +25,7 @@ import { tryTown } from './town-browser'
 import { tryCaseCover } from './case-browser'
 import { tryCatalog } from './catalog-browser'
 import { tryCode } from './code-browser'
+import { tryResultLinks } from './example-browser'
 import { tryPlan } from './plan-browser'
 import { tryEditor, tryShift } from './line-browser'
 import { work } from '../content/projects'
@@ -594,6 +595,7 @@ try {
     await tryRecognizer(p, url + paths(l)[1], audit)
     await tryCatalog(p, url, l)
     await tryCode(p, url, l)
+    await tryResultLinks(p, url, l)
     await tryLoop(p, url, l, audit)
     await tryContinuity(p, url, l)
     await tryConnections(p, url, l, audit)

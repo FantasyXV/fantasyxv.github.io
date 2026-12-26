@@ -1,6 +1,7 @@
 import type { StationOptions } from '../studies/boot'
 import { switchLang } from '../html'
 import { example, score } from './score'
+import { shareLink } from '../browser/demo-link'
 import { breakdown, readFilters, results, rowName, trialMarks, type Group } from './results'
 
 export function start({ l, root, initial, select }: StationOptions) {
@@ -40,13 +41,16 @@ export function start({ l, root, initial, select }: StationOptions) {
     root.querySelector('[data-explain]')!.textContent = detail
     shareSettings()
   }
+  function selectedFilters() {
+    return Object.fromEntries(Object.entries(filters).filter(([, value]) => value))
+  }
   function shareSettings() {
     return select(initial, {
       day: dayKeys[reply.day],
       source: citeKeys[reply.citation],
       status: statusKeys[reply.status],
       renewal: reply.renewed ? 'on' : 'off',
-      ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
+      ...selectedFilters(),
     })
   }
   records.forEach(
@@ -139,6 +143,8 @@ export function start({ l, root, initial, select }: StationOptions) {
     change()
   }
   if (filters.language || filters.question || filters.model) inspect()
+  table.querySelector<HTMLElement>('[data-score-guide]')!.hidden = false
+  shareLink(l, 'scores', () => new URLSearchParams(selectedFilters()).toString())
   for (const control of [...rows, model, language, reset]) control.disabled = false
   refresh()
 }

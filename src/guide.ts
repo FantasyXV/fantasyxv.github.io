@@ -46,9 +46,12 @@ export function guide(l: Lang, path: string, html: string) {
             'making',
             page?.slug === 'digital-twin-factory'
               ? t('Shift recording', '班次錄影')
-              : t('Process', '開發過程'),
+              : page?.slug === 'memory-benchmark'
+                ? t('Scoring', '評分方式')
+                : t('Process', '開發過程'),
           ],
           ['decoder', t('Decoder', '解碼')],
+          ['scores', t('600 replies', '600 筆評測')],
           ['impact', t('One update', '更新一次')],
           ['trials', t('25 runs', '實驗紀錄')],
           ['budget', t('Evaluations', '評估次數')],

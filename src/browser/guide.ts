@@ -115,7 +115,7 @@ export function readingLine() {
       ribbon.contains(document.activeElement) && document.activeElement?.matches(':focus-visible')
     // At a chapter link the browser reserves a strip for us. Fill that
     // space on phones too, then tuck it away on the next downward scroll.
-    const chapter = compact.matches && location.hash && document.getElementById(location.hash.slice(1))
+    const chapter = location.hash && document.getElementById(location.hash.slice(1))
     const atLink =
       chapter &&
       Math.abs(
@@ -133,9 +133,14 @@ export function readingLine() {
     }
     if (!visible) return
     const checkpoint = innerHeight * 0.29
-    let index = 0
-    for (let i = 1; i < headings.length; i++)
-      if (headings[i].getBoundingClientRect().top <= checkpoint) index = i
+    // Two headings can sit side by side on a wide screen. Keep an explicit
+    // chapter jump selected until the reader scrolls away from that target.
+    const target = chapter && atLink ? headings.indexOf(chapter) : -1
+    let index = Math.max(0, target)
+    if (target === -1) {
+      for (let i = 1; i < headings.length; i++)
+        if (headings[i].getBoundingClientRect().top <= checkpoint) index = i
+    }
     const range = document.documentElement.scrollHeight - innerHeight
     if (y >= range - 2) index = headings.length - 1
     if (index !== current) {
@@ -154,8 +159,6 @@ export function readingLine() {
     }
     if (other.hash === '#experiments')
       other.hash = document.querySelector<HTMLInputElement>('[name=sketch]:checked')!.value
-    if (other.hash === '#making' && location.hash === '#scores' && document.getElementById('scores'))
-      other.hash = '#scores'
     other.search = document.querySelector<HTMLAnchorElement>('.language')!.search
   }
   other.addEventListener('click', matchChapter)

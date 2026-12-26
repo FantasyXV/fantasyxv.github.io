@@ -1,6 +1,7 @@
 import type { Lang } from '../../content/profile'
 import { readme } from '../../content/repositories'
-import { icon, outside, switchLang } from '../html'
+import { icon, outside, studyLink, switchLang } from '../html'
+import { shareLink } from '../browser/demo-link'
 import { schedule, workshop, type Run } from './model'
 import { seconds } from './labels'
 import { encodeSetup } from './setup'
@@ -135,7 +136,10 @@ export function workshopComparison(l: Lang) {
     </div>
     <div class="reading trace-comment">
      <p data-insight role="status" aria-atomic="true">${comparisonInsight(l, 5)}</p>
-     <div class="text-links">${outside(repo, t('Scheduling code on GitHub', 'GitHub 排程程式碼'))}</div>
+     <div class="text-links">
+      ${studyLink(l, t('Copy link', '複製連結'), 'compare-line')}
+      ${outside(repo, t('Scheduler on GitHub', 'GitHub 排程程式碼'))}
+     </div>
     </div>
   </section>`
 }
@@ -157,6 +161,7 @@ export function connectComparison(
   showPart()
   comparison.querySelector<HTMLElement>('[data-trace-guide]')!.hidden = false
   follow.disabled = false
+  shareLink(l, 'compare-line', () => 'follow=' + follow.value)
   follow.onchange = () => {
     showPart()
     const here = new URL(location.href)

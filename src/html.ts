@@ -82,10 +82,10 @@ export const socialImage = (l: Lang, slug = '') => '/images/social-' + l + (slug
 export const pdf = (l: Lang) => '/documents/Kuan-Ting-Lu-CV' + (l === 'zh' ? '-zh' : '') + '.pdf'
 export const contactPrint = (l: Lang) => '/documents/Kuan-Ting-Lu-card' + (l === 'zh' ? '-zh' : '') + '.jpg'
 export const switchLang = (l: Lang) => (en: string, zh: string) => (l === 'en' ? en : zh)
-export function studyLink(l: Lang, title: string) {
+export function studyLink(l: Lang, title: string, chapter = 'demo') {
   const t = switchLang(l)
-  return `<div class="study-link">
-    <button data-copy-demo hidden>${icon('link')}<span>${title}</span></button>
+  return `<div class="study-link" data-link-to="${chapter}">
+    <button type="button" data-copy-demo hidden>${icon('link')}<span>${title}</span></button>
     <input data-manual-link type="text" readonly hidden aria-label="${t('Copy this link', '請複製連結')}">
     <span role="status" data-link-result></span>
   </div>`

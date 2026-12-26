@@ -80,6 +80,31 @@
   color: var(--ink);
   border-radius: var(--radius);
 }
+.study-link:has(button[hidden]) {
+  display: none;
+}
+.study-link:not([data-link-to='demo']) {
+  align-items: flex-start;
+  color: var(--ink);
+  max-width: min(100%, var(--narrow-rail));
+  margin-inline: 0;
+}
+.study-link:not([data-link-to='demo']) button {
+  border-bottom: var(--outline);
+}
+.study-link:not([data-link-to='demo']) button:hover {
+  color: var(--active);
+  border-color: currentColor;
+}
+.study-link:not([data-link-to='demo']) .icon {
+  width: var(--s4);
+  height: var(--s4);
+}
+@media (min-width: 561px) {
+  .reading .text-links .study-link {
+    font-size: var(--body);
+  }
+}
 @media (max-width: 760px) {
   .demo-caption {
     flex-direction: column;

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { Lang } from '../../content/profile'
 import { repository } from '../../content/repositories'
-import { esc, icon, outside, switchLang } from '../html'
+import { esc, icon, outside, studyLink, switchLang } from '../html'
 import { examples, numerals } from './ink'
 import { accuracyTable, compareDigits, impact, type Update } from './impact'
 import { digits } from './scorecard'
@@ -39,6 +39,7 @@ export function lessons(l: Lang) {
       </div>
       <div data-impact aria-live="polite" aria-atomic="true">${compareDigits(l, evidence)}</div>
       <div class="text-links">
+        ${studyLink(l, t('Copy link', '複製連結'), 'impact')}
         <a class="out" data-load-lesson href="?digit=4&amp;label=9#demo" rel="noopener">${icon('up')}${t('Try on pad', '回手寫區')}</a>
         <a class="out" download href="${file}">${icon('download')}CSV<span class="sr"> ${t('for all 30 updates', '下載 30 組結果')}</span></a>
         ${outside(repository.digits + '/blob/main/docs/reproduce.md#read-the-audit', t('Method', '實驗方法'))}

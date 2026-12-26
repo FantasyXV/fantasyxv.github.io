@@ -1,6 +1,6 @@
 import type { Lang } from '../../content/profile'
 import { readme } from '../../content/repositories'
-import { esc, icon, outside, switchLang } from '../html'
+import { esc, icon, outside, studyLink, switchLang } from '../html'
 import { archive, verdicts } from './archive'
 import { all, breakdown, models, results, rowName, trialMarks, types } from './results'
 
@@ -42,6 +42,7 @@ export function scoreBoard(l: Lang) {
     </div>
     <div id="scores" class="test-matrix" data-results="${esc(JSON.stringify(archive))}" aria-labelledby="results-name" role="group">
      <h3 id="results-name">${t('Where did the scores differ?', '差距出現在哪裡？')}</h3>
+     <p data-score-guide hidden>${t('Pick a row to see why replies lost credit.', '點選一列，看哪些原因讓回答失分。')}</p>
      <div class="score-filters">
        <label>${t('Question language', '題目語言')}
         <select data-ask-language disabled>
@@ -74,6 +75,7 @@ export function scoreBoard(l: Lang) {
        <p data-primary-issues>${detail.reason}</p>
        <p data-reviewed>${detail.review}</p>
      </div>
+     ${studyLink(l, t('Copy result link', '複製結果連結'), 'scores')}
     </div>
    </section>`
 }

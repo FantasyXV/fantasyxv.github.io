@@ -594,7 +594,7 @@
   min-height: var(--hit);
   border-bottom: var(--outline);
 }
-.decoder-links a:first-child {
+.decoder-links .out {
   color: var(--active);
 }
 .decoder-links a:hover {

@@ -3,6 +3,7 @@ import type { Lang } from '../../content/profile'
 import { switchLang } from '../html'
 import { acousticLog, ranking, result } from './decoder'
 import { fullLists, parseLists } from './search'
+import { shareLink } from '../browser/demo-link'
 
 export function connectDecoder(l: Lang, changeExample: (p: Phrase, params: URLSearchParams) => void) {
   const t = switchLang(l)
@@ -107,5 +108,6 @@ export function connectDecoder(l: Lang, changeExample: (p: Phrase, params: URLSe
     get('[data-acoustic]').innerHTML = acousticLog(l, p)
     draw(false)
   }
+  shareLink(l, 'decoder', query)
   return { query, select }
 }

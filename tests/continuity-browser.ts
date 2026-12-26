@@ -108,8 +108,8 @@ export async function tryContinuity(p: Page, base: string, l: Lang) {
     [4, 'journal'],
   ] as const) {
     await p.goto(path(i) + '?' + key + '=bad#demo')
-    await find('[data-link-result]').waitFor()
-    assert.ok(await find('[data-link-result]').textContent())
+    await find('[data-link-to="demo"] [data-link-result]').waitFor()
+    assert.ok(await find('[data-link-to="demo"] [data-link-result]').textContent())
   }
   console.log(
     l,

@@ -290,6 +290,14 @@
   letter-spacing: var(--gentle);
   line-height: var(--snug);
 }
+.test-matrix [data-score-guide] {
+  font-size: var(--sm);
+  color: var(--ink-2);
+  margin-top: var(--s2);
+}
+.test-matrix .study-link {
+  margin-top: var(--s2);
+}
 .score-filters {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) var(--hit);

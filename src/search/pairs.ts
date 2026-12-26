@@ -1,6 +1,6 @@
 import type { Lang } from '../../content/profile'
 import { functions, repo, revision } from '../../content/ranks'
-import { icon, outside, switchLang } from '../html'
+import { icon, outside, studyLink, switchLang } from '../html'
 import { runFile, runs } from './archive'
 import { defaultProblem, defaultRun, trialCharts, runValues, trialStory } from './trials'
 
@@ -38,8 +38,9 @@ export function pairs(l: Lang) {
     <p data-story-line="2">${copy[2]}</p>
     <p data-story-line="3">${copy[3]}</p>
     <div class="text-links">
-     <a href="${runFile}" download>${icon('download')}${t('1,450 pairs · CSV', '1,450 組紀錄 · CSV')}</a>
-     ${outside(repo + '/blob/' + revision + '/rdpasa/analysis.py#L51-L57', t('Scoring code', '計分方式'))}
+     ${studyLink(l, t('Copy link', '複製連結'), 'trials')}
+     <a href="${runFile}" download>${icon('download')}<span>1,450<span class="sr">${t(' pairs', ' 組紀錄')}</span> · CSV</span></a>
+     ${outside(repo + '/blob/' + revision + '/rdpasa/analysis.py#L51-L57', t('Scoring', '計分方式'))}
     </div>
    </div>
  </section>

@@ -4,6 +4,7 @@ import { correct, decode, readDigit } from './network'
 import { examples, numerals, raster, type Dot, type Hand } from './ink'
 import { accuracyTable, compareDigits, impact, type Update } from './impact'
 import { pct, tally } from './scorecard'
+import { shareLink } from '../browser/demo-link'
 
 // The saved trials work even if the separate model download fails. Changing
 // the trial never draws on the visitor's pad or modifies the model.
@@ -29,6 +30,7 @@ function trials({ l, select }: StationOptions) {
     history.replaceState(history.state, '', query + '#impact')
   }
   drawing.disabled = target.disabled = false
+  shareLink(l, 'impact', () => link.search)
   return { show, link, drawing, target }
 }
 

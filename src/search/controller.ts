@@ -1,6 +1,6 @@
 import type { StationOptions } from '../studies/boot'
 import { icon, switchLang } from '../html'
-import { demoLink } from '../browser/demo-link'
+import { demoLink, shareLink } from '../browser/demo-link'
 import { rounds, maps as changes } from './moves'
 import { align, position, seeds, trail, rules, type Run } from './plates'
 import { connectReport } from './report'
@@ -43,6 +43,7 @@ export function start({ l, root, initial, select }: StationOptions) {
     history.replaceState(history.state, '', '?' + search + hash)
   })
   demoLink(l, query, invalid)
+  shareLink(l, 'trials', () => new URLSearchParams(report.options()).toString())
 
   function update() {
     maps.forEach((m, i) => {

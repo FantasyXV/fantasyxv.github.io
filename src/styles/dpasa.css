@@ -648,6 +648,9 @@
   }
 }
 @media (max-width: 380px) {
+  .trial-story .text-links {
+    column-gap: var(--s2);
+  }
   .trial-chart .rank-picker :is(button, select) {
     padding-inline: var(--s2);
   }

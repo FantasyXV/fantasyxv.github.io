@@ -13,12 +13,19 @@ export function translateDemo(query: () => string) {
 
 export function demoLink(l: Lang, query: () => string, invalid: boolean) {
   translateDemo(query)
+  shareLink(l, 'demo', query, invalid)
+}
+
+// Build a fresh link from the controls at this chapter. Never copy the
+// incoming query, which can include unrelated data from another experiment.
+export function shareLink(l: Lang, chapter: string, query: () => string, invalid = false) {
   const t = switchLang(l)
-  const link = document.querySelector<HTMLButtonElement>('[data-copy-demo]')!
-  const field = document.querySelector<HTMLInputElement>('[data-manual-link]')!
-  const result = document.querySelector<HTMLElement>('[data-link-result]')!
+  const group = document.querySelector<HTMLElement>(`[data-link-to="${chapter}"]`)!
+  const link = group.querySelector<HTMLButtonElement>('[data-copy-demo]')!
+  const field = group.querySelector<HTMLInputElement>('[data-manual-link]')!
+  const result = group.querySelector<HTMLElement>('[data-link-result]')!
   const original = link.innerHTML
-  const copied = t('Link copied', '已複製連結')
+  const copied = t('Copied', '已複製')
   let timer = 0
   if (invalid)
     result.textContent = t(
@@ -27,29 +34,39 @@ export function demoLink(l: Lang, query: () => string, invalid: boolean) {
     )
   link.hidden = false
   link.onclick = async () => {
-    const href = location.origin + location.pathname + query() + '#demo'
+    const url = new URL(location.origin + location.pathname)
+    url.search = query()
+    url.hash = chapter
+    const href = url.href
     clearTimeout(timer)
     result.textContent = ''
     field.hidden = true
     link.innerHTML = original
+    link.style.removeProperty('min-width')
+    result.classList.add('sr')
     try {
       await navigator.clipboard.writeText(href)
-      result.classList.add('sr')
-      result.textContent = copied
-      link.innerHTML = icon('check') + '<span>' + copied + '</span>'
-      timer = window.setTimeout(() => {
-        link.innerHTML = original
-        result.textContent = ''
-      }, 2300)
     } catch {
       field.value = href
       field.hidden = false
+      result.textContent = t('Copy the selected link manually.', '請手動複製選取的連結。')
       field.focus()
       field.select()
+      return
     }
+    result.textContent = t('Link copied', '已複製連結')
+    // Keep neighbouring controls still while the shorter label is visible.
+    link.style.minWidth = link.getBoundingClientRect().width + 'px'
+    link.innerHTML = icon('check') + '<span>' + copied + '</span>'
+    timer = window.setTimeout(() => {
+      link.innerHTML = original
+      link.style.removeProperty('min-width')
+      result.textContent = ''
+    }, 2300)
   }
   field.onblur = () => {
     field.hidden = true
+    result.textContent = ''
   }
   field.onkeydown = (e) => {
     if (e.key === 'Escape') link.focus()

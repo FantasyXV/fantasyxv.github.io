@@ -2,7 +2,7 @@ import type { Lang } from '../../content/profile'
 import { phrases, type Phrase } from '../../content/mandarin'
 import { runs } from '../../content/recognition-runs'
 import { readme } from '../../content/repositories'
-import { switchLang, icon, outside } from '../html'
+import { switchLang, icon, outside, studyLink } from '../html'
 import { readings, winner, shortlist, type Limits } from './search'
 
 export function ranking(l: Lang, p: Phrase, limits: Limits) {
@@ -142,8 +142,9 @@ export function decoder(l: Lang) {
      </details>
     </div>
     <div class="decoder-links">
-      ${outside(repo, t('Python code on GitHub', 'GitHub 解碼程式碼'))}
-      <a class="asr-repeat" href="#demo">${t('Hear this sentence', '聽這一句')} ${icon('up')}</a>
+      ${studyLink(l, t('Copy link', '複製連結'), 'decoder')}
+      ${outside(repo, 'GitHub')}
+      <a class="asr-repeat" href="#demo">${t('Listen', '聽這一句')} ${icon('up')}</a>
     </div>
   </section>`
 }
