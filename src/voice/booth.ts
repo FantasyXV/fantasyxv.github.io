@@ -6,6 +6,7 @@ import { rate, samples } from './pcm'
 type Clip = { pcm: Float32Array; url?: string }
 import { record, limit } from './record'
 import { spans } from './playback'
+import { playRecording, resumeOutput } from './output'
 
 async function getFile(path: string) {
   const response = await fetch(path)
@@ -184,8 +185,8 @@ export async function prepare(dialog: HTMLDialogElement, l: Lang, choose: (p: Ph
       set(t('Audio unavailable', '無法播放'), t('Try again in a moment.', '請稍後再試。'))
     }
     try {
-      const ctx = (player = window.AudioContext ? new AudioContext() : undefined)
-      if (ctx) await ctx.resume()
+      const output = (player = window.AudioContext ? new AudioContext() : undefined)
+      const ctx = output && (await resumeOutput(output)) ? output : undefined
       if (id !== turn) return
       let clip = last
       if (button !== own) {
@@ -222,8 +223,8 @@ export async function prepare(dialog: HTMLDialogElement, l: Lang, choose: (p: Ph
         }
         audio.onended = finish
         audio.onerror = fail
-        await audio.play()
-      }
+        await playRecording(audio)
+      } else throw new Error('Web Audio is required to replay a private take')
       function move() {
         if (id !== turn) return
         const elapsed = (ctx?.currentTime ?? media!.currentTime) - from

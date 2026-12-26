@@ -10,7 +10,7 @@
   display: grid;
   grid-template-columns: 40% 60%;
   background: var(--turntable);
-  grid-template-areas: 'copy object' 'operate inspect' 'message message' 'choose choose';
+  grid-template-areas: 'copy object' 'operate inspect' 'choose choose';
   align-items: center;
 }
 .bench-stories {
@@ -220,12 +220,8 @@
   height: var(--ring);
   background: currentColor;
 }
-.desk-alert {
-  grid-area: message;
-  text-align: center;
-  padding: var(--s1) var(--s4) var(--s2);
+.bench-stories .desk-alert {
   color: var(--warning);
-  font-size: var(--sm);
 }
 @container (min-width:58rem) {
   .selector button .icon {
@@ -283,7 +279,7 @@
 @container (max-width:43rem) {
   .workbench {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'copy' 'object' 'inspect' 'operate' 'message' 'choose';
+    grid-template-areas: 'copy' 'object' 'inspect' 'operate' 'choose';
     padding-top: var(--s6);
   }
   .bench-stories {
@@ -423,7 +419,7 @@
     padding: 0;
     display: grid;
     grid-template-columns: 44% 56%;
-    grid-template-areas: 'copy object' 'operate inspect' 'message message' 'choose choose';
+    grid-template-areas: 'copy object' 'operate inspect' 'choose choose';
     --model-tray: var(--hit);
   }
   .model-frame {
@@ -439,6 +435,7 @@
   .bench-stories p {
     display: none;
   }
+  .bench-stories .desk-alert,
   .bench-stories [data-story='overview'] p {
     display: block;
     font-size: var(--sm);

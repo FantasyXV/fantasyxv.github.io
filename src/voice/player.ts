@@ -1,5 +1,6 @@
 import { guide } from './plot'
 import { tones } from '../../content/demos'
+import { playRecording, resumeOutput } from './output'
 
 // FourMandarinTones, Wolfdog, CC BY-SA 4.0. Same, unaltered sequence,
 // with a short margin on each side of each isolated syllable.
@@ -32,7 +33,7 @@ export function player(defaultOutput: Listener, onError: () => void) {
       audio.onloadedmetadata = () => {
         audio.currentTime = slices[ids[0]][0]
       }
-    await audio.play()
+    await playRecording(audio)
     if (here !== sequence) return
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     let previous = -1
@@ -85,13 +86,15 @@ export function player(defaultOutput: Listener, onError: () => void) {
     const here = sequence
     try {
       const ids = Array.isArray(index) ? index : index < 0 ? [0, 1, 2, 3] : [index]
-      if (!window.AudioContext) {
+      const engine = window.AudioContext ? (context ??= new AudioContext()) : undefined
+      const ready = engine && (await resumeOutput(engine))
+      if (here !== sequence) return
+      if (!engine || !ready) {
+        if (!voice) throw new Error('Pitch synthesis unavailable')
         await useMedia(index === -1 ? [] : ids, here)
         return
       }
-      const ctx = (context ??= new AudioContext())
-      await ctx.resume()
-      if (here !== sequence) return
+      const ctx = engine
       let n = 0
       const audio = voice ? await (decoded ??= load(ctx)) : undefined
       if (here !== sequence) return

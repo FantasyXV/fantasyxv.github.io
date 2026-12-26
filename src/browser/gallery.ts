@@ -23,6 +23,12 @@ export function gallery(stage: HTMLElement) {
   const range = get<HTMLInputElement>('.model-parts input')
   const expand = get<HTMLButtonElement>('[data-apart]')
   const status = get('[data-gallery-status]')
+  const hint = get('.listen-for')
+  const originalHint = hint.textContent
+  function resetHint() {
+    hint.classList.remove('desk-alert')
+    hint.textContent = originalHint
+  }
   const buttons = [...desk.querySelectorAll<HTMLButtonElement>('[data-piece]')]
   const words = [...desk.querySelectorAll<HTMLButtonElement>('[data-word]')]
   let model: ReturnType<typeof exhibit> | undefined
@@ -122,11 +128,12 @@ export function gallery(stage: HTMLElement) {
     }
     voice.stop()
     if (spread && !range.disabled) separate(0)
-    status.className = 'sr'
+    resetHint()
     playing = true
     play.innerHTML = icon('stop') + '<span>' + t('Stop', '停止') + '</span>'
     const p = phrases[0]
     link.search = queryFor(p)
+    link.hash = ''
     voice.play(
       p,
       index < 0 ? {} : { syllable: index },
@@ -144,7 +151,7 @@ export function gallery(stage: HTMLElement) {
         if (syllable !== event.syllable) {
           syllable = event.syllable
           words.forEach((word, i) => word.classList.toggle('current', i === syllable))
-          status.className = 'sr'
+          resetHint()
           status.textContent =
             p.han[syllable] +
             ' · ' +
@@ -165,8 +172,12 @@ export function gallery(stage: HTMLElement) {
         render()
       },
       () => {
-        status.className = 'desk-alert'
-        status.textContent = t('Sound unavailable. Try again.', '聲音載入失敗，請重試。')
+        hint.classList.add('desk-alert')
+        link.hash = 'demo'
+        hint.textContent = status.textContent = t(
+          'Audio unavailable. Open the project for both readings.',
+          '無法播放，點「看作品」比較兩種讀音。',
+        )
       },
     )
   }
@@ -203,7 +214,7 @@ export function gallery(stage: HTMLElement) {
     play.querySelector('span')!.textContent = b.dataset.action!
     link.href = b.dataset.href!
     poster.alt = all ? overview : b.textContent!
-    status.className = 'sr'
+    resetHint()
     status.textContent = b.textContent
     orbit = progress = 0
     setSpread(0)

@@ -18,7 +18,7 @@ import { tryAlbum } from './photos-browser'
 import { tryStudies } from './sketchbook-browser'
 import { tryRecognizer } from './recognition-browser'
 import { tryPractice } from './booth-browser'
-import { tryDrawing, tryMicrophone } from './voice-browser'
+import { tryDrawing, tryMicrophone, tryStalledOutput } from './voice-browser'
 import { tryListening, tryListeningLink } from './ear-browser'
 import { tryBench, tryMotion } from './reach-browser'
 import { tryTown } from './town-browser'
@@ -643,6 +643,10 @@ try {
   await tryDrawing(music)
   await tryListening(music, 'en', audit)
   await music.close()
+  const suspended = await chrome.newPage({ reducedMotion: 'reduce' })
+  watch(suspended)
+  await tryStalledOutput(suspended, url)
+  await suspended.close()
   await tryListeningLink(chrome, url + paths('en')[1])
   await tryMicrophone(chrome, url + paths('en')[1] + '#demo')
   await tryPractice(chrome, url + paths('en')[1])

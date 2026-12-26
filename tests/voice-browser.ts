@@ -2,6 +2,44 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import type { Browser, Page } from 'playwright-core'
 
+export async function tryStalledOutput(p: Page, home: string) {
+  await p.clock.install()
+  await p.addInitScript(`{
+    Object.defineProperty(AudioContext.prototype, 'state', { value: 'suspended' })
+    AudioContext.prototype.resume = () => new Promise(() => {})
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      HTMLMediaElement.prototype.play = play
+      return new Promise(() => {})
+    }
+  }`)
+  const clips: string[] = []
+  p.on('request', (r) => {
+    if (r.url().endsWith('/pinyin/ticket.wav')) clips.push(r.url())
+  })
+  await p.goto(home + '/#studio-voice')
+  const button = p.locator('.exhibit-play:enabled')
+  const alert = p.locator('.desk-alert')
+  // Stop during startup. A late fallback must not play over the next choice.
+  await button.press('Enter')
+  await button.press('Enter')
+  await p.clock.fastForward(1500)
+  assert.deepEqual(clips, [])
+  await button.click()
+  await p.clock.fastForward(1500)
+  await p.clock.fastForward(8500)
+  await alert.waitFor()
+  assert.match(await alert.innerText(), /unavailable/)
+  assert.match((await p.locator('.exhibit-link').getAttribute('href'))!, /#demo$/)
+  assert.match(await button.innerText(), /Compare audio/)
+  // The retry uses the real recording in a native player.
+  await button.click()
+  await p.clock.fastForward(1500)
+  await p.locator('.model-syllables .current').first().waitFor()
+  assert.ok(await alert.isHidden())
+  await button.click()
+}
+
 export async function tryDrawing(p: Page) {
   await p.locator('[data-listen]').click()
   if (await p.evaluate(() => !!window.AudioContext))

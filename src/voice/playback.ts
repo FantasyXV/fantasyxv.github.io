@@ -1,6 +1,7 @@
 import { phraseAudio, type Phrase } from '../../content/mandarin'
 import { runs } from '../../content/recognition-runs'
 import { alignment, repair } from '../../content/ctc'
+import { playRecording, resumeOutput } from './output'
 
 // The two sentences share a recording. Each row brackets the entire take
 // (without leading and trailing silence) and the single syllable mai, in ms.
@@ -165,7 +166,7 @@ export function phrasePlayer() {
       tick()
     }
     // Native audio handles browsers where the Web Audio API is disabled.
-    function native() {
+    async function native() {
       const audio = new Audio(url)
       media = audio
       let until = 0
@@ -192,21 +193,19 @@ export function phrasePlayer() {
       audio.onloadedmetadata = seek
       audio.onended = stop
       audio.onerror = fail
-      void audio.play().then(tick).catch(fail)
+      await playRecording(audio)
+      tick()
     }
-    if (!window.AudioContext) {
-      native()
-      return
-    }
-    try {
+    async function start() {
+      if (!window.AudioContext) return native()
       const ctx = (context ??= new AudioContext())
+      const ready = await resumeOutput(ctx)
+      if (id !== sequence) return
+      if (!ready) return native()
       if (!buffers.has(url)) buffers.set(url, load(ctx, url))
-      void Promise.all([ctx.resume(), buffers.get(url)!])
-        .then(([, buffer]) => next(buffer))
-        .catch(fail)
-    } catch (error) {
-      fail(error)
+      next(await buffers.get(url)!)
     }
+    void start().catch(fail)
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop()
