@@ -351,6 +351,7 @@
   background: var(--console);
 }
 .line-diagnostic button {
+  flex-shrink: 0;
   white-space: nowrap;
   color: var(--accent);
 }

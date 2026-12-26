@@ -61,15 +61,15 @@ async function audit(p: Page, where: string) {
   if (bad.length) errors.push(where + ' ' + JSON.stringify(bad))
 }
 async function layout(p: Page, l: Lang) {
-  const widths = [320, 360, 390, 430, 760, 768, 820, 1024, 1080, 1280, 1440, 1920]
+  const widths = [320, 360, 390, 430, 640, 760, 768, 820, 1024, 1080, 1280, 1440, 1920]
   for (const path of paths(l)) {
     await p.goto(url + path)
     await p.evaluate(() => document.fonts.ready)
     for (const width of widths) {
       await p.setViewportSize({ width, height: width <= 760 ? 844 : 970 })
-      // Viewport changes are synchronous in the driver. The browser dispatches
-      // the media query that moves the studio controls just before rendering.
-      if (path === root(l))
+      // Let the browser apply the studio's media query and the factory floor's
+      // ResizeObserver. A synchronous driver read can catch the old column count.
+      if (path === root(l) || path === route(l, 'digital-twin-factory'))
         await p.evaluate(
           () =>
             new Promise<void>((resolve) =>
