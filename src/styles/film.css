@@ -77,6 +77,31 @@ figure.recording:has(.movie-error:not([hidden])) figcaption {
   color: var(--accent);
   text-decoration: underline;
 }
+.shift-notes {
+  margin-top: var(--s4);
+  border-top: var(--outline);
+}
+.shift-notes summary {
+  justify-content: space-between;
+}
+.shift-notes ol {
+  padding: 0;
+  max-width: 74ch;
+}
+.shift-notes li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s5);
+  padding-block: var(--s2);
+}
+.shift-notes time {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.article .shift-notes .text-links {
+  margin-block: var(--s3) var(--s4);
+}
 .chapters {
   margin-bottom: var(--s9);
   border-top: var(--outline);

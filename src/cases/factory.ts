@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs'
 import type { Lang } from '../../content/profile'
 import type { Project } from '../../content/projects'
 import { shiftChapters } from '../../content/projects/factory'
-import { icon, switchLang } from '../html'
+import { esc, icon, switchLang } from '../html'
 import { timeline } from '../demos'
+
+const time = (s: number) => '0:' + String(Math.round(s)).padStart(2, '0')
 
 function record(l: Lang) {
   const t = switchLang(l)
@@ -18,8 +21,27 @@ function record(l: Lang) {
    </figcaption>
   </figure>
   <div class="chapters" role="group" aria-label="${t('Play a chapter', '跳至影片段落')}" hidden>
-    ${shiftChapters.map((c) => `<button data-time="${c.start}"><span>0:${String(Math.round(c.start)).padStart(2, '0')}</span>${c.label[l]}${icon('play')}</button>`).join('')}
+    ${shiftChapters.map((c) => `<button data-time="${c.start}"><span>${time(c.start)}</span>${c.label[l]}${icon('play')}</button>`).join('')}
   </div>`
+}
+// The silent recording has one plain-text caption per step. Use those same
+// lines for readers without a video player, even when scripts cannot run.
+function shiftNotes(l: Lang) {
+  const t = switchLang(l)
+  const file = '/media/shift-' + l + '.vtt'
+  const captions = readFileSync('public' + file, 'utf8')
+    .trim()
+    .split(/\r?\n\r?\n/)
+    .slice(1)
+    .map((cue) => cue.split(/\r?\n/).slice(1).join(' '))
+  return `<details class="shift-notes">
+    <summary>${t('Read the shift in six steps', '班次紀錄 · 六個步驟')} ${icon('plus')}</summary>
+    <ol>${shiftChapters.map(({ start }, i) => `<li><time datetime="PT${start}S">${time(start)}</time>${esc(captions[i])}</li>`).join('')}</ol>
+    <div class="text-links">
+      <a href="/media/shift.mp4" download>${icon('download')}${t('Video (MP4)', '影片（MP4）')}</a>
+      <a href="${file}" download>${icon('download')}${t('English captions (VTT)', '繁中字幕（VTT）')}</a>
+    </div>
+  </details>`
 }
 function orders(l: Lang) {
   const t = switchLang(l)
@@ -64,6 +86,7 @@ export function factoryEssay(l: Lang, p: Project) {
     <p>${objective.text[l]}</p>
    </header>
    <div class="player" id="film">${record(l)}</div>
+   ${shiftNotes(l)}
  </section>
  <section class="spread handover">
   <div class="reading"><h2>${objective.heading[l]}</h2><p>${shift.text[l]}</p></div>

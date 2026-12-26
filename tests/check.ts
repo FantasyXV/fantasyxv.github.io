@@ -24,7 +24,7 @@ import { bi, profile } from '../content/profile'
 import { article } from '../src/articles'
 import { projects, work } from '../content/projects'
 import { shiftChapters } from '../content/projects/factory'
-import { root, url, pdf, projectPDF } from '../src/html'
+import { esc, root, url, pdf, projectPDF } from '../src/html'
 import { inspect } from '../src/reach/geometry'
 import { simulate, floorPlan, pitch } from '../src/models'
 import { trips } from '../content/route-map'
@@ -114,11 +114,20 @@ for (const locale of ['en', 'zh'] as const) {
   const sheetLink = 'href="' + projectPDF(locale) + '" download'
   assert.ok(html.includes(sheetLink))
   assert.ok(readFileSync('dist' + root(locale) + 'code/index.html', 'utf8').includes(sheetLink))
-  const cues = Array.from(
-    readFileSync('dist/media/shift-' + locale + '.vtt', 'utf8').matchAll(/^00:(\d+\.\d+) -->/gm),
-    (match) => Number(match[1]),
-  )
+  const shift = readFileSync('dist/media/shift-' + locale + '.vtt', 'utf8')
+  const cues = Array.from(shift.matchAll(/^00:(\d+\.\d+) -->/gm), (match) => Number(match[1]))
   assert.equal(cues.length, shiftChapters.length)
+  const factory = readFileSync('dist' + url(locale, work[1].slug) + 'index.html', 'utf8')
+  const notes = [...factory.matchAll(/<\/time>(.*?)<\/li>/g)].map((m) => m[1])
+  const captions = shift
+    .trim()
+    .split(/\r?\n\r?\n/)
+    .slice(1)
+  assert.deepEqual(
+    notes,
+    captions.map((block) => esc(block.split(/\r?\n/).slice(1).join(' '))),
+  )
+  assert.ok(factory.includes('href="/media/shift-' + locale + '.vtt" download'))
   assert.deepEqual(
     cues.slice(1),
     shiftChapters.slice(1).map((c) => c.start),

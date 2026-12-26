@@ -615,12 +615,6 @@
   border-top: 0;
   margin-top: 0;
 }
-@media (scripting: none) {
-  .decoder .path-controls,
-  .decoder [data-rank-help] {
-    display: none;
-  }
-}
 @media (max-width: 900px) {
   .spread.decoder {
     grid-template-columns: minmax(0, 1fr);

@@ -233,19 +233,36 @@ ${styles.map((sheet) => `<link rel="stylesheet" href="/${sheet}.css?v=${version}
 ${path ? '' : `<link rel="preload" as="image" imagesrcset="${skyline.srcset}" imagesizes="${skyline.sizes}" fetchpriority="high">`}
 ${path ? '' : '<script type="application/ld+json">' + JSON.stringify(data) + '</script>'}
 ${modules.map((file) => '<link rel="modulepreload" href="' + file + '">').join('')}
-<noscript><style>
-.menu,.opening-links .jump,.plate-actions .launch{display:none}
+<style id="basic-layout">
+.menu,.opening-links .jump,.collection:not(.rows) .plate-actions .launch{display:none}
 .viewport{cursor:default}
+#demo [inert],.line-lab .lab-credit,.decoder .path-controls,.decoder [data-rank-help],.robot-transport[hidden]{display:none!important}
+#demo .draft{grid-template-columns:1fr}
 .projects:has(#results:target,#examples:target) .findings{display:block}
 .projects:has(#results:target,#examples:target) .collection{display:none}
+.retry-page{display:block;margin:var(--s4) auto;padding:var(--s3);text-align:center;color:var(--accent);text-decoration:underline;text-underline-offset:var(--s1)}
 @media(max-width:760px){
   .top,.home .top{position:relative;height:auto;flex-wrap:wrap;padding-block:var(--s3) 0;row-gap:0;background:var(--paper)}
-  nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;gap:var(--s1);flex-wrap:wrap}
+  .top nav{display:flex;width:100%;order:3;position:static;justify-content:space-between;gap:var(--s1);flex-wrap:wrap}
   .studio{height:var(--studio)}
   .studio:after{content:none}
   .panorama{top:0}
 }
-</style></noscript>
-<script type="module" src="/${rail ? 'tram' : path ? 'app' : 'home'}.js?v=${version}"></script>
+</style>
+<script type="module" id="entry" src="/${rail ? 'tram' : path ? 'app' : 'home'}.js?v=${version}"></script>
+<script>
+// Keep the native navigation if scripts are disabled or the module download fails.
+document.getElementById('basic-layout').media = 'not all'
+document.getElementById('entry').onerror = () => {
+  document.getElementById('basic-layout').media = 'all'
+  const target = document.getElementById(location.hash.slice(1))
+  if (target?.matches('details.run-setup')) target.open = true
+  const retry = document.createElement('button')
+  retry.className = 'retry-page'
+  retry.textContent = ${JSON.stringify(t('Some controls didn’t load. Reload page', '部分互動功能載入失敗，點此重新整理'))}
+  retry.onclick = () => location.reload()
+  document.querySelector('#demo, .loop-opening, .code-page, #projects .wrap')?.prepend(retry)
+}
+</script>
 </head><body class="${rail ? 'railway' : path ? 'case' : 'home'}">${rail ? body : header(l, path) + directory + '<main id="main">' + body + '</main>' + footer(l)}</body></html>`
 }

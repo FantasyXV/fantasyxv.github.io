@@ -112,14 +112,6 @@ nav [aria-current] {
 #demo [inert] {
   visibility: hidden;
 }
-@media (scripting: none) {
-  #demo [inert] {
-    display: none;
-  }
-  #demo .draft {
-    grid-template-columns: 1fr;
-  }
-}
 .skip {
   position: absolute;
   z-index: 9;
