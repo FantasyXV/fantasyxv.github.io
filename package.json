@@ -26,6 +26,7 @@
     "window-score": "tsx scripts/window-score.ts",
     "fonts": "tsx scripts/fonts.ts",
     "cv": "tsx scripts/cv.ts",
+    "project-sheet": "tsx scripts/project-sheet.ts",
     "contact": "tsx scripts/contact.ts"
   },
   "dependencies": {

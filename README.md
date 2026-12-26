@@ -6,6 +6,8 @@
 
 I build tools for Mandarin learners and simulate what happens on a factory floor. Pick a question below to try one of the experiments in your browser. The [code guide](https://fantasyxv.github.io/code/) includes setup instructions, 15 commands and the outputs to look for. [繁體中文操作指南](https://fantasyxv.github.io/zh/code/)
 
+Take the five experiments with you on one page. [English PDF](https://fantasyxv.github.io/documents/Kuan-Ting-Lu-Projects.pdf) · [繁體中文 PDF](https://fantasyxv.github.io/documents/Kuan-Ting-Lu-Projects-zh.pdf)
+
 | Experiment | What I found | Source |
 | --- | --- | --- |
 | [Can one more guess hurt?](https://fantasyxv.github.io/projects/chinese-pronunciation-master/?phrase=ticket&letters=2&syllables=1#decoder) | Keeping a second syllable candidate changes the decoder’s choice for 票 from `piao` to `gao`. | [Python decoder replay](https://github.com/FantasyXV/pinyin-decoder-lab) |
@@ -63,6 +65,7 @@ Translations stay together in `bi('English', '繁體中文')`. The generator tru
 | Lake animation, river crossing and train | `src/browser/lake.ts`, `src/pass.ts`, `src/browser/river.ts`, `scripts/river.ts` |
 | Photos, audio and movies | `public/images/`, `public/media/` |
 | A4 CVs and 1200 × 630 link previews | `scripts/cv.ts`, `scripts/cards.ts`, `scripts/study-posters.ts` |
+| Project summaries and A4 sheets | `content/sheet.ts`, `src/findings.ts`, `scripts/project-sheet.ts`, `scripts/project-sheet.css` |
 | Contact card and address book entry | `scripts/contact.ts`, `scripts/card_code.py`, `scripts/build.ts` |
 
 **Affiliation and email.** Set the current degree and university in the profile, then update the education record and any references to the previous institution in the current research text. The academic address appears in the introduction. The primary contact comes first in the footer and CV. Keep the name, affiliation and registration email visible as text on the homepage for [OpenReview](https://docs.openreview.net/getting-started/creating-an-openreview-profile/signing-up-for-openreview). A build refreshes the vCard. After a change to the address, name, school or degree, regenerate the CVs and contact images as well.
@@ -104,6 +107,7 @@ The published site uses committed, reviewed assets. A normal Pages build needs o
 
 - **CV and sharing cards.** Run `npm run build` followed by `npm run cv`. Review both A4 pages and each link preview under `public/`. Use `-- --cv-only` or `-- --social-only` for just one group. Rendering the link previews also refreshes the medal badge and the five illustrated strips in `menu.webp`. Keep their order in `scripts/cards.ts` aligned with `header()` in `src/html.ts`. The script stops on a page that is too long. Curate the entries or design a second page before publishing. To supply your own CVs, retain both filenames under `public/documents/` and generate only social cards.
 - **Chinese characters.** For new Chinese text, rebuild once and run `npm run fonts` with Python, fonttools, brotli and the variable files `NotoSansTC-VF.ttf` and `NotoSerifTC-VF.ttf`. Set `NOTO_TC_DIR` to their directory outside the default Windows fonts folder. Build again to pick up the refreshed subsets. The optional `npm run cv -- --compact --cv-only` uses fonttools and brotli with the bundled web fonts to produce small, searchable PDFs.
+- **Project sheets.** After a build, `npm run project-sheet` creates the two one-page PDFs linked from Results and Code. This uses Chrome and Python with fonttools, brotli, OpenCV and NumPy. The diagrams and experiment links come from the Results view. Check the summaries against the latest runs, open each PDF and scan its QR code to reach the results in the matching language.
 - **Contact details.** `npm run contact` creates both shareable prints. This optional command needs Python with OpenCV and NumPy, plus a local Chrome. Both QR codes are created offline. The script reads each code back from the exported image at four widths. Run it after regenerating the train landscape or medal badge, too. The `#card` view also offers a vCard with the approved addresses. To change its fields, review the `Kuan-Ting-Lu.vcf` block in `scripts/build.ts` and the readback checks in `tests/check.ts`.
 - **Scenery.** `npm run crossing` draws the river, the two-car tram and the foreground branches. The painting under the Geneva animation has a fixed crop and 2172 × 724 coordinate system. If the painting changes, check the fountain and shore coordinates in `src/browser/lake.ts`.
 - **Music.** `npm run music` typesets the printable score from the same notes as the piano. `npm run window-score` renders three 42-second tram arrangements using Chrome and FFmpeg. The first arrangement includes both synthetic readings of 我要買票. The sound is opt-in. Keep the soundtrack aligned with the radio using `src/tram/broadcast.ts`. Preview both pieces before committing.

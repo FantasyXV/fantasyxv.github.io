@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import type { Page } from 'playwright-core'
 import type { Lang } from '../content/profile'
 import { catalog, topics } from '../content/catalog'
-import { root, url as projectPath } from '../src/html'
+import { projectPDF, root, url as projectPath } from '../src/html'
 import { tours } from '../src/code/tours'
 
 export async function tryRecovery(p: Page, url: string, l: Lang) {
@@ -150,6 +150,12 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
   assert.equal(await p.locator('.findings article:visible').count(), tours.length)
   await p.goBack()
   await p.locator('.findings:visible').waitFor()
+  // On phones scrolling to the sheet hides the reading line until the next upward scroll.
+  const download = p.waitForEvent('download')
+  await p.locator('.findings .project-download').click()
+  const sheet = await download
+  assert.equal(sheet.suggestedFilename(), projectPDF(l).split('/').at(-1))
+  assert.equal(await sheet.failure(), null)
   await p.goto(home + '#work-ledger')
   await p.locator('#work-ledger:visible').waitFor()
 }

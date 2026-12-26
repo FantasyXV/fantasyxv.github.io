@@ -56,9 +56,11 @@
 .code-cover:not(:has(a:focus-visible)):has([href='#dpasa']:hover) .screen-dpasa {
   display: inline;
 }
-.code-contents {
+.code-index {
   grid-area: contents;
   align-self: start;
+}
+.code-contents {
   list-style: none;
   margin: 0;
   padding: 0;

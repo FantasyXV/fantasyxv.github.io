@@ -80,6 +80,11 @@ export const url = (l: Lang, slug: string) =>
   root(l) + (slug === 'research' ? 'research/' : 'projects/' + slug + '/')
 export const socialImage = (l: Lang, slug = '') => '/images/social-' + l + (slug ? '-' + slug : '') + '.jpg'
 export const pdf = (l: Lang) => '/documents/Kuan-Ting-Lu-CV' + (l === 'zh' ? '-zh' : '') + '.pdf'
+export const projectPDF = (l: Lang) => '/documents/Kuan-Ting-Lu-Projects' + (l === 'zh' ? '-zh' : '') + '.pdf'
+export function projectDownload(l: Lang) {
+  const t = switchLang(l)
+  return `<a class="project-download" href="${projectPDF(l)}" download>${icon('download')}${t('Download project sheet (PDF)', '下載作品摘要（PDF）')}</a>`
+}
 export const contactPrint = (l: Lang) => '/documents/Kuan-Ting-Lu-card' + (l === 'zh' ? '-zh' : '') + '.jpg'
 export const switchLang = (l: Lang) => (en: string, zh: string) => (l === 'en' ? en : zh)
 export function studyLink(l: Lang, title: string, chapter = 'demo') {

@@ -22,7 +22,7 @@ import { bi, profile } from '../content/profile'
 import { article } from '../src/articles'
 import { projects, work } from '../content/projects'
 import { shiftChapters } from '../content/projects/factory'
-import { root, url, pdf } from '../src/html'
+import { root, url, pdf, projectPDF } from '../src/html'
 import { inspect } from '../src/reach/geometry'
 import { simulate, floorPlan, pitch } from '../src/models'
 import { trips } from '../content/route-map'
@@ -102,6 +102,10 @@ for (const locale of ['en', 'zh'] as const) {
   ])
     assert.ok(html.includes(term), term)
   assert.match(readFileSync('dist' + pdf(locale), 'latin1').slice(0, 8), /^%PDF-1\./)
+  assert.match(readFileSync('dist' + projectPDF(locale), 'latin1').slice(0, 8), /^%PDF-1\./)
+  const sheetLink = 'href="' + projectPDF(locale) + '" download'
+  assert.ok(html.includes(sheetLink))
+  assert.ok(readFileSync('dist' + root(locale) + 'code/index.html', 'utf8').includes(sheetLink))
   const cues = Array.from(
     readFileSync('dist/media/shift-' + locale + '.vtt', 'utf8').matchAll(/^00:(\d+\.\d+) -->/gm),
     (match) => Number(match[1]),

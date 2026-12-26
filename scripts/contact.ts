@@ -1,23 +1,9 @@
-import { execFileSync } from 'node:child_process'
+import { qr, checkQR } from './qr'
 import { writeFileSync } from 'node:fs'
 import { profile } from '../content/profile'
 import { contactPrint, esc, root, switchLang } from '../src/html'
 import { preview } from './preview.mjs'
 import { browser } from './chromium'
-
-// Called only when contact details or the address of the website change.
-// No contact details reach a QR provider. Both codes contain plain homepage URLs.
-const python = process.env.PYTHON ?? 'python'
-const encoder = 'scripts/card_code.py'
-function qr(address: string) {
-  const grid = execFileSync(python, [encoder, address], { encoding: 'utf8' }).trim().split(/\r?\n/)
-  const size = grid.length + 4
-  const path = grid
-    .map((line, y) => [...line].map((bit, x) => (bit === '1' ? `M${x} ${y}h1v1h-1z` : '')).join(''))
-    .join('')
-  return `<svg width="${size * 11.5}" viewBox="-2 -2 ${size} ${size}" shape-rendering="crispEdges">
-    <path fill="var(--print)" d="${path}"/></svg>`
-}
 
 const { server, url } = await preview()
 const chrome = await browser()
@@ -93,7 +79,7 @@ try {
         img.width = w
       }, size)
       const input = size === 1080 ? jpg : await image.screenshot()
-      console.log(execFileSync(python, [encoder, address, 'check'], { input, encoding: 'utf8' }).trim())
+      console.log(checkQR(address, input))
     }
     writeFileSync('public' + print, jpg)
     writeFileSync('dist' + print, jpg)

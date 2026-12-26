@@ -412,6 +412,24 @@ nav a,
 .btn.primary:hover .icon {
   transform: translateY(var(--ring));
 }
+.project-download {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--hit);
+  margin-top: var(--s3);
+  gap: var(--s2);
+  font-size: var(--sm);
+  font-weight: var(--bold);
+}
+.project-download .icon {
+  color: var(--accent);
+  width: var(--s4);
+}
+.project-download:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--s1);
+}
 .machine {
   position: relative;
   width: 111%;

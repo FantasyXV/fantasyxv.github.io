@@ -3,13 +3,14 @@ import type { Page } from 'playwright-core'
 import type { Lang } from '../content/profile'
 import { readme, repository } from '../content/repositories'
 import { tours } from '../src/code/tours'
-import { root, url } from '../src/html'
+import { projectPDF, root, url } from '../src/html'
 import { station } from '../src/onward'
 
 export async function tryCode(p: Page, origin: string, l: Lang) {
   const page = origin + root(l) + 'code/'
   await p.setViewportSize(l === 'en' ? { width: 1440, height: 900 } : { width: 390, height: 844 })
   await p.goto(page + '?digits=invalid&pinyin=-1')
+  assert.equal(await p.locator('.code-cover .project-download[download]').getAttribute('href'), projectPDF(l))
   assert.equal(await p.locator('.run-switch input:checked[value="0"]').count(), tours.length)
   // Intercept this page's write without touching the system clipboard.
   await p.evaluate(() =>

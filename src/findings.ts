@@ -6,7 +6,7 @@ import { tours, type CodeProject } from './code/tours'
 import { examples } from './digits/ink'
 import { impact } from './digits/impact'
 import { updates } from './digits/lessons'
-import { esc, icon, root, switchLang, url } from './html'
+import { esc, icon, projectDownload, root, switchLang, url } from './html'
 import { comparisons } from './line/comparison'
 import { station } from './onward'
 import { runs } from './search/archive'
@@ -89,32 +89,32 @@ function pairs() {
     .join('')
 }
 
+// The printed sheet and web gallery lead to the same settings and share
+// the plotted values, even when the code guide opens on a different test.
+export function resultCard(l: Lang, id: CodeProject['id']) {
+  const record = tours.find((item) => item.id === id)!
+  const { code, project } = station(record)
+  const page = url(l, record.slug)
+  const example = id === 'line' ? '#compare-line' : id === 'dpasa' ? '#trials' : record.cases[0].route
+  const art = { pinyin: words, line: mill, digits: lesson, benchmark: replies, dpasa: pairs }
+  const chart = `<svg aria-hidden="true" viewBox="0 0 220 80" width="220" height="80">${art[id]()}</svg>`
+  return { code, name: project.title[l], page, chart, target: page + example }
+}
+
 export function findings(l: Lang) {
   const t = switchLang(l)
-  function entry(
-    id: CodeProject['id'],
-    art: string,
-    headline: string,
-    note: string,
-    action: string,
-    anchor?: string,
-  ) {
-    const record = tours.find((item) => item.id === id)!
-    const { code, project } = station(record)
-    const page = url(l, record.slug)
-    const destination = esc(page + (anchor ?? record.cases[0].route))
-    const name = esc(project.title[l])
+  function entry(id: CodeProject['id'], headline: string, note: string, action: string) {
+    const { code, name: title, page, chart, target } = resultCard(l, id)
+    const name = esc(title)
     return `<article data-finding="${id}">
-      <div class="finding-art">
-        <svg aria-hidden="true" viewBox="0 0 220 80" width="220" height="80">${art}</svg>
-      </div>
+      <div class="finding-art">${chart}</div>
       <div class="finding-name">
         <a href="${page}" class="work-field"><b>${code}</b>${name}</a>
         <h3>${esc(headline)}</h3>
       </div>
       <p>${esc(note)}</p>
       <div class="finding-links">
-        <a href="${destination}">${action} ${icon('arrow')}</a>
+        <a href="${esc(target)}">${action} ${icon('arrow')}</a>
         <a href="${root(l)}code/#${id}">${icon('code')}${t('Run code', '執行程式')}<span class="sr"> · ${name}</span></a>
       </div>
     </article>`
@@ -123,7 +123,6 @@ export function findings(l: Lang) {
   return `<div id="findings" class="findings">
     ${entry(
       'pinyin',
-      words(),
       t('One guess too many', '多留一個，反而選錯'),
       t(
         'My decoder picked piao for 票, the letter model’s second choice. Add one more guess from the syllable model and gao wins.',
@@ -133,18 +132,15 @@ export function findings(l: Lang) {
     )}
     ${entry(
       'line',
-      mill(),
       t('Eight parts in 13 seconds', '八件零件，13 秒完工'),
       t(
         'I doubled the waiting space in my simulation. The batch still took 29 seconds. A faster mill saved 16 seconds.',
         '我把暫存區加大一倍，這批零件在模擬中仍要 29 秒才做完。加快銑床才省下 16 秒。',
       ),
       t('Compare lines', '比較產線'),
-      '#compare-line',
     )}
     ${entry(
       'digits',
-      lesson(),
       t('715 new errors in one step', '教錯一次，715 張從對變錯'),
       t(
         'I taught my network to read this 4 as a 9. On 10,000 test images, that same update also fixed 26 of its earlier mistakes.',
@@ -154,25 +150,22 @@ export function findings(l: Lang) {
     )}
     ${entry(
       'benchmark',
-      replies(),
       t('37 correct replies failed', '37 筆答對卻沒得分'),
       t(
         'I tested five models in two languages. Of 600 replies, 572 got the answer right. Only 535 also passed the evidence checks.',
         '我用中英兩種語言測試五個模型。600 筆回答中，572 筆答對內容，其中 535 筆也通過證據檢查。',
       ),
       t('Check the scores', '查看評分'),
-      '#scores',
     )}
     ${entry(
       'dpasa',
-      pairs(),
       t('21 wins weren’t enough', '贏了 21 次，平均卻輸了'),
       t(
         'On F24 in 10 dimensions, our new search rule won 21 of 25 runs. Four big wins gave the original a lower average error.',
         '在十維的 F24 測試中，新版演算法在 25 次實驗裡贏了 21 次。但初版有 4 次大勝，平均誤差反而較低。',
       ),
       t('Inspect all 25', '逐次比較'),
-      '#trials',
     )}
+    ${projectDownload(l)}
   </div>`
 }

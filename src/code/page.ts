@@ -1,6 +1,6 @@
 import { bi, profile, type Lang } from '../../content/profile'
 import { readme, repository } from '../../content/repositories'
-import { esc, icon, outside, root, switchLang, url } from '../html'
+import { esc, icon, outside, projectDownload, root, switchLang, url } from '../html'
 import { station } from '../onward'
 import { monitor } from './monitor'
 import { tours, type CodeProject } from './tours'
@@ -121,7 +121,8 @@ export function codePage(l: Lang) {
      <p>${codeIntro[l]}</p>
    </div>
    ${monitor()}
-   <ol class="code-contents">
+   <div class="code-index">
+    <ol class="code-contents">
      ${tours
        .map(
          (project) => `<li>
@@ -133,7 +134,9 @@ export function codePage(l: Lang) {
        </a></li>`,
        )
        .join('')}
-   </ol>
+    </ol>
+    ${projectDownload(l)}
+   </div>
   </header>
   <div class="paper">
    <div class="wrap">${tours.map((project) => projectSection(l, project)).join('')}</div>
