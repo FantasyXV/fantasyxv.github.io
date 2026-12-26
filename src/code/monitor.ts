@@ -5,7 +5,7 @@ import { examples, raster } from '../digits/ink'
 import { impact } from '../digits/impact'
 import { updates } from '../digits/lessons'
 import { comparisons } from '../line/comparison'
-import { experiment } from '../search/moves'
+import { experiment, maps } from '../search/moves'
 import { shortlist } from '../voice/search'
 
 // Three projected corners of the monitor, checked by npm run terminal.
@@ -52,7 +52,7 @@ function memory() {
      <text x="395" y="181" font-size="96">${totals.strict}</text><text x="395" y="269" font-size="71" class="lit">${totals.gap}</text>`
 }
 function shift() {
-  const frames = experiment('relative', [0, 0]).slice(0, 6)
+  const frames = experiment('relative', maps[0]).slice(0, 6)
   return `<g transform="translate(260 193)">
     ${[54, 105, 157].map((r) => `<circle fill="none" stroke="currentColor" r="${r}" stroke-width="3" opacity=".4"/>`).join('')}
     ${frames[0].points.map((p, i) => `<circle cx="${p[0] * 64}" cy="${p[1] * 64}" r="8"/><polyline stroke="currentColor" fill="none" stroke-width="4" points="${frames.map((f) => f.points[i].map((v) => (v * 64).toFixed(1)).join(',')).join(' ')}"/>`).join('')}

@@ -15,7 +15,7 @@ import {
 import { type Act } from '../shop'
 import { blend, ease } from '../camera'
 import { clearing, slate, cedar, vermilion } from './forest'
-import { type Point as Location, targets, experiment, rounds } from '../../search/moves'
+import { type Point as Location, maps, experiment, rounds } from '../../search/moves'
 
 const turquoise = '#83ffdc'
 const blue = 0x104c5a
@@ -136,7 +136,10 @@ export function measure(kit: Workshop, floor: Group): Act {
     p.ball(0, 0, 0.735, 0.036, 0.036, 0.036, light)
     p.glow(0.03, 0.02, 0.774, 0.693, 0xff9239)
   })
-  const traces = targets.map((goal) => experiment('relative', goal))
+  // The stop offers the three physical flag locations. Rescaling units is
+  // available in the project, where the charts can convert the paths back.
+  const targets = maps.filter(({ scale }) => scale === 1)
+  const traces = targets.map((map) => experiment('relative', map))
   const scouts = traces[0][0].points.map(() =>
     kit.moving(board, (p) => {
       p.ball(0, 0, 0, 0.061, 0.061, 0.063, turquoise)
@@ -149,7 +152,7 @@ export function measure(kit: Workshop, floor: Group): Act {
     return d > 0.928 ? 0 : Math.min(0.25, 0.05 * Math.ceil((0.929 - d) / 0.17))
   }
   return (choice, t) => {
-    const goal = targets[choice]
+    const goal = targets[choice].goal
     rings.position.x = goal[0] * unit
     const pos = rounds * t * t * t
     const k = Math.min(rounds - 1, Math.floor(pos))

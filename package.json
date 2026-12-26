@@ -19,6 +19,7 @@
     "phrasebook": "tsx scripts/phrasebook.ts",
     "posters": "tsx scripts/study-posters.ts",
     "terminal": "tsx scripts/terminal.ts",
+    "trials": "tsx scripts/trials.ts",
     "negatives": "tsx scripts/negatives.ts",
     "crossing": "tsx scripts/river.ts",
     "music": "tsx scripts/music.ts",

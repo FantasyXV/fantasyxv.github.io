@@ -120,7 +120,7 @@ export const mountainProjects = [
     ),
     action: bi('Compare the rules', '比較搜尋規則'),
     parameter: 'goal',
-    values: ['center', 'east', 'west'],
+    values: ['center', 'east', 'west', 'scale'],
   },
   {
     id: 'delivery',

@@ -1,3 +1,4 @@
 # Preserve the byte-identical published dataset on Windows and Pages.
 /public/documents/memory-verdicts.csv text eol=lf
 /public/documents/digit-updates.csv text eol=lf
+/public/documents/relative-dpasa-runs.csv text eol=lf

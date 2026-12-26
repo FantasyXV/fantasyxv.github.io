@@ -1,9 +1,9 @@
 import type { StationOptions } from '../studies/boot'
-import { repo, revision } from '../../content/ranks'
 import { icon, switchLang } from '../html'
 import { demoLink } from '../browser/demo-link'
-import { rounds, targets } from './moves'
-import { align, position, seeds, trail, rankList, rules, type Run } from './plates'
+import { rounds, maps as changes } from './moves'
+import { align, position, seeds, trail, rules, type Run } from './plates'
+import { connectReport } from './report'
 
 export function start({ l, root, initial, select }: StationOptions) {
   const t = switchLang(l)
@@ -32,7 +32,17 @@ export function start({ l, root, initial, select }: StationOptions) {
   const round = root.querySelector('[data-round]')!
   const seed = root.querySelector('[data-seed]')!
   const key = root.dataset.values!.split(',')
-  demoLink(l, () => `?goal=${key[shift]}&seed=${seeds[random]}&round=${step}`, invalid)
+  function settings() {
+    return { seed: String(seeds[random]), round: String(step), ...report.options() }
+  }
+  function query() {
+    return '?' + new URLSearchParams({ goal: key[shift], ...settings() })
+  }
+  const report = connectReport(l, params, (hash) => {
+    const search = select(shift, settings())
+    history.replaceState(history.state, '', '?' + search + hash)
+  })
+  demoLink(l, query, invalid)
 
   function update() {
     maps.forEach((m, i) => {
@@ -51,8 +61,8 @@ export function start({ l, root, initial, select }: StationOptions) {
       ? t('Both rules begin with the same twelve points.', '兩種規則的 12 個起點完全相同。')
       : !shift
         ? t(
-            'No shift yet. Both maps match their own reference. Try East or West.',
-            '尚未平移，兩張圖都與各自的基準吻合。試試東移或西移。',
+            'Each map matches its own reference. Try East or Rescale.',
+            '兩張圖都與各自的基準吻合。試試東移或放大。',
           )
         : t(
             `${runs[0].fits[step]} matches for the original rule. ${runs[1].fits[step]} for the relative rule. Each ring marks a point from the center run.`,
@@ -63,8 +73,8 @@ export function start({ l, root, initial, select }: StationOptions) {
   function reset() {
     shifts.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.shift) === shift)))
     seed.textContent = String(seeds[random])
-    runs = rules.map((rule) => align(targets[shift], rule, seeds[random]))
-    select(shift)
+    runs = rules.map((rule) => align(changes[shift], rule, seeds[random]))
+    select(shift, settings())
     update()
   }
   function pause() {
@@ -119,29 +129,5 @@ export function start({ l, root, initial, select }: StationOptions) {
     if (document.hidden) pause()
   })
 
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-dim]')
-  const list = document.querySelector('[data-ranks]')!
-  const dataset = document.querySelector<HTMLAnchorElement>('[data-datafile]')!
-  const problem = document.querySelector<HTMLSelectElement>('[data-function-id]')!
-  let dimension = 0
-  function render() {
-    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === dimension)))
-    list.innerHTML = rankList(l, dimension, Number(problem.value))
-    dataset.href =
-      repo +
-      '/blob/' +
-      revision +
-      '/results/cec2017_D' +
-      (dimension === 0 ? '10' : '30') +
-      '_analysis/summary.csv'
-  }
-  buttons.forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        dimension = i
-        render()
-      }),
-  )
-  problem.onchange = render
   reset()
 }

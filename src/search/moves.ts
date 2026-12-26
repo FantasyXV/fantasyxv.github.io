@@ -1,21 +1,23 @@
 // A small geometry experiment based on the two move equations in
-// github.com/FantasyXV/Relative-DPASA. It isolates translation. Both
+// github.com/FantasyXV/Relative-DPASA. It isolates translation and scale. Both
 // coordinates participate, with no strategy learning, archive or polishing.
 export type Point = [x: number, y: number]
 export type Rule = 'original' | 'relative'
-export const targets: Point[] = [
-  [0, 0],
-  [3, 0],
-  [-3, 0],
+export type MapChange = { goal: Point; scale: number }
+export const maps: MapChange[] = [
+  { goal: [0, 0], scale: 1 },
+  { goal: [3, 0], scale: 1 },
+  { goal: [-3, 0], scale: 1 },
+  { goal: [0, 0], scale: 1024 },
 ]
 export const rounds = 22
 const count = 12
-const radius = 2.75
 export const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
-export function experiment(rule: Rule, goal: Point, seed = 513) {
-  // Shift the starts, the box and the goal together. Draws and candidate
-  // order stay the same. Each rule can be compared with its unshifted run.
+export function experiment(rule: Rule, { goal, scale }: MapChange, seed = 513) {
+  // Change coordinates before the first draw and inside the actual equations.
+  // Measure losses in the original units so we compare the same objective.
+  const radius = 2.75 * scale
   function draw() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed / 2 ** 32
@@ -24,7 +26,7 @@ export function experiment(rule: Rule, goal: Point, seed = 513) {
   let points: Point[] = Array.from({ length: count }, () => [coordinate(0), coordinate(1)])
   function frame() {
     const order = points
-      .map((point, i) => ({ point, i, loss: distance(point, goal) }))
+      .map((point, i) => ({ point, i, loss: distance(point, goal) / scale }))
       .sort((a, b) => a.loss - b.loss)
     return { points, best: order[0], second: order[1] }
   }

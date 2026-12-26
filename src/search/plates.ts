@@ -1,15 +1,18 @@
 import type { Lang } from '../../content/profile'
 import { switchLang } from '../html'
 import { byRank } from '../../content/ranks'
-import { experiment, distance, targets, type Point, type Rule } from './moves'
+import { experiment, distance, maps, type MapChange, type Point, type Rule } from './moves'
 
 export const rules: Rule[] = ['original', 'relative']
 export const seeds = [513, 345, 746, 1229, 2026, 5, 6781]
-export function align(goal: Point, rule: Rule, seed: number) {
-  const base = experiment(rule, targets[0], seed)
-  const frames = experiment(rule, goal, seed)
-  // Compare points after removing the same translation from every path.
-  const local = frames.map((x) => x.points.map(([a, b]) => [a - goal[0], b - goal[1]] as Point))
+export function align(map: MapChange, rule: Rule, seed: number) {
+  const base = experiment(rule, maps[0], seed)
+  const frames = experiment(rule, map, seed)
+  // Undo the coordinate change only when comparing and plotting the paths.
+  const { goal, scale } = map
+  const local = frames.map((x) =>
+    x.points.map(([a, b]) => [(a - goal[0]) / scale, (b - goal[1]) / scale] as Point),
+  )
   const fits = frames.map((_, i) => local[i].filter((p, k) => distance(base[i].points[k], p) < 1e-6).length)
   return { base, frames, local, fits }
 }
@@ -34,9 +37,9 @@ export function position(p: Point) {
   const [x, y] = point(p)
   return `translate(${x}px,${y}px)`
 }
-export function plot(l: Lang, rule: Rule, goal: Point, k: number) {
+export function plot(l: Lang, rule: Rule, map: MapChange, k: number) {
   const t = switchLang(l)
-  const run = align(goal, rule, seeds[0])
+  const run = align(map, rule, seeds[0])
   return `<div class="rule-map" data-map="${rule}">
    <h3>${rule === 'original' ? t('Original', '原始規則') : 'Relative DPASA'}</h3>
    <svg viewBox="-167 -167 334 334" aria-hidden="true">

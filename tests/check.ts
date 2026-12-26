@@ -128,6 +128,12 @@ assert.deepEqual(
 )
 assert.ok(existsSync('dist/images/taipei-night.webp'))
 const previews = new Set<string>()
+// Standalone numbers still fail the check. Decimal parts of numeric scores
+// can start with 09 and have exactly ten digits in the run table.
+const mobile = /\+886 |(?<!\d\.)\b09\d{8}\b/
+assert.match('tel:0900000000', mobile)
+assert.match('call +886 900', mobile)
+assert.doesNotMatch('123.0900000000', mobile)
 let checked = 0
 for (const name of pages) {
   const html = readFileSync('dist/' + name, 'utf8')
@@ -151,7 +157,8 @@ for (const name of pages) {
   assert.equal(file.readUInt16BE(0), 0xffd8)
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
   assert.equal(ids.length, new Set(ids).size, name)
-  assert.doesNotMatch(html, /undefined|FIXME|localhost|127\.0\.0\.1|file:\/\/|[A-Z]:\\|\+886 |\b09\d{8}\b/i)
+  assert.doesNotMatch(html, /undefined|FIXME|localhost|127\.0\.0\.1|file:\/\/|[A-Z]:\\/i)
+  assert.doesNotMatch(html, mobile)
   for (const [, attribute, value] of html.matchAll(/(href|src|data-href)="([^"]+)"/g)) {
     if (value.startsWith('mailto:')) {
       assert.ok([profile.primary, profile.academic].includes(value.slice(7)))

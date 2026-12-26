@@ -50,6 +50,8 @@ export function guide(l: Lang, path: string, html: string) {
           ],
           ['decoder', t('Decoder', '解碼')],
           ['impact', t('One update', '更新一次')],
+          ['trials', t('25 runs', '實驗紀錄')],
+          ['budget', t('Evaluations', '評估次數')],
           ['timeline', t('Assembly', '組裝實驗')],
           ['evidence', t('Results', '實驗結果')],
           ['exhibition', t('Geneva', '日內瓦')],

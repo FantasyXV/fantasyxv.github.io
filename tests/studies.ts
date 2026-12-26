@@ -17,7 +17,9 @@ import { confusion } from '../src/digits/scorecard'
 import { finding } from '../src/fieldnotes/edition'
 import { authorize, deliver, run } from '../src/hikari/run'
 import { observe, pose } from '../src/piguardian/response'
-import { targets } from '../src/search/moves'
+import { maps } from '../src/search/moves'
+import { runs } from '../src/search/archive'
+import { axisFor, defaultProblem, trialSummary, runValues } from '../src/search/trials'
 import { align, seeds } from '../src/search/plates'
 import { schedule } from '../src/tram/route'
 import { stillsFor, lines } from '../src/tram/lines'
@@ -196,13 +198,51 @@ for (const d of [0, 1]) {
   assert.equal(mean[1].name, 'R-DPASA')
   assert.equal(mean[1].value.toFixed(2), ['2.38', '2.21'][d])
   assert.equal(mean[5].index, 5)
+  const higherError: number[] = []
+  for (const [i, series] of runs[d].entries()) {
+    assert.ok(series.every((row) => row.length === 25 && row.every((n) => Number.isFinite(n) && n >= 0)))
+    const [first, final] = trialSummary(series).stats
+    const axis = axisFor(series)
+    for (const n of series.flat()) {
+      for (const log of [true, false]) {
+        const height = axis.height(n, log)
+        assert.ok(height >= 0 && height <= 100)
+        if (n > 0 && log === axis.compressed) assert.ok(height >= 1)
+      }
+    }
+    for (let run = 1; run <= 25; run++) {
+      const [a, b] = [...runValues('en', series, run).matchAll(/<b>([^<]+)<\/b>/g)].map((item) =>
+        Number(item[1]),
+      )
+      assert.equal(Math.sign(a - b), Math.sign(series[0][run - 1] - series[1][run - 1]))
+    }
+    assert.equal(Math.sign(final.mean - first.mean), Math.sign(ranks[d][i][1] - ranks[d][i][5]))
+    if (final.mean > first.mean) higherError.push(functions[i])
+  }
+  assert.deepEqual(higherError, d === 0 ? [6, 24] : [])
+  const example = runs[d][defaultProblem]
+  const summary = trialSummary(example)
+  assert.equal(summary.better, [21, 25][d])
+  assert.equal(summary.stats[0].mean.toFixed(2), ['188.25', '268.23'][d])
+  assert.ok(example[1].every((n) => n === 200))
 }
 for (const seed of seeds)
-  for (const target of targets) {
+  for (const target of maps) {
     const shifted = align(target, 'relative', seed)
     assert.ok(shifted.fits.every((n) => n === 12))
     const control = align(target, 'original', seed)
-    if (target[0] !== 0) assert.ok(control.fits.some((n) => n !== 12))
+    if (target !== maps[0]) assert.ok(control.fits.some((n) => n !== 12))
+    if (target.scale !== 1) {
+      assert.deepEqual(
+        shifted.frames.map((frame) => frame.best.loss),
+        shifted.base.map((frame) => frame.best.loss),
+      )
+      assert.deepEqual(
+        shifted.local,
+        shifted.base.map((frame) => frame.points),
+      )
+      assert.deepEqual(control.local[0], control.base[0].points)
+    }
   }
 for (let delay = 0; delay <= 45; delay++) {
   const checks = report(original, delay)

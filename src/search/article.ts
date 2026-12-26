@@ -2,23 +2,24 @@ import type { Edition } from '../studies/page'
 import { functions, repo, revision } from '../../content/ranks'
 import { switchLang, icon, outside, studyLink } from '../html'
 import { plot, seeds, rules, rankList } from './plates'
-import { targets, rounds } from './moves'
+import { maps, rounds } from './moves'
+import { pairs } from './pairs'
 
 export const dpasa: Edition = (l) => {
   const t = switchLang(l)
   return {
     question: t('Move the mountain', '把山往旁邊移'),
     intro: t(
-      'Shift the flag, the map and all 12 starting points together. Does the search take the same path? Each view stays centered on its flag.',
-      '把目標、地圖和 12 個起點一起平移。搜尋路徑還會一樣嗎？兩張圖都以旗子為中心。',
+      'Move the whole map east or west, or multiply every coordinate by 1,024. When we undo the change, do the 12 search paths still match the rings?',
+      '把整張地圖往東或往西移，或將所有座標放大 1,024 倍。換回原座標後，12 個點走的路徑還會和圓環吻合嗎？',
     ),
     defaultOption: 1,
     instrument: `<div class="surveyor">
-   <div class="shift-row" role="group" aria-label="${t('Horizontal shift', '沿水平方向平移')}">
-    ${[2, 0, 1].map((i, j) => `<button data-shift="${i}" aria-pressed="${i === 1}">${[t('West', '西移'), t('Center', '原點'), t('East', '東移')][j]} <span>${['−3', '0', '+3'][j]}</span></button>`).join('')}
+   <div class="shift-row" role="group" aria-label="${t('Change the coordinates', '改變座標')}">
+    ${[2, 0, 1, 3].map((i, j) => `<button data-shift="${i}" aria-pressed="${i === 1}">${[t('West', '西移'), t('Center', '原點'), t('East', '東移'), t('Rescale', '放大')][j]} <span>${['−3', '0', '+3', '×1,024'][j]}</span></button>`).join('')}
    </div>
    <div class="survey-maps">
-    ${rules.map((rule) => plot(l, rule, targets[1], 4)).join('')}
+    ${rules.map((rule) => plot(l, rule, maps[1], 4)).join('')}
     <div class="survey-controls">
      <div class="survey-legend"><span>${t('This run', '這一次')}</span><span>${t('Center run', '原點時')}</span></div>
      <div class="survey-step"><b>${t('Round', '回合')} <span data-round>4</span> / ${rounds}</b><button data-search-play>${icon('play')}<span>${t('Play', '播放')}</span></button></div>
@@ -32,7 +33,7 @@ export const dpasa: Edition = (l) => {
      ${studyLink(l, t('Copy comparison', '複製比較連結'))}
     </div>
    </div>
-   <p class="search-disclosure">${t('A two-dimensional illustration of one change. Both rules reuse the same random draws, accept only closer points and redraw their parameters each round. The full project also learns which strategies to use.', '這是用二維空間示範其中一項改動。兩種規則使用相同的亂數，每回合重新抽參數，只接受更接近目標的位置。完整版本還會學習如何選擇策略。')}</p>
+   <p class="search-disclosure">${t('This two-dimensional example tests whether a path stays the same. A point can miss its ring and still get closer to the flag. Both rules use the same random draws and accept only closer points. The full optimizer also learns which strategies to use.', '這個二維範例用來比較路徑是否相同。即使沒對上圓環，點也可能離旗子更近。兩種規則使用相同的亂數，只接受更靠近旗子的點。完整版本還會學習如何選擇策略。')}</p>
    </div>`,
     method: `<section class="spread">
     <div class="reading">
@@ -45,17 +46,22 @@ export const dpasa: Edition = (l) => {
     <section class="rankings" aria-labelledby="ranking-head">
       <h3 id="ranking-head">${t('29 test functions', '29 個測試函數')}</h3>
       <p>${t('Each rank compares mean error over 25 runs. Lower is better. Ties split the ranks.', '每個函數用 25 次執行的平均誤差排名。名次越小越好，同分取平均名次。')}</p>
-      <div class="rank-picker">
+      <fieldset class="rank-picker" disabled>
+       <legend class="sr">${t('Rankings', '排名')}</legend>
        <div role="group" aria-label="${t('Dimensions', '維度')}"><button data-dim="0" aria-pressed="true">10 D</button><button data-dim="1" aria-pressed="false">30 D</button></div>
        <select data-function-id aria-label="${t('Problem', '選擇問題')}">
         <option value="-1">${t('Mean rank', '平均名次')}</option>
         ${functions.map((n, i) => `<option value="${i}">F${n}</option>`).join('')}
        </select>
-      </div>
+      </fieldset>
       <ol data-ranks>${rankList(l, 0, -1)}</ol>
       <p>${t('We used our corrected opfunu 1.0.1 implementation of CEC 2017. These ranks apply to our setup. The paper setting for DPASA used a larger evaluation budget.', '我們修正了 opfunu 1.0.1 版的 CEC 2017 實作。名次只適用於這次實驗。DPASA 的論文設定使用了更多評估次數。')}</p>
-      ${outside(repo + '/blob/' + revision + '/results/cec2017_D10_analysis/summary.csv', t('Source data', '原始資料')).replace('class="out"', 'class="out" data-datafile')}
+      <div class="rank-sources">
+       <a href="#trials">${t('Compare 25 runs', '比對 25 次結果')} · <span data-example-name>F24</span> ${icon('down')}</a>
+       ${outside(repo + '/blob/' + revision + '/results/cec2017_D10_analysis/summary.csv', t('Source data', '原始資料')).replace('class="out"', 'class="out" data-datafile')}
+      </div>
     </section>
-   </section>`,
+   </section>
+   ${pairs(l)}`,
   }
 }
