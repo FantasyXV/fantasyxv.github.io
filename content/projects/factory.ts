@@ -27,27 +27,27 @@ export const factory: Project = {
     '我開發工廠模擬系統和產線編輯器，讓使用者能實際比較不同決策。',
   ),
   intro: bi(
-    'At the end of the shift, four orders are packed and still sitting on the floor. The machines finished their work. The truck has already left.',
-    '班次結束，四張工單都包裝好了，貨卻還在廠內。機台準時完工，貨車已經開走了。',
+    'Eight seconds in, four parts stop on the belt. Rewind my simulation and try two fixes. Would you add space or speed up the mill?',
+    '第八秒，四個零件一起卡在輸送帶上。在我做的模擬器裡倒帶重來，你會加大暫存區，還是讓銑床加工得快一點？',
   ),
-  tools: 'Python · SimPy · JavaScript · 3D',
+  tools: 'Python · SimPy · TypeScript · 3D',
   cv: bi(
     'Built a factory simulator that can replay a shift. In a 72-order test run, moving one delivery earlier raised the forecast for on-time completions from 52 orders to 66.',
     '開發可追蹤工單、重播決策的工廠模擬系統。在 72 張工單的虛擬班次中，提早到料使預估準時完工數由 52 張提高至 66 張。',
   ),
   story: [
     {
-      heading: bi('Packed, but still here', '包好了，怎麼還沒出貨？'),
+      heading: bi('Four orders missed the truck', '四張工單沒趕上貨車'),
       text: bi(
-        'A late order should be explainable. I made each order leave a trail through the factory, down to the batch of parts and the cart that carried it. In this recording, six kits are waiting for drives.',
-        '我想知道一張工單究竟在哪裡耽擱了，就把每批零件的去向、哪輛車載走哪箱料都記下來。這段實機錄影從六個等不到驅動器的料箱開始。',
+        'In the desktop simulator I followed 72 orders through a two-hour shift. I can trace an order to its batch and the cart that moved it. The recording starts with six kits waiting for drives.',
+        '這段桌面版實機錄影中，我追蹤兩小時班次內的 72 張模擬工單。從每張工單可以查到零件批次，甚至是哪一輛搬運車載走了它。開場有六箱料件在等驅動器。',
       ),
     },
     {
       heading: bi('Where does the queue go?', '組裝站加速之後，瓶頸去哪了？'),
       text: bi(
-        'I record station history, tool wear, repairs and inspections so I can tell a failed machine from one waiting for room downstream. I keep a version of each change to compare two lines at the same moment.',
-        '把機台調快，可能只會塞滿檢驗站前的暫存區。我把機台狀態、工具磨耗、維修和品質檢查做成可追溯的紀錄，讓使用者分辨機台是故障，還是被下一站卡住。每次修改都會留下版本，可以在同一個模擬時刻比較。',
+        'In the desktop app I track tool wear, repairs and inspections to tell a breakdown from a blocked station. In this separate 120-second exercise, queue space is unlimited. Try making assembly faster than inspection. Where do the extra parts wait?',
+        '在桌面版，我記錄工具磨耗、維修和檢驗結果，好分辨機台是故障還是被下一站卡住。這裡另外做一個 120 秒練習，等候區不限容量。試著讓組裝比檢驗快，多出來的零件會在哪裡等？',
       ),
     },
     {

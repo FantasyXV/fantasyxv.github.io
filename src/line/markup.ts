@@ -1,17 +1,22 @@
 import { frontView } from './elevations'
 import { workshop } from './model'
+import { seconds, runNote } from './labels'
+import { comparisons, workshopComparison } from './comparison'
 import { icon, switchLang } from '../html'
 import type { Lang } from '../../content/profile'
 
 export function lineEditor(l: Lang) {
   const t = switchLang(l)
+  const sec = seconds(l)
+  const initial = comparisons[0]
+  const note = runNote(l, initial)
   const label = t('Line editor', '產線編輯器')
   const tool = (id: string, title: string, symbol: Parameters<typeof icon>[0], text = false) =>
     `<button type="button" data-line-${id} title="${title}" aria-label="${title}">${icon(symbol)}${text ? `<span>${title}</span>` : ''}</button>`
   return `<section class="line-lab" id="demo" aria-labelledby="line-title">
     <div class="line-copy">
       <h2 id="line-title">${t('Why did the belt stop?', '輸送帶為什麼停了？')}</h2>
-      <p>${t('Start with eight parts, one a second. Can you finish the batch sooner by changing just one station?', '先試八個零件，每秒一件。只調整一站，整批能提早多久完成？')}</p>
+      <p>${t('On the original line, U5 gets stuck at eight seconds. Try a one-second mill cycle or', '原始產線的 U5 在第八秒卡住了。試著把銑床調到每件一秒，或')} <a href="#compare-line">${t('compare three runs', '直接比較三次模擬')}</a>${t('.', '。')}</p>
     </div>
     <div class="line-mount">
     <div class="line-standby" aria-hidden="true">${workshop.stations.map((s) => frontView(s.kind, 0)).join('')}</div>
@@ -47,6 +52,7 @@ export function lineEditor(l: Lang) {
             <button type="button" data-line-pace aria-expanded="false" aria-controls="batch-pace"></button>
             ${tool('orbit', t('Rotate view', '切換視角'), 'orbit')}
             <button type="button" data-line-mode></button>
+            <span class="line-message" role="status"></span>
           </div>
           <div class="line-stage" role="group" aria-label="${t('Select a station on the model or use the station menu', '直接點選模型上的工站，或使用工站選單')}">
             <canvas aria-hidden="true" hidden></canvas><span class="part-tag" aria-hidden="true" hidden></span>
@@ -78,7 +84,6 @@ export function lineEditor(l: Lang) {
               <span class="pace-original" data-before-wait></span>
             </figcaption>
           </figure>
-          <span class="line-message" role="status"></span>
         </div>
         <div class="line-transport">
           <button type="button" data-line-play>${icon('play')}<span>${t('Run', '播放')}</span></button>
@@ -93,23 +98,23 @@ export function lineEditor(l: Lang) {
           </label>
         </div>
         <div class="line-diagnostic">
-          <button type="button" data-line-block>${icon('trace')}<span></span></button>
-          <p data-batch-action></p>
+          <button type="button" data-line-block>${icon('trace')}<span>${note.label}</span></button>
+          <p data-batch-action>${note.insight}</p>
           <button type="button" data-line-sheet aria-haspopup="dialog">${icon('pages')}${t('Run sheet', '模擬報表')}</button>
         </div>
       </div>
       <div class="line-adjust">
         <div class="batch-result" role="status">
           <span>${t('Batch finish', '整批完工')}</span>
-          <strong data-duration></strong>
-          <span data-delta></span>
+          <strong data-duration>${sec(initial.duration)}</strong>
+          <span data-delta>${t('Initial run', '初始批次')}</span>
         </div>
         <div class="line-station">
           <label for="station-kind">${t('Station', '工站')}</label>
           <select id="station-kind"></select>
         </div>
         <div class="cycle-value">
-          <label for="cycle" data-cycle-label></label><output for="cycle" data-cycle-value></output>
+          <label for="cycle" data-cycle-label>${t('Cycle per part', '單件週期')}</label><output for="cycle" data-cycle-value>${sec(workshop.stations[2].value)}</output>
         </div>
         <div class="cycle-slider">
           ${tool('subtract', t('Decrease setting', '減少設定值'), 'minus')}
@@ -149,5 +154,6 @@ export function lineEditor(l: Lang) {
     <dialog class="line-zoom" aria-label="${label}"></dialog>
     <p class="lab-credit">${t('Select a station to edit this simulation. Open Timing to compare how long each part waits in both runs.', '選取工站，修改模擬條件。開啟時間圖，比較兩次模擬中每個零件的等待時間。')}</p>
     <noscript><p>${t('The eight parts finish in 29 seconds. A one-second mill cycle cuts that to 13. Enable JavaScript to edit the line, or watch the recorded shift below.', '八件原本要 29 秒才做完，把銑床週期調成一秒後，整批 13 秒就能完成。開啟 JavaScript 可以操作產線，也可以直接觀看下方的班次錄影。')}</p></noscript>
-  </section>`
+  </section>
+  ${workshopComparison(l)}`
 }

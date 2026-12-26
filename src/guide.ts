@@ -32,10 +32,16 @@ export function guide(l: Lang, path: string, html: string) {
           'demo',
           page?.slug === 'chinese-pronunciation-master'
             ? t('Pinyin', '拼音辨識')
-            : t('Experiment', '互動實驗'),
+            : page?.slug === 'digital-twin-factory'
+              ? t('Line editor', '產線編輯')
+              : t('Experiment', '互動實驗'),
         ],
-        ['making', t('Process', '開發過程')],
-        ['timeline', t('Timing', '時序分析')],
+        ['compare-line', t('Compare runs', '比較產線')],
+        [
+          'making',
+          page?.slug === 'digital-twin-factory' ? t('Shift recording', '班次錄影') : t('Process', '開發過程'),
+        ],
+        ['timeline', t('Assembly', '組裝實驗')],
         ['evidence', t('Results', '實驗結果')],
         ['exhibition', t('Geneva', '日內瓦')],
         ['pitch', t('Bonus pitch lab', '延伸練習')],

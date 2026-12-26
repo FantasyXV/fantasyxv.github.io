@@ -83,7 +83,7 @@ const sheets: Record<string, string[]> = {
   ],
   chapter: ['instruments', 'cover', 'posters', 'chapters'],
   voice: ['cinema', 'voice', 'listening', 'recognition', 'booth'],
-  line: ['line', 'timing', 'sheet', 'film'],
+  line: ['line', 'timing', 'sheet', 'film', 'comparison'],
   town: ['town', 'postcard'],
   plan: ['plan', 'proposal'],
   reach: ['reach', 'research'],

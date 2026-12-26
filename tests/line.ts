@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { journey, moment, production, schedule, visitLog, workshop, type Line } from '../src/line/model'
 
 import { encodeSetup, readSetup } from '../src/line/setup'
+import { comparisonSetup, comparisons, partTrace } from '../src/line/comparison'
 
 const bench = schedule(workshop)
 assert.equal(bench.duration, 29)
@@ -27,6 +28,46 @@ assert.deepEqual(
 assert.equal(stopped.stations[0][0].state, 'held')
 assert.equal(stopped.stations[1][1].state, 'queued')
 assert.equal(stopped.done, 1)
+assert.deepEqual(
+  comparisons.map((r) => r.duration),
+  [29, 29, 13],
+)
+assert.deepEqual(
+  comparisons.map((r) => r.block?.at),
+  [8, 11, undefined],
+)
+assert.deepEqual(partTrace(bench, 5).segments, [
+  { start: 4, end: 8, state: 'work' },
+  { start: 8, end: 10, state: 'held' },
+  { start: 10, end: 16, state: 'queue' },
+  { start: 16, end: 20, state: 'work' },
+])
+for (const { id } of bench.parts) {
+  const [original, extra, fast] = comparisons.map((run, i) => {
+    const trace = partTrace(run, id)
+    const route = journey(run.parts[id - 1])
+    assert.equal(trace.held + trace.queued, route.waiting)
+    assert.equal(trace.done - trace.enter, route.waiting + route.active)
+    let cursor = trace.enter
+    for (const segment of trace.segments) {
+      assert.equal(segment.start, cursor)
+      assert.ok(segment.end > segment.start)
+      cursor = segment.end
+    }
+    assert.equal(cursor, trace.done)
+    const setup = comparisonSetup(i, id)
+    assert.deepEqual(readSetup(encodeSetup(setup)), setup)
+    assert.equal(setup.time, Math.min(8, id + 3))
+    assert.equal(setup.line, run.line)
+    assert.equal(setup.part, id)
+    return trace
+  })
+  assert.equal(original.done, extra.done)
+  assert.ok(original.held >= extra.held)
+  assert.equal(original.held - extra.held, extra.queued - original.queued)
+  assert.equal(fast.held + fast.queued, 0)
+  assert.equal(original.done - fast.done, 2 * id)
+}
 assert.equal(schedule(production).duration, 88.5)
 assert.deepEqual(schedule(production).block, { at: 5, id: 2, station: 0 })
 

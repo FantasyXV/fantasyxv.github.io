@@ -2,7 +2,7 @@ import { profile, type Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
 import { frontView } from './elevations'
 import { changedLine, journey, workshop, type Run } from './model'
-import { stationName } from './view'
+import { stationName } from './labels'
 
 // The chart, machine settings and printout all use the editor's current schedule.
 // Only the reference line is rerun at the chosen batch size, in controller.ts.

@@ -1,24 +1,9 @@
 import type { Lang } from '../../content/profile'
 import { icon, switchLang } from '../html'
-import type { Frame, Line, Station } from './model'
+import type { Frame, Line } from './model'
+import { stationName } from './labels'
 import { frontView, frontMotion } from './elevations'
 import type { lineModel } from './miniature'
-
-export function stationName(l: Lang) {
-  const t = switchLang(l)
-  const names = {
-    conveyor: t('Conveyor', '輸送帶'),
-    buffer: t('Staging', '暫存區'),
-    machine: t('CNC mill', '銑床'),
-    inspect: t('Inspection', '檢驗'),
-    press: t('Press', '沖壓'),
-    wash: t('Washer', '清洗'),
-    label: t('Labeler', '貼標'),
-    pack: t('Packing', '包裝'),
-  }
-  return (s: Station, i?: number) =>
-    (i === undefined ? '' : String(i + 1).padStart(2, '0') + '  ') + names[s.kind]
-}
 
 export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) => void, planOnly = false) {
   const t = switchLang(l),
@@ -155,7 +140,8 @@ export function workshopView(editor: HTMLElement, l: Lang, select: (i: number) =
     spin?.dispose()
     spin = undefined
     failed = true
-    feedback.textContent = t(
+    feedback.textContent = t('2D only', '僅限平面圖')
+    feedback.title = t(
       '3D is unavailable. The floor plan has the same controls.',
       '這台裝置無法顯示 3D，平面圖可使用相同的控制功能。',
     )

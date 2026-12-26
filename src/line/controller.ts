@@ -4,8 +4,10 @@ import { defaults, moment, production, schedule, visitLog, workshop, type Kind, 
 import { batches, encodeSetup, intervals, readSetup, settings, stationLimit } from './setup'
 import { timing } from './timing'
 import { showRunSheet } from './sheet'
-import { stationName, workshopView } from './view'
+import { workshopView } from './view'
+import { stationName, seconds, runNote } from './labels'
 import { showWatch } from './watch'
+import { comparisons, connectComparison } from './comparison'
 import { translateDemo } from '../browser/demo-link'
 import { fillTrack } from '../browser/slider'
 
@@ -16,7 +18,7 @@ export function startLine(host: HTMLElement, l: Lang) {
   const key = (k: string) => get<HTMLButtonElement>('[data-line-' + k + ']')
   const select = (k: string) => get<HTMLSelectElement>('#' + k)
   const name = stationName(l)
-  const sec = (v: number) => +v.toFixed(2) + t('\u00a0s', '\u00a0秒')
+  const sec = seconds(l)
   const option = (v: number | string, text: string) => `<option value="${v}">${text}</option>`
   const scene = select('line-scenario'),
     pick = select('station-kind'),
@@ -52,7 +54,14 @@ export function startLine(host: HTMLElement, l: Lang) {
   let ticker = 0,
     anchor = 0,
     changing = false
-  type Edit = { line: Line; selected: number; part: number; time: number; baseline: typeof run }
+  type Edit = {
+    line: Line
+    selected: number
+    part: number
+    time: number
+    baseline: typeof run
+    timing?: boolean
+  }
   const history: Edit[] = []
   const draw = workshopView(editor, l, choose, restored?.view === 'plan')
   let values: number[] = []
@@ -64,8 +73,15 @@ export function startLine(host: HTMLElement, l: Lang) {
       .map((k) => option(k, name({ kind: k as Kind, value: 0 })))
       .join('')
 
-  function remember() {
-    history.push({ line: run.line, selected, part: focusPart, time: at, baseline })
+  function remember(restoreView = false) {
+    history.push({
+      line: run.line,
+      selected,
+      part: focusPart,
+      time: at,
+      baseline,
+      timing: restoreView ? !figure.hidden : undefined,
+    })
     if (history.length > 24) history.shift()
   }
   function pause() {
@@ -136,44 +152,10 @@ export function startLine(host: HTMLElement, l: Lang) {
     if (!entry.isIntersecting && ticker) pause()
   }).observe(editor)
   function coach() {
-    const { block, line } = run
     const jump = key('block')
-    jump.disabled = !block
-    jump.querySelector('span')!.textContent = block
-      ? t('First block · ', '首次堵塞 · ') + sec(block.at)
-      : t('No blockage', '沒有堵塞')
-    let insight = ''
-    if (block) {
-      const i = block.station
-      const visits = run.parts[block.id - 1].visits
-      const held = visits.findIndex((v) => v.station === i && v.leave > v.end && v.end === block.at)
-      const later = visits[held],
-        next = visits[held + 1]
-      const part = 'U' + block.id
-      const station = name(line.stations[i])
-      const duration = sec(later.leave - later.end)
-      insight = t(
-        `${part} waits ${duration} at ${station.toLowerCase()} for space downstream.`,
-        `${part} 卡在${station}，等了 ${duration} 才有空位往下送。`,
-      )
-      if (line.stations[next.station].kind === 'buffer' && next.leave > next.end) {
-        const queue = sec(next.leave - next.end)
-        insight = t(
-          `${part} waits ${duration} at the ${station.toLowerCase()}, then ${queue} in the buffer.`,
-          `${part} 在${station}卡了 ${duration}，進暫存區後又等了 ${queue}。`,
-        )
-      }
-    } else {
-      const first = run.parts[0].done
-      const last = run.parts[run.parts.length - 2]?.done
-      insight =
-        last === undefined
-          ? t(`One part finishes in ${sec(first)}.`, `一件耗時 ${sec(first)}。`)
-          : t(
-              `First part at ${sec(first)}. The last two finish ${sec(run.duration - last)} apart.`,
-              `首件在 ${sec(first)} 完工，最後兩件間隔 ${sec(run.duration - last)}。`,
-            )
-    }
+    const { label, insight } = runNote(l, run)
+    jump.disabled = !run.block
+    jump.querySelector('span')!.textContent = label
     get('[data-batch-action]').textContent = insight
   }
   function partLog() {
@@ -310,7 +292,11 @@ export function startLine(host: HTMLElement, l: Lang) {
     selected = previous.selected
     at = previous.time
     focusPart = previous.part
+    if (previous.timing !== undefined) showTiming(previous.timing)
+    linkMessage()
     rebuild()
+    if (previous.timing !== undefined)
+      window.history.replaceState(window.history.state, '', search() + '#demo')
   }
   key('block').onclick = () => {
     if (!run.block) return
@@ -461,6 +447,20 @@ export function startLine(host: HTMLElement, l: Lang) {
     }
   }
   translateDemo(search)
+  connectComparison(l, search, (index, setup) => {
+    remember(true)
+    linkMessage()
+    run = comparisons[index]
+    baseline = comparisons[0]
+    selected = setup.selected
+    focusPart = setup.part
+    at = setup.time
+    showTiming(true)
+    rebuild()
+    window.history.replaceState(window.history.state, '', search() + '#demo')
+    pace.scrub.focus({ preventScroll: true })
+    editor.scrollIntoView({ block: 'start' })
+  })
   showTiming(restored?.view === 'timing')
   if (code !== null && !restored)
     linkMessage(t('This setup is invalid. The original workshop is open.', '設定無效，已開啟原始產線。'))
