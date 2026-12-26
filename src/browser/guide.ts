@@ -49,10 +49,31 @@ export function guide() {
     item.addEventListener('focusin', () => show(item))
   }
   let returnTo: HTMLButtonElement
+  const chapters = dialog.querySelector<HTMLElement>('.chapter-menu')!
+  const items = chapters.querySelector<HTMLElement>('.chapter-items')!
+  const inline = document.querySelector<HTMLElement>('.on-page')!
+  const compact = matchMedia('(max-width: 1040px)')
+  const opener = document.querySelector<HTMLButtonElement>('.reading-line [data-guide]')!
+  const name = opener.getAttribute('aria-label')!
+  const sectionsName = chapters.querySelector('h2')!.textContent
+  const labelOpener = () =>
+    opener.setAttribute('aria-label', compact.matches ? name + ' · ' + sectionsName : name)
+  compact.addEventListener('change', labelOpener)
+  labelOpener()
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-guide]')) {
     button.hidden = false
     button.onclick = () => {
       returnTo = button
+      chapters.hidden = !compact.matches || !button.closest('.reading-line')
+      if (!chapters.hidden) {
+        // Use the same chapter order and current marker as the full reading bar.
+        const sections = [...inline.querySelectorAll('a[href^="#"]')]
+        items.replaceChildren(...sections.map((link) => link.cloneNode(true)))
+      }
+      dialog.setAttribute(
+        'aria-labelledby',
+        chapters.hidden ? 'directory-name' : 'chapter-heading directory-name',
+      )
       dialog.showModal()
       dialog.scrollTop = 0
       openShelf(current ? shelves.indexOf(current.closest('ol')!) : 0)
@@ -79,6 +100,22 @@ export function guide() {
   dialog.addEventListener('keydown', (event) => {
     if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
     const side = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    const next = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+    if (
+      !chapters.hidden &&
+      (side || next) &&
+      (event.target === close || chapters.contains(event.target as Node))
+    ) {
+      const links = [...chapters.querySelectorAll('a')]
+      const i = links.indexOf(event.target as HTMLAnchorElement)
+      event.preventDefault()
+      const target =
+        i === -1
+          ? (links.find((a) => a.hasAttribute('aria-current')) ?? links[0])
+          : links[(i + (side || next) + links.length) % links.length]
+      target.focus()
+      return
+    }
     if (side) {
       event.preventDefault()
       openShelf((layer + side + shelves.length) % shelves.length)
@@ -87,7 +124,6 @@ export function guide() {
     }
     const entries = [...shelves[layer].querySelectorAll<HTMLLIElement>('[data-preview]')]
     const index = entries.indexOf(selected)
-    const next = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
     if (!next) return
     event.preventDefault()
     entries[(index + next + entries.length) % entries.length]

@@ -29,6 +29,7 @@ export function guide(l: Lang, path: string, html: string) {
   }
   const brief = page && concise[page.slug] !== name ? concise[page.slug] : undefined
   const guideName = t('Browse projects', '瀏覽作品')
+  const section = (page && 'action' in page ? page.action : page?.preview?.action)?.[l]
   const groups = code
     ? [...tours.map((entry) => [entry.id, entry.menu[l]]), ['site', t('Site', '網站')]]
     : path
@@ -39,7 +40,7 @@ export function guide(l: Lang, path: string, html: string) {
               ? t('Pinyin', '拼音辨識')
               : page?.slug === 'digital-twin-factory'
                 ? t('Line editor', '產線編輯')
-                : t('Experiment', '互動實驗'),
+                : (section ?? t('Experiment', '互動實驗')),
           ],
           ['compare-line', t('Compare runs', '比較產線')],
           [
@@ -48,7 +49,9 @@ export function guide(l: Lang, path: string, html: string) {
               ? t('Shift recording', '班次錄影')
               : page?.slug === 'memory-benchmark'
                 ? t('Scoring', '評分方式')
-                : t('Process', '開發過程'),
+                : page && 'action' in page
+                  ? t('Notes', '實作筆記')
+                  : t('Process', '開發過程'),
           ],
           ['decoder', t('Decoder', '解碼')],
           ['aspiration', t('Air test', '送氣測試')],
@@ -171,6 +174,13 @@ export function guide(l: Lang, path: string, html: string) {
        <a href="${home}">${icon('left')} ${profile.name[l]}</a>
        <button data-shut aria-label="${t('Close project menu', '關閉作品選單')}">${icon('close')}</button>
      </div>
+     <div class="chapter-menu" role="navigation" aria-labelledby="chapter-heading" hidden>
+       <div class="folio-title">
+         <h2 id="chapter-heading">${t('On this page', '本頁章節')}</h2>
+         <a href="#top">${t('Top', '頁首')}${icon('up')}</a>
+       </div>
+       <div class="chapter-items"></div>
+     </div>
      <div class="folio-title"><h2 id="directory-name">${menu}</h2>
       <a class="folio-code" href="${home}code/">${icon('code')}${t('Code', '程式碼')}</a>
       <a href="${home}#index">${icon('list')}${t('All 15', '全部 15 件')}</a>
@@ -180,6 +190,7 @@ export function guide(l: Lang, path: string, html: string) {
      </div>
      ${chapters}
      <div class="folio-foot">
+       ${path ? '' : `<a class="chapter-only" href="${url(l, 'research')}">${t('Research', '研究')}</a><a class="chapter-only" href="#results">${t('Results', '實驗結果')}</a>`}
        <a href="${home}#recognition">${t('Recognition', '獲獎')}</a><a href="${home}#about">${t('About', '關於我')}</a>
        <a href="${home}#contact">${t('Contact', '聯絡')}</a>
        <a href="${pdf(l)}" download aria-label="${cv}">${icon('download')} ${t('CV', '履歷')}</a>

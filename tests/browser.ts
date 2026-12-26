@@ -23,7 +23,7 @@ import { tryListening, tryListeningLink } from './ear-browser'
 import { tryBench, tryMotion } from './reach-browser'
 import { tryTown } from './town-browser'
 import { tryCaseCover } from './case-browser'
-import { tryCatalog } from './catalog-browser'
+import { tryCatalog, tryChapters } from './catalog-browser'
 import { tryCode } from './code-browser'
 import { tryResultLinks } from './example-browser'
 import { tryPlan } from './plan-browser'
@@ -594,6 +594,7 @@ try {
     await interactions(p, l)
     await tryRecognizer(p, url + paths(l)[1], audit)
     await tryCatalog(p, url, l)
+    await tryChapters(p, url, l)
     await tryCode(p, url, l)
     await tryResultLinks(p, url, l)
     await tryLoop(p, url, l, audit)
