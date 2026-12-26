@@ -346,7 +346,6 @@
   color: var(--accent);
 }
 .asr-repeat {
-  margin-top: var(--s2);
   color: var(--ink-2);
 }
 .asr-repeat .icon {
@@ -479,12 +478,6 @@
   font-variant-numeric: tabular-nums;
   margin-bottom: var(--s3);
 }
-.asr-rank caption {
-  text-align: left;
-  font-weight: var(--bold);
-  margin-bottom: var(--s3);
-  font-size: var(--body);
-}
 .asr-rank tr {
   border-bottom: var(--outline);
 }
@@ -527,6 +520,157 @@
 }
 .spread.decoder {
   align-items: start;
+  grid-template-rows: auto 1fr;
+  row-gap: var(--s5);
+}
+.decoder .inspect-guess {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.decoder .reading .field {
+  color: var(--accent);
+  margin-bottom: var(--s4);
+}
+.decoder [data-example] {
+  cursor: pointer;
+  min-height: var(--hit);
+  min-width: 0;
+  max-width: 100%;
+  background: var(--paper);
+  color: var(--active);
+  border: 0;
+  border-bottom: var(--outline);
+  border-radius: 0;
+  font: var(--bold) var(--body)/var(--snug) var(--text);
+}
+.decoder [data-example]:hover {
+  border-color: currentColor;
+}
+@supports (field-sizing: content) {
+  .decoder [data-example] {
+    field-sizing: content;
+    padding-right: var(--s4);
+  }
+}
+.decoder .reading [data-rank-help] {
+  font-size: var(--body);
+  color: var(--ink-2);
+  margin-top: var(--s4);
+  max-width: 44ch;
+}
+.list-limits,
+.list-limits label,
+.decoder-links,
+.decoder-links a,
+.rank-decision {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: var(--bold);
+  font-size: var(--sm);
+}
+.list-limits,
+.decoder-links {
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s6);
+}
+.list-limits {
+  margin-top: var(--s5);
+}
+.list-limits select {
+  min-height: var(--hit);
+  padding-inline: var(--s3);
+  border: var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+}
+.list-limits select:hover {
+  border-color: var(--accent);
+}
+.decoder-links a {
+  min-height: var(--hit);
+  border-bottom: var(--outline);
+}
+.decoder-links a:first-child {
+  color: var(--active);
+}
+.decoder-links a:hover {
+  border-color: currentColor;
+}
+.rank-decision {
+  justify-content: space-between;
+  margin-bottom: var(--s4);
+  color: var(--ink-2);
+  flex-wrap: wrap;
+}
+.rank-decision b {
+  color: var(--accent);
+  font: var(--medium) var(--subhead)/var(--snug) var(--book);
+  margin-left: var(--s2);
+}
+.rank-command {
+  border-top: var(--outline);
+  padding-block: var(--s4);
+  font-size: var(--sm);
+}
+.rank-command code {
+  display: block;
+  font: var(--medium) var(--sm)/var(--reading) var(--mono);
+  margin-top: var(--s2);
+  color: var(--active);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (scripting: none) {
+  .decoder .path-controls,
+  .decoder [data-rank-help] {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .spread.decoder {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .decoder .inspect-guess {
+    grid-area: auto;
+  }
+}
+@media (max-width: 560px) {
+  .spread.decoder {
+    padding-block: var(--s7);
+  }
+  .decoder .reading .field {
+    margin-bottom: var(--s3);
+  }
+  .decoder [data-example] {
+    font-size: var(--sm);
+  }
+  .decoder .reading .field:before {
+    width: var(--s6);
+  }
+  .decoder .reading [data-rank-help],
+  .decoder .reading [data-why] {
+    font-size: var(--sm);
+    margin-top: var(--s3);
+  }
+  .decoder .path-controls,
+  .decoder .list-limits {
+    margin-top: var(--s4);
+  }
+  .list-limits,
+  .decoder-links {
+    column-gap: var(--s4);
+  }
+  .list-limits select {
+    padding-inline: var(--s2);
+  }
+  .rank-decision {
+    margin-bottom: var(--s2);
+  }
 }
 @media (max-width: 420px) {
   .decoder .path-controls {

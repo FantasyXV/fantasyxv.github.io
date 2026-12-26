@@ -23,8 +23,27 @@ export function winner(p: Phrase, keep: number) {
   return keep > 1 && scores[1] > scores[0] ? second : first
 }
 
-export function shortlist(p: Phrase) {
+export type Limits = { letters: number; syllables: number }
+
+export function fullLists(p: Phrase): Limits {
+  const { letters, syllables } = runs[p.key]
+  return { letters: letters.length, syllables: syllables.length }
+}
+
+// These limits are on complete sequences at the input. They are independent
+// of the beam width used inside the original project.
+export function parseLists(p: Phrase, params: URLSearchParams): Limits | undefined {
+  const a = params.get('letters')
+  const b = params.get('syllables')
+  if (!a || !b || !/^[0-5]$/.test(a) || !/^[0-5]$/.test(b) || (+a === 0 && +b === 0)) return
+  const available = fullLists(p)
+  return { letters: Math.min(+a, available.letters), syllables: Math.min(+b, available.syllables) }
+}
+
+export function shortlist(p: Phrase, limits = fullLists(p)) {
   const record = runs[p.key]
+  const letters = record.letters.slice(0, limits.letters)
+  const syllables = record.syllables.slice(0, limits.syllables)
   const { first, second } = readings(p)
   return [
     { seq: first, context: record.context[0] },
@@ -34,8 +53,9 @@ export function shortlist(p: Phrase) {
     .map(({ seq, context }) => ({
       seq,
       score: [...context].reduce((sum: number, x) => sum + x, 0),
-      letters: record.letters.findIndex((value) => value === seq) + 1,
-      syllables: record.syllables.findIndex((value) => value === seq) + 1,
+      letters: letters.findIndex((value) => value === seq) + 1,
+      syllables: syllables.findIndex((value) => value === seq) + 1,
     }))
+    .filter((row) => row.letters || row.syllables)
     .sort((a, b) => b.score - a.score)
 }

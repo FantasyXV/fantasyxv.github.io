@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { pitchFrame, trace } from '../src/voice/pitch'
 import { guide, curve, stroke, floor, ceiling } from '../src/voice/plot'
-import { readings, winner, shortlist } from '../src/voice/search'
+import { parseLists, readings, winner, shortlist } from '../src/voice/search'
 import { bookAudio, bookCuts, spans } from '../src/voice/playback'
 import { phrases, phraseAudio } from '../content/mandarin'
 import { alignment, repair } from '../content/ctc'
@@ -34,6 +34,37 @@ for (const [i, p] of phrases.entries()) {
   const rec = runs[p.key]
   const { first, second, letterRank, syllableRank, factor } = readings(p)
   const ranked = shortlist(p)
+  for (let a = 0; a <= 5; a++)
+    for (let b = 0; b <= 5; b++) {
+      const limits = parseLists(p, new URLSearchParams(`letters=${a}&syllables=${b}`))
+      if (!a && !b) {
+        assert.equal(limits, undefined)
+        continue
+      }
+      assert.ok(limits)
+      assert.equal(limits.letters, Math.min(a, rec.letters.length))
+      assert.equal(limits.syllables, Math.min(b, rec.syllables.length))
+      const cut = shortlist(p, limits)
+      const expected = ranked
+        .map((r) => ({
+          ...r,
+          letters: r.letters > a ? 0 : r.letters,
+          syllables: r.syllables > b ? 0 : r.syllables,
+        }))
+        .filter((r) => r.letters || r.syllables)
+      assert.deepEqual(cut, expected)
+      assert.ok(cut.length > 0)
+    }
+  for (const raw of [
+    '',
+    'letters=3',
+    'letters=1&syllables=6',
+    'letters=-2&syllables=1',
+    'letters=1&syllables=01',
+    'letters=1&syllables=NaN',
+  ]) {
+    assert.equal(parseLists(p, new URLSearchParams(raw)), undefined)
+  }
   assert.ok(ranked.every((r) => r.letters || r.syllables))
   assert.deepEqual(
     ranked.map((r) => r.seq).sort(),

@@ -1,25 +1,44 @@
 import type { Lang } from '../../content/profile'
 import { phrases, type Phrase } from '../../content/mandarin'
 import { runs } from '../../content/recognition-runs'
-import { switchLang, icon } from '../html'
-import { readings, winner, shortlist } from './search'
+import { repository } from '../../content/repositories'
+import { switchLang, icon, outside } from '../html'
+import { readings, winner, shortlist, type Limits } from './search'
 
-function ranking(l: Lang, p: Phrase) {
+export function ranking(l: Lang, p: Phrase, limits: Limits) {
   const t = switchLang(l)
-  const rows = shortlist(p)
+  const rows = shortlist(p, limits)
   const { first, second } = readings(p)
-  const note =
-    p.key === 'ticket'
+  const rank = rows.findIndex((r) => r.seq === second) + 1
+  const top = rows[0].seq.split(' ')[p.at]
+  const place = rank
+    ? t(`${p.target} ranks ${rank} of ${rows.length}`, `${p.target} 排第 ${rank}（共 ${rows.length} 組）`)
+    : t(p.target + ' is missing', '沒有 ' + p.target)
+  const note = !rank
+    ? t(
+        'The intended reading never reaches the language model. Without that option, context cannot recover it.',
+        '原本想說的讀音沒有進入候選，語言模型也就無法從語境找回它。',
+      )
+    : top === 'diao'
       ? t(
-          'Piao beats biao, but diao scores highest here. Wǒ yào mài diào means “I want to sell it.” A plausible phrase can be the wrong one. The tutor also has the original sounds and a separate tone estimate to work with.',
-          'piao 的分數高於 biao，但只靠語境，diao 反而排第一。「我要賣掉」很通順，卻不是這次想說的話。原本的家教還能參考最初聽到的音和另外估計的聲調。',
+          'Wǒ yào mài diào means “I want to sell it.” Without the tones, a fluent sentence can have the wrong meaning.',
+          '「我要賣掉」聽起來很通順。可是少了聲調，意思可能完全相反。',
         )
-      : t(
-          'The reference reading ranks first here. Each score uses the two syllables before a sound to estimate how likely it is to come next.',
-          '這次參考讀音的分數最高。模型會依據前兩個音，估計接下來出現各種讀音的機率。',
-        )
-  return `<table class="asr-rank">
-   <caption>${t('Context alone', '只看語境的排名')}</caption>
+      : top === 'gao'
+        ? t(
+            'The syllable model’s second guess, gao, just edges out piao. The score measures how well the words fit together.',
+            '音節模型的第二個猜測 gao 略勝 piao。分數反映的是這些音在語料裡有多常一起出現。',
+          )
+        : t(
+            'The intended reading wins. Each score uses up to two previous syllables to predict the next one.',
+            '這次原本想說的讀音勝出。模型會參考前面最多兩個音節，預測下一個音。',
+          )
+  return {
+    announcement: t('Context picks ', '語境首選為 ') + top + t('. ', '。') + place,
+    html: `
+  <div class="rank-decision"><span>${t('Context picks', '語境首選')} <b>${top}</b></span><span>${place}</span></div>
+  <table class="asr-rank">
+   <caption class="sr">${t('Readings ranked by context', '依語境排序的讀音')}</caption>
    <thead><tr><th scope="col">${t('Pinyin', '拼音')}</th><th scope="col">${t('Letters', '字母')}</th><th scope="col">${t('Syllables', '音節')}</th><th scope="col">${t('Score', '分數')}</th></tr></thead>
    <tbody>${rows
      .map(
@@ -34,23 +53,19 @@ function ranking(l: Lang, p: Phrase) {
      )
      .join('')}</tbody>
  </table>
- <p class="rank-key">${t('The middle columns give each model’s original rank. A dash means the reading was absent. Only distinct sequences of valid syllables are scored.', '中間兩欄是原始排名，橫線表示未入選。只為音節有效的候選打分，重複的讀法只算一次。')}</p><p>${note}</p>`
+ <p class="rank-key">${t('Numbers under each model show its original rank. A dash means the reading fell outside the selected list. Higher scores win.', '兩個模型下方的數字是原始排名，橫線表示未進入選定的清單。整句分數越高越好。')}</p><p>${note}</p>`,
+  }
 }
 export function result(l: Lang, p: Phrase, keep: number) {
   const t = switchLang(l)
-  if (keep === 3) return ranking(l, p)
   const { scores, first, second, factor } = readings(p)
   const words = first.split(' ')
   const success = winner(p, keep) === second
-  const ratio = factor >= 10 ? Math.round(factor) : factor.toFixed(1)
+  const ratio = Math.round(factor)
   const note = success
     ? t(
-        'Of these two readings, the pinyin sequence with “' +
-          p.target +
-          '” is about ' +
-          ratio +
-          ' times as likely under my trigram model.',
-        '只比較這兩條路徑，三元模型給含 ' + p.target + ' 這句的機率約為另一句的 ' + ratio + ' 倍。',
+        `My language model rates the sentence with ${p.target} about ${ratio === 2 ? 'twice' : ratio + ' times'} as likely as the one with ${p.heard}.`,
+        `語言模型估計，含 ${p.target} 這句出現的機率，約為含 ${p.heard} 那句的 ${ratio} 倍。`,
       )
     : t(
         'The question mark shows a lost option. Once “' +
@@ -77,7 +92,7 @@ export function result(l: Lang, p: Phrase, keep: number) {
     .join('')}
  </div>
  <small class="asr-legend">${success ? t('Intended reading', '原本想說的話') : t('Lost syllable', '遺失的音節')}</small><div class="phrase"><span lang="zh-Hant">${character}</span></div>
- <p>${note}</p>${success && p.key === 'ticket' ? `<p class="rank-key">${t('Other readings score higher. See the full list.', '仍有其他讀法分數更高，請看完整排名。')}</p>` : ''}`
+ <p>${note}</p>${success && p.key === 'ticket' ? `<p class="rank-key">${t('With both full lists, two other guesses beat piao.', '換成完整清單，就有兩個候選超過 piao。')}</p>` : ''}`
 }
 export function acousticLog(l: Lang, p: Phrase) {
   const t = switchLang(l)
@@ -94,29 +109,41 @@ export function acousticLog(l: Lang, p: Phrase) {
  <p>${t('Each recognizer returned up to five pinyin sequences for the first clip. The check marks show where the reference reading survived.', '每套模型各自為第一段語音輸出最多五個候選。打勾表示該路徑與參考讀音一致。')}</p>
  <p>${t('I trained both speech models with CTC, which lets the model learn the alignment between audio frames and symbols. I fine-tuned Wav2Vec2 to recognize whole syllables. A bidirectional LSTM finds the breaks between the letters from the other recognizer.', '我用 CTC 訓練兩套模型，讓它們學習聲音與符號的對齊關係。微調後的 Wav2Vec2 可以直接辨識音節，另一套輸出的字母則透過雙向 LSTM 分出音節。')}</p>
  <p>${t('I first tried BERT’s next-sentence prediction, but it missed small pronunciation differences. My decoder repairs invalid spellings by counting letter edits. The design in our report considers up to seven candidates per syllable, ranks three-syllable windows and keeps five paths.', '試過 BERT 的下一句預測，但它很難分辨細微的讀音差異。我改用編輯距離修正無效拼音。專題報告中的設計會為每個音節找最多七個候選，以連續三個音節評分，保留五條路徑。')}</p>
- <p>${t('The diagram compares two of these sequences. I added up the base-2 log probabilities from the trained trigram model, using the two preceding syllables at each step. A less negative score means a more likely sequence. This ratio describes the language model alone.', '圖中只取兩條路徑。使用訓練好的三元模型，依據前兩音估計下一音的機率，再將以 2 為底的對數逐項相加。負值越接近零，整句越可能出現。倍數僅反映語言模型的評分。')}</p>
+ <p>${t('In “Two paths” I compare the first guess with the intended pinyin. In “Rank lists” you choose how many complete guesses enter from each model. I count each distinct valid sequence once. Invalid spellings like yaog and zon have no saved score.', '「兩條路徑」只比較第一個猜測和原本想說的拼音。「看排名」則由你選擇兩邊各保留幾個完整句子。每個有效的句子只算一次，yaog 和 zon 等無效拼法沒有分數。')}</p>
+ <p>${t('I add the base-2 log probabilities from the trained trigram model, using up to two preceding syllables at each step. A less negative score means a more likely sequence. This ratio describes the language model alone.', '我用訓練好的三元模型，依據前面最多兩個音節計算下一音的機率，再將以 2 為底的對數逐項相加。負值越接近零，整句越可能出現。倍數僅反映語言模型的評分。')}</p>
  <p>${t('Our tutor used a language model to recover Chinese text. Here I replay two recorded model outputs and recompute the rankings from saved scores. The characters under the diagram come from our local hidden Markov model for the reference pinyin.', '原本的家教用語言模型將拼音還原成中文。這裡回放兩套模型在本機辨識的結果，再以保存的分數重算排名。分支圖下的中文是專題的本機隱藏馬可夫模型依參考拼音輸出的首選。')}</p>`
 }
 export function decoder(l: Lang) {
   const t = switchLang(l)
   const initial = phrases[0]
+  const repo = repository.pinyin + (l === 'zh' ? '/blob/main/README.zh-Hant.md' : '')
   return `<section id="decoder" class="spread decoder" aria-labelledby="beam-title">
     <div class="reading">
-      <h2 id="beam-title">${t('Why I keep a second guess', '多留一個可能')}</h2>
+      <div class="field"><select data-example disabled aria-label="${t('Choose a sentence to decode', '選擇要解碼的句子')}">${phrases.map((p) => `<option value="${p.key}">${p.gloss[l]}</option>`).join('')}</select></div>
+      <h2 id="beam-title">${t('Why keep a second guess?', '多留一種讀法')}</h2>
       <p data-why>${initial.detail[l]}</p>
-      <p>${t('My decoder repairs broken spellings, then uses beam search to keep several paths open. Each pair of syllables helps predict the next. Try keeping only the first guess, or compare all the valid readings.', '我先修正無效的拼音，再用束搜尋保留多條候選路徑。每次用前兩個音預測下一個音。試試只留第一名，或把有效的候選全部拿來比。')}</p>
-      <div class="path-controls" role="group" aria-label="${t('Pinyin candidates to retain', '保留拼音候選數')}">
+      <div class="path-controls" role="group" aria-label="${t('Compare pinyin readings', '比較拼音讀法')}">
         <button data-keep="1" disabled aria-pressed="false">${t('First guess', '第一名')}</button>
         <button data-keep="2" disabled aria-pressed="true">${t('Two paths', '兩條路徑')}</button>
-        <button data-keep="3" disabled aria-pressed="false">${t('Full list', '完整排名')}</button>
+        <button data-keep="3" disabled aria-pressed="false">${t('Rank lists', '看排名')}</button>
       </div>
-      <a class="asr-repeat" href="#demo">${t('Try another sentence', '換一句試試')} ${icon('up')}</a>
+      <p data-rank-help>${t('I compare the first guess with the intended reading. Try “Rank lists” to let other words compete.', '先比較兩個模型的第一名和原本想說的讀音。選「看排名」，讓更多讀法加入比較。')}</p>
+      <div class="list-limits" role="group" aria-label="${t('Guesses to keep from each model', '兩套模型各保留幾個猜測')}" hidden>
+        <label>${t('Letters', '字母模型')}<select data-use-letters></select></label>
+        <label>${t('Syllables', '音節模型')}<select data-use-syllables></select></label>
+      </div>
     </div>
     <div class="inspect-guess">
-     <div class="branches" aria-live="polite" aria-atomic="true">${result(l, initial, 2)}</div>
+     <span class="sr" data-announce-rank role="status" aria-atomic="true"></span>
+     <div class="branches">${result(l, initial, 2)}</div>
      <details class="asr-log"><summary>${t('See both model outputs and scores', '兩套模型的原始輸出與分數')} ${icon('chevron')}</summary>
        <div data-acoustic>${acousticLog(l, initial)}</div>
+       <div class="rank-command" hidden><p>${t('Run these settings in the Python replay', '用 Python 重現這次的設定')}</p><code></code></div>
      </details>
+    </div>
+    <div class="decoder-links">
+      ${outside(repo, t('Python code on GitHub', 'GitHub 解碼程式碼'))}
+      <a class="asr-repeat" href="#demo">${t('Hear this sentence', '聽這一句')} ${icon('up')}</a>
     </div>
   </section>`
 }

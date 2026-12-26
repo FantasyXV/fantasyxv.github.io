@@ -6,7 +6,7 @@ import { switchLang, icon } from '../html'
 import { demoLink } from '../browser/demo-link'
 import { bookCuts, phrasePlayer, type Excerpt, type Moment } from './playback'
 import { monitor } from './monitor'
-import { result, acousticLog } from './decoder'
+import { connectDecoder } from './choices'
 import { airGraph, script } from './recognition'
 import { align } from './align'
 import { repair } from '../../content/ctc'
@@ -28,9 +28,8 @@ export function replay(l: Lang, pausePitch: () => void, tone: () => number) {
   let scan: (at: number | null) => void
   const airMeter = get<HTMLInputElement>('#air-control')
   const options = [...demo.querySelectorAll<HTMLButtonElement>('[data-phrase]')]
-  const settings = [...document.querySelectorAll<HTMLButtonElement>('[data-keep]')]
+  const decoder = connectDecoder(l, select)
   let chosen: Phrase = phrases[0],
-    keep = 2,
     playing: HTMLButtonElement | undefined
   let syllable = -1,
     take = -1
@@ -94,17 +93,6 @@ export function replay(l: Lang, pausePitch: () => void, tone: () => number) {
       },
     )
   }
-  function showChoice() {
-    settings.forEach((btn, i) => btn.setAttribute('aria-pressed', String(keep === i + 1)))
-    get('.branches').innerHTML = result(l, chosen, keep)
-  }
-  for (const [i, btn] of settings.entries()) {
-    btn.disabled = false
-    btn.onclick = () => {
-      keep = i + 1
-      showChoice()
-    }
-  }
   const regular = get('[data-regular]'),
     alternate = get('[data-repair]')
   const disagreement = get<HTMLButtonElement>('[data-disagree]')
@@ -136,7 +124,7 @@ export function replay(l: Lang, pausePitch: () => void, tone: () => number) {
     if (location.hash === '#repair' && alternate.hidden) inspect(true)
     else if (location.hash === '#making' && regular.hidden) inspect(false)
   })
-  function select(p: Phrase) {
+  function select(p: Phrase, restore?: URLSearchParams) {
     audio.stop()
     chosen = p
     options.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.phrase === p.key)))
@@ -152,21 +140,21 @@ export function replay(l: Lang, pausePitch: () => void, tone: () => number) {
           })
       }
     }
-    keep = 2
-    get('[data-why]').textContent = p.detail[l]
-    get('[data-acoustic]').innerHTML = acousticLog(l, p)
-    showChoice()
+    decoder.select(p, restore)
     status.classList.add('sr')
     status.textContent = p.han + ' · ' + p.heard + ' → ' + p.target
   }
   options.forEach((btn, i) => {
     btn.disabled = false
-    btn.onclick = () => select(phrases[i])
+    btn.onclick = () => {
+      select(phrases[i])
+      history.replaceState(history.state, '', queryFor(chosen) + '#demo')
+    }
   })
   const params = new URLSearchParams(location.search)
   const key = params.get('phrase')
   const initial = phrases.find((p) => p.key === key)
-  select(initial ?? phrases[0])
+  select(initial ?? phrases[0], initial || !key ? params : undefined)
   if (location.hash === '#repair') inspect(true)
   demoLink(l, () => queryFor(chosen), key !== null && !initial)
   // Legacy tone links led to #demo, now reserved for sentence recognition.
@@ -177,7 +165,8 @@ export function replay(l: Lang, pausePitch: () => void, tone: () => number) {
   for (const language of document.querySelectorAll<HTMLAnchorElement>('.language,[data-other]')) {
     language.addEventListener('click', () => {
       if (language.hash === '#pitch') language.search = '?tone=' + tone()
-      else if (['#making', '#repair', '#decoder', '#aspiration'].includes(language.hash)) {
+      else if (language.hash === '#decoder') language.search = decoder.query()
+      else if (['#making', '#repair', '#aspiration'].includes(language.hash)) {
         language.search = queryFor(chosen)
         if (language.hash === '#making' && regular.hidden) language.hash = '#repair'
       }
