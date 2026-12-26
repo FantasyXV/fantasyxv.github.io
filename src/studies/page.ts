@@ -26,7 +26,7 @@ export function studyPage(l: Lang, project: Studio, chapter: Chapter) {
      </a>
      <div class="wrap">
        <div class="study-intro">
-        <div class="study-no"><a href="${home + spot.href}" aria-label="${spot.code + ' · ' + spot.route.name[l]}">${spot.code}</a>${esc(field[l])}</div>
+        <div class="study-no"><a href="${home + spot.href}" aria-label="${spot.code + ' · ' + spot.route.name[l]}">${spot.code}</a><span data-topic-label>${esc(field[l])}</span></div>
         <h1>${esc(title[l])}</h1>
         <p>${esc(short[l])}</p>
         <div class="study-jump">

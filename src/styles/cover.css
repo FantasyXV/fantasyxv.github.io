@@ -288,6 +288,12 @@
   line-height: var(--printed);
   font-size: var(--project);
 }
+.next p {
+  margin-top: var(--s3);
+  color: var(--ink-2);
+  max-width: 49ch;
+  text-wrap: pretty;
+}
 .next > .icon {
   width: 100%;
   height: auto;
@@ -405,11 +411,21 @@
   .next .field {
     margin-bottom: var(--s2);
   }
+  .next .field:before {
+    width: var(--s4);
+  }
+  .next p {
+    font-size: var(--sm);
+    margin-top: var(--s2);
+  }
   .next > .icon {
-    align-self: end;
+    align-self: center;
   }
 }
 @media (max-width: 430px) {
+  .cover .topic-progress {
+    display: none;
+  }
   .way-back a {
     font-size: var(--xs);
   }

@@ -64,7 +64,12 @@ export async function tryCatalog(p: Page, url: string, l: Lang) {
   await field.fill('  模擬  ')
   assert.deepEqual(await visible(), ['digital-twin-factory'])
   await p.locator('.rows .project:visible').press('Enter')
-  await p.waitForURL(home + 'projects/digital-twin-factory/')
+  await p.waitForURL(home + 'projects/digital-twin-factory/?via=code')
+  assert.equal(
+    await p.locator('[data-back-index]').evaluate((a: HTMLAnchorElement) => a.href),
+    home + '#topic-code',
+  )
+  assert.equal(await p.locator('.next').getAttribute('href'), projectPath(l, 'digits') + '?via=code')
   await p.goBack()
   await field.waitFor()
   assert.equal(p.url(), home + '#topic-code')

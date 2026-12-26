@@ -27,6 +27,19 @@ export function projectIndex(l: Lang) {
   let topic = ''
   let view = 'grid'
 
+  function chooseTopic(next: string) {
+    if (topic === next) return
+    topic = next
+    for (const { el } of cards) {
+      for (const link of el.querySelectorAll<HTMLAnchorElement>('.project,.plate-photo,.launch,.read-case')) {
+        const target = new URL(link.href)
+        if (topic) target.searchParams.set('via', topic)
+        else target.searchParams.delete('via')
+        link.search = target.search
+      }
+    }
+  }
+
   function filter() {
     const words = normalize(query.value).trim().split(/\s+/).filter(Boolean)
     let visible = 0
@@ -51,7 +64,7 @@ export function projectIndex(l: Lang) {
   }
   function setView(mode: string, subject = '') {
     view = mode
-    topic = subject
+    chooseTopic(subject)
     const saved = history.state?.projectSearch
     query.value = view === 'list' && typeof saved === 'string' ? saved.slice(0, query.maxLength) : ''
     collection.classList.toggle('rows', view === 'list')
@@ -90,7 +103,7 @@ export function projectIndex(l: Lang) {
   }
   for (const button of filters) {
     button.onclick = () => {
-      topic = button.dataset.topic!
+      chooseTopic(button.dataset.topic!)
       remember(query.value)
       filter()
     }

@@ -37,7 +37,7 @@
   gap: var(--s4);
   margin-bottom: var(--s5);
 }
-.study-no a {
+.study-no a:first-child {
   font-size: var(--sm);
   font-weight: var(--bold);
   justify-content: center;
@@ -48,6 +48,13 @@
   background: var(--stripe);
   border-radius: var(--radius);
   font-variant-numeric: tabular-nums;
+}
+.study-no .back-projects {
+  margin: 0;
+  color: inherit;
+}
+.study-no .back-projects:hover {
+  color: var(--ink);
 }
 .study-intro h1 {
   font-size: var(--study-title);

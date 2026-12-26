@@ -4,6 +4,8 @@ import { locale, t } from './frame'
 import { setupRobot } from './motion'
 import { attachDemo, connectFilm } from './demos'
 import { revealScene } from './posters'
+import { followTopic } from './topic'
+followTopic()
 const poster = document.querySelector('[data-run]')?.closest<HTMLElement>('.cover')
 if (poster && !poster.classList.contains('cover-line')) revealScene(poster, locale)
 const demo = document.querySelector<HTMLElement>('[data-demo]')
