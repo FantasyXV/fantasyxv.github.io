@@ -68,6 +68,9 @@ export function guide() {
     if (wide.matches && dialog.open) show(selected)
   })
   close.onclick = () => dialog.close()
+  window.addEventListener('hashchange', () => {
+    if (dialog.open) dialog.close()
+  })
   dialog.addEventListener('click', (event) => {
     const a = (event.target as Element).closest('a')
     if (event.target === dialog || (a && !a.download && !event.ctrlKey && !event.metaKey && !event.shiftKey))

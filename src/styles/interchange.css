@@ -115,8 +115,11 @@
 .loop-opening .ticket-ready {
   margin-top: var(--s2);
 }
+.railway .loop-opening {
+  container-type: inline-size;
+}
 .railway:has([data-line='mountain']) .loop-opening h1:lang(en) {
-  font-size: min(var(--rail-banner), 7.83vw);
+  font-size: min(var(--rail-banner), 22.4cqi);
 }
 .railway .ticket-window {
   overflow: auto;

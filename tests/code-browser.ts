@@ -4,6 +4,7 @@ import type { Lang } from '../content/profile'
 import { readme, repository } from '../content/repositories'
 import { tours } from '../src/code/tours'
 import { root, url } from '../src/html'
+import { station } from '../src/onward'
 
 export async function tryCode(p: Page, origin: string, l: Lang) {
   const page = origin + root(l) + 'code/'
@@ -23,6 +24,12 @@ export async function tryCode(p: Page, origin: string, l: Lang) {
   for (const item of tours) {
     const section = p.locator('#' + item.id)
     const path = url(l, item.slug)
+    const row = p.locator('.code-contents a[href="#' + item.id + '"]')
+    const stop = station(item)
+    assert.equal(await row.locator('strong').innerText(), stop.project.title[l])
+    assert.equal(await row.locator('.mono').innerText(), stop.code)
+    assert.ok(await row.locator('.icon').isVisible())
+    assert.equal(await section.locator('.run-origin span').innerText(), stop.project.title[l])
     assert.equal(await section.locator('.run-origin').getAttribute('href'), path)
     assert.deepEqual(
       await section.locator('.run-links a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
@@ -42,6 +49,7 @@ export async function tryCode(p: Page, origin: string, l: Lang) {
   // Open the link in the other language. Each project remembers its own example.
   await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await p.locator('.language').click()
+  await p.waitForLoadState('load')
   assert.equal(new URL(p.url()).pathname, root(l === 'en' ? 'zh' : 'en') + 'code/')
   assert.equal(await p.locator('.run-switch input:checked[value="2"]').count(), tours.length)
   console.log(l, 'All project commands, results, setup steps and matching demo links checked.')

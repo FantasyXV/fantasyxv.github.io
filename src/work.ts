@@ -35,7 +35,7 @@ function phraseSampler(l: Lang) {
   const sounds = p.pinyin.split(' ')
   const credit = t('Synthetic speech by Kokoro', 'Kokoro 合成語音')
   return `<div class="tone-sampler" role="group" aria-label="${t('Listen to two readings of 我要買票', '比較「我要買票」的兩種讀法')}" hidden>
-    <button type="button" data-voice="-1" class="play-all">${icon('play')}<span>${t('Hear b/p', '聽 b/p')}</span></button>
+    <button type="button" data-voice="-1" class="play-all">${icon('play')}<span class="sr">${t('Listen to both readings of ', '比較兩種讀法，')}${p.seal} · </span><span class="heard-pair">${p.heard}<span> / </span>${p.target}</span></button>
     ${[...p.han]
       .map((han, i) => {
         const level = runs.ticket.waves[0][i]
@@ -107,6 +107,7 @@ function plate(l: Lang, p: (typeof work)[number], i: number, indexOnly = false) 
       <a class="plate-photo" href="${href}" aria-label="${p.title[l]}" style="view-transition-name:art-${p.slug}">
         ${coverDrawing(p)}<img src="/images/${p.art}.webp" alt="" width="1774" height="887" loading="lazy" fetchpriority="low">${speech ? monitor() : ''}
       </a>
+      <span class="plate-stop mono" aria-hidden="true">${stop}</span>
       ${speech ? phraseSampler(l) : factory ? benchSampler(l) : ''}
     </div>
     <div class="plate-copy">
@@ -117,7 +118,7 @@ function plate(l: Lang, p: (typeof work)[number], i: number, indexOnly = false) 
       <div class="plate-actions">
         ${p.preview ? `<a class="launch" href="${href}#demo">${p.preview.action[l]} ${icon(feature ? 'arrow' : 'external')}</a>` : ''}
         <a class="read-case" href="${href}">${p.slug === 'research' ? t('Research notes', '研究內容') : t('How I built it', '設計過程')} ${icon('arrow')}</a>
-        ${code ? `<a class="code-example" href="${root(l)}code/#${code.id}">${icon('code')}${t('Code', '程式碼')}<span class="sr"> · ${esc(p.title[l])}</span></a>` : ''}
+        ${code ? `<a class="code-example" href="${root(l)}code/#${code.id}">${icon('code')}${t('Run code', '執行程式')}<span class="sr"> · ${esc(p.title[l])}</span></a>` : ''}
       </div>
     </div>
   </article>`

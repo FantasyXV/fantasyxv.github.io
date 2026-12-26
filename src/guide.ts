@@ -73,7 +73,7 @@ export function guide(l: Lang, path: string, html: string) {
     .filter(([id]) => html.includes('id="' + id + '"'))
     .map(
       ([id, label]) =>
-        `<a href="#${id}">${label}</a>${id === 'projects' ? `<a href="${url(l, 'research')}">${t('Research', '研究')} ${icon('external')}</a>` : ''}`,
+        `<a href="#${id}">${label}</a>${id === 'projects' ? `<a href="${url(l, 'research')}">${t('Research', '研究')} ${icon('external')}</a><a href="${home}code/">${t('Code', '程式碼')} ${icon('external')}</a>` : ''}`,
     )
     .join('')
   const verbs: Record<string, string> = {
@@ -150,7 +150,7 @@ export function guide(l: Lang, path: string, html: string) {
   return `<div hidden class="reading-line" role="navigation" aria-label="${t('On this page', '本頁章節')}">
    <div class="wrap">
      <a class="brand" href="${home}" aria-label="${profile.name[l]} · ${t('Home', '首頁')}"><img src="/favicon.svg" width="54" height="40" alt=""></a>
-     <button aria-haspopup="dialog" aria-label="${brief ? esc(brief) + ' · ' : ''}${esc(name)} · ${guideName}" data-guide><span>${esc(name)}</span>${brief ? `<span class="reader-brief">${esc(brief)}</span>` : ''}${icon('chevron')}</button>
+     <button aria-haspopup="dialog" aria-label="${brief ? esc(brief) + ' · ' : ''}${esc(name)} · ${guideName}" data-guide><span>${esc(name)}</span>${brief ? `<span class="reader-brief">${esc(brief)}</span>` : ''}${icon('chevron')}${icon('menu')}</button>
      <div class="on-page">${contents}</div>
      <a href="${other + path}" data-other lang="${t('zh-Hant', 'en')}">${icon('globe')}${t('繁中', 'EN')}</a>
      <a class="reader-contact" href="#contact">${t('Contact', '聯絡')}${icon('external')}</a>

@@ -40,14 +40,20 @@
 .terminal .lit {
   fill: var(--limit);
 }
+/* Keep the keyboard preview when the pointer is resting on another row. */
 .terminal :is(.screen-pinyin, .screen-line, .screen-benchmark, .screen-dpasa),
-.code-cover:has(.code-contents a:not([href='#digits']):is(:hover, :focus-visible)) .screen-digits {
+.code-cover:has(.code-contents a:not([href='#digits']):focus-visible) .screen-digits,
+.code-cover:not(:has(a:focus-visible)):has(.code-contents a:not([href='#digits']):hover) .screen-digits {
   display: none;
 }
-.code-cover:has([href='#pinyin']:is(:hover, :focus-visible)) .screen-pinyin,
-.code-cover:has([href='#line']:is(:hover, :focus-visible)) .screen-line,
-.code-cover:has([href='#benchmark']:is(:hover, :focus-visible)) .screen-benchmark,
-.code-cover:has([href='#dpasa']:is(:hover, :focus-visible)) .screen-dpasa {
+.code-cover:has([href='#pinyin']:focus-visible) .screen-pinyin,
+.code-cover:not(:has(a:focus-visible)):has([href='#pinyin']:hover) .screen-pinyin,
+.code-cover:has([href='#line']:focus-visible) .screen-line,
+.code-cover:not(:has(a:focus-visible)):has([href='#line']:hover) .screen-line,
+.code-cover:has([href='#benchmark']:focus-visible) .screen-benchmark,
+.code-cover:not(:has(a:focus-visible)):has([href='#benchmark']:hover) .screen-benchmark,
+.code-cover:has([href='#dpasa']:focus-visible) .screen-dpasa,
+.code-cover:not(:has(a:focus-visible)):has([href='#dpasa']:hover) .screen-dpasa {
   display: inline;
 }
 .code-contents {
@@ -397,11 +403,9 @@
   }
 }
 @media (max-width: 390px) {
-  .code-contents .icon {
-    display: none;
-  }
   .code-contents strong {
     font-size: var(--sm);
+    line-height: var(--snug);
   }
   .run-command {
     padding-left: var(--s3);

@@ -2,13 +2,27 @@
 
 [English](https://fantasyxv.github.io/) · [繁體中文](https://fantasyxv.github.io/zh/) · [Ride all 15 stops](https://fantasyxv.github.io/tram/#tour) · [Research](https://fantasyxv.github.io/research/) · [Contact card](https://fantasyxv.github.io/#card)
 
-This is a static bilingual portfolio. TypeScript generates the pages. The demonstrations run in the browser. Three.js, instrument samples and full-size media load as needed. The text, contact details, project routes, photographs and CVs are available with JavaScript disabled. GitHub Pages serves the built files.
+[![My desk at sunset in Taipei, with a microphone, robot arm, Go board and piano](public/images/social-en.jpg)](https://fantasyxv.github.io/)
+
+I build tools for Mandarin learners and simulate what happens on a factory floor. Pick a question below to try one of the experiments in your browser. The [code guide](https://fantasyxv.github.io/code/) includes setup instructions, 15 commands and the outputs to look for. [繁體中文操作指南](https://fantasyxv.github.io/zh/code/)
+
+| Experiment | What I found | Source |
+| --- | --- | --- |
+| [Can one more guess hurt?](https://fantasyxv.github.io/projects/chinese-pronunciation-master/?phrase=ticket&letters=2&syllables=1#decoder) | Keeping a second syllable candidate changes the decoder’s choice for 票 from `piao` to `gao`. | [Python decoder replay](https://github.com/FantasyXV/pinyin-decoder-lab) |
+| [Where do eight parts get stuck?](https://fantasyxv.github.io/projects/digital-twin-factory/#compare-line) | Doubling the waiting space still takes 29 seconds. Speeding up the mill cuts the simulated batch to 13 seconds. | [TypeScript simulator](https://github.com/FantasyXV/factory-flow-simulator) |
+| [What if I call this 4 a 9?](https://fantasyxv.github.io/projects/digits/?digit=4&label=9#impact) | One update causes 715 new errors and fixes 26 old ones on the same 10,000 test images. | [NumPy trainer and reader](https://github.com/FantasyXV/numpy-digit-reader) |
+| [Why lose credit for a correct answer?](https://fantasyxv.github.io/projects/memory-benchmark/#scores) | Of 600 replies, 572 got the content right. Of those, 37 failed the stricter checks. | [Scorer and anonymized decisions](https://github.com/FantasyXV/memory-evidence-bench) |
+| [Can 21 wins still lose on average?](https://fantasyxv.github.io/projects/relative-dpasa/#trials) | On F24 in 10 dimensions, four large wins gave our original optimizer a lower mean error over 25 runs. | [Relative DPASA, joint project](https://github.com/FantasyXV/Relative-DPASA) |
+
+The speech and factory repositories isolate the parts you can run from public examples. They exclude learner recordings, trained speech models and factory data. The [results page](https://fantasyxv.github.io/#results) ties each finding to its inputs.
 
 [A first sentence](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#story) follows one Mandarin recording through two speech models in 45 seconds. Open the transcript to jump to any step. [Try the same sentence](https://fantasyxv.github.io/projects/chinese-pronunciation-master/?phrase=mandarin#demo) and compare the two readings of 中.
 
 The [index](https://fantasyxv.github.io/#index) links directly to all 15 projects. The [20-second film](https://fantasyxv.github.io/#tour) introduces five of them. Take the tram through [Taipei](https://fantasyxv.github.io/tram/#ride), the [harbor](https://fantasyxv.github.io/tram/harbor/#ride) or the [mountains](https://fantasyxv.github.io/tram/mountain/#ride) in 42 seconds each. The [full ride](https://fantasyxv.github.io/tram/#tour) takes 2 minutes 6 seconds. Open the line name for a timetable, or step off at any stop to try an experiment and take that example into the project.
 
 ## Local preview
+
+TypeScript generates static pages for GitHub Pages. The demonstrations run in the browser. Three.js, instruments and full-size media load as needed. Visitors can read the projects, navigate, view photographs and download CVs with JavaScript disabled.
 
 Use Node.js 22 and npm. From the repository root, run
 
@@ -30,7 +44,10 @@ Translations stay together in `bi('English', '繁體中文')`. The generator tru
 | Current research and public references | `content/research.ts`, `public/papers/` |
 | Project copy, card, role and optional CV entry | `content/projects/` |
 | Harbor and Mountain projects, their covers and demos | `content/studios.ts`, `src/branch.ts`, `src/studies/`, one directory per demo in `src/` |
-| Speech examples, frame alignment, alternative readings and scores | `content/mandarin.ts`, `content/ctc.ts`, `content/recognition-runs.ts`, `content/ranks.ts`, `src/voice/` |
+| Speech examples, frame alignment, alternative readings and scores | `content/mandarin.ts`, `content/ctc.ts`, `content/recognition-runs.ts`, `content/shortlist.ts`, `src/voice/` |
+| Search terms, project filters and illustrated results | `content/catalog.ts`, `src/work.ts`, `src/browser/catalog.ts`, `src/findings.ts` |
+| Repository links, setup steps and commands | `content/repositories.ts`, `src/code/`, `tests/code-browser.ts` |
+| Archived optimizer ranks and paired trials | `content/ranks.ts`, `src/search/`, `scripts/trials.ts` |
 | Sketchbook, delivery routes and speech comparisons | `content/experiments.ts`, `content/route-map.ts`, `content/demos.ts` |
 | Portfolio film cuts, captions and destinations | `content/film.ts` |
 | Speech film, music, transcript and captions | `scripts/reel/sentence.ts`, `scripts/reel/sentence-score.ts`, `src/voice/story.ts`, `public/media/sentence-*.vtt` |
@@ -72,11 +89,17 @@ The build groups CSS files and sets the page entry points in `scripts/build.ts`.
 3. Test each option with WebGL enabled and disabled. Check the printed stamp, the project it opens, and the language switch. The current line’s five choices and lighting are encoded in shared ticket links. A visitor can collect stamps across all three lines in one tab and save a postcard. A storage restriction can prevent stamps from carrying across pages.
 4. Run `npm run build`, `npm run railway`, `npm run shopfronts` and `npm run posters` in order. These render the illustrated fallback, route previews, homepage miniatures and 20 project previews for the additional lines. Rebuild before testing. To regenerate just one district’s fallback pictures, use a route key, for example `npm run railway -- mountain`.
 
+### Refresh a result or command
+
+1. Check the source revision and repeat the command from a clean checkout. Compare the output in both languages, then follow its demonstration link and verify the same inputs. The code guide keeps each command, result and destination together in `src/code/tours.ts`.
+2. Keep the public data small and traceable. The memory explorer reads `public/documents/memory-verdicts.csv`. Use only categorical decisions, keeping prompts and model replies private. To rebuild the optimizer pairs, run `npm run trials -- ../Relative-DPASA` from the site root, pointing to a checkout containing the revision in `content/ranks.ts`. The script pairs the two variants by seed and checks their evaluation budgets.
+3. If the 3D computer or its camera changes, run `npm run terminal` after a build. The static image on the code page comes from the M01 tram stop. Verify all five overlays with both the keyboard and mouse, then rebuild and test.
+
 ## Media and downloads
 
 The published site uses committed, reviewed assets. A normal Pages build needs only Node and npm. Local browser tests, printing and artwork scripts use Chrome. Set `CHROME_PATH` to a local executable if the standard Chrome channel is unavailable.
 
-- **CV and sharing cards.** Run `npm run build` followed by `npm run cv`. Review both A4 pages and each link preview under `public/`. Use `-- --cv-only` or `-- --social-only` for just one group. Rendering the link previews also refreshes the medal badge and the four illustrated strips in `menu.webp`. Keep their order in `scripts/cards.ts` aligned with `header()` in `src/html.ts`. The script stops on a page that is too long. Curate the entries or design a second page before publishing. To supply your own CVs, retain both filenames under `public/documents/` and generate only social cards.
+- **CV and sharing cards.** Run `npm run build` followed by `npm run cv`. Review both A4 pages and each link preview under `public/`. Use `-- --cv-only` or `-- --social-only` for just one group. Rendering the link previews also refreshes the medal badge and the five illustrated strips in `menu.webp`. Keep their order in `scripts/cards.ts` aligned with `header()` in `src/html.ts`. The script stops on a page that is too long. Curate the entries or design a second page before publishing. To supply your own CVs, retain both filenames under `public/documents/` and generate only social cards.
 - **Chinese characters.** For new Chinese text, rebuild once and run `npm run fonts` with Python, fonttools, brotli and the variable files `NotoSansTC-VF.ttf` and `NotoSerifTC-VF.ttf`. Set `NOTO_TC_DIR` to their directory outside the default Windows fonts folder. Build again to pick up the refreshed subsets. The optional `npm run cv -- --compact --cv-only` uses fonttools and brotli with the bundled web fonts to produce small, searchable PDFs.
 - **Contact details.** `npm run contact` creates both shareable prints. This optional command needs Python with OpenCV and NumPy, plus a local Chrome. Both QR codes are created offline. The script reads each code back from the exported image at four widths. Run it after regenerating the train landscape or medal badge, too. The `#card` view also offers a vCard with the approved addresses. To change its fields, review the `Kuan-Ting-Lu.vcf` block in `scripts/build.ts` and the readback checks in `tests/check.ts`.
 - **Scenery.** `npm run crossing` draws the river, the two-car tram and the foreground branches. The painting under the Geneva animation has a fixed crop and 2172 × 724 coordinate system. If the painting changes, check the fountain and shore coordinates in `src/browser/lake.ts`.
@@ -133,7 +156,7 @@ Project links can carry a selected example and, where supported, the visitor’s
 
 [Chinese Pronunciation Master](https://fantasyxv.github.io/projects/chinese-pronunciation-master/) distinguishes three experiences.
 
-1. **Recognition replay.** The clips use synthetic Mandarin from [Kokoro 82M v1.1 zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). The two trained speech recognizers ran offline. `content/ctc.ts` stores frame alignments. `content/recognition-runs.ts` and `content/ranks.ts` store hypotheses and scores. The browser can recompute context rankings, compare two paths, or show the whole list of valid readings. A higher context score can select the wrong word. The original report describes the full tutor, including segmentation and beam search. Its [read-aloud results](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#evidence) are separate from these synthetic examples. No learner audio or original speech model weights are included.
+1. **Recognition replay.** The clips use synthetic Mandarin from [Kokoro 82M v1.1 zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). The two trained speech recognizers ran offline. `content/ctc.ts` stores frame alignments. `content/recognition-runs.ts` and `content/shortlist.ts` store hypotheses and scores. The browser can recompute context rankings, compare two paths, or show the whole list of valid readings. A higher context score can select the wrong word. The original report describes the full tutor, including segmentation and beam search. Its [read-aloud results](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#evidence) are separate from these synthetic examples. No learner audio or original speech model weights are included.
 2. **[Say it in pinyin](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#practice).** This smaller browser exercise has four possible phrases. It compares mel-frequency cepstral coefficients using dynamic time warping against 96 synthetic references. A close tie or poor match can produce an uncertain result. It can mishear speech, particularly outside these four phrases. It does not measure accent quality. The four sample recordings use synthetic voices held out from the reference set. Microphone capture is opt-in, stops after six seconds and stays in memory in the current tab. Closing the exercise clears the take.
 3. **[Pitch practice](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#pitch).** Draw a pitch curve, try the optional microphone or play the [listening exercise](https://fantasyxv.github.io/projects/chinese-pronunciation-master/#listen). The plots in the article and the comparison table come from the [NTPU report](https://www.csie.ntpu.edu.tw/uploads/file/f1_202506041557593346.pdf).
 

@@ -11,7 +11,7 @@
   --folio-overlay: linear-gradient(0deg, var(--midnight), var(--scrim) 22%, transparent 68%);
   --folio-ink: linear-gradient(135deg, var(--surface), var(--dusk));
   --folio-depth: 0 var(--s6) var(--s14) var(--midnight);
-  --tab-inset: clamp(0.5rem, 1.45vw, 1.75rem);
+  --tab-inset: clamp(var(--s2), calc(4vw - 2.3rem), 1.75rem);
   --jump-gap: calc(var(--reader-height) + var(--s3));
 }
 html:has(.reading-line:not([hidden])) {
@@ -114,6 +114,9 @@ html:has(
 }
 .reading-line [data-guide] .icon {
   color: var(--active);
+}
+.reading-line [data-guide] .icon:last-child {
+  display: none;
 }
 .reading-line [data-other] {
   margin-left: auto;
@@ -367,21 +370,28 @@ html:has(
     transform: none;
   }
 }
-@media (max-width: 1200px) {
-  .reading-line {
-    --tab-inset: 1vw;
-  }
+@media (max-width: 1280px) {
   .on-page {
     font-size: var(--xs);
   }
   .reading-line [data-other] .icon {
     display: none;
   }
+}
+@media (max-width: 1200px) {
   .folio {
     grid-template-columns: 0.78fr 1.26fr;
   }
 }
 @media (max-width: 1040px) {
+  .reading-line [data-guide] .icon:first-of-type {
+    display: none;
+  }
+  .reading-line [data-guide] .icon:last-child {
+    display: block;
+    width: var(--s5);
+    height: var(--s5);
+  }
   .reading-line .on-page {
     display: none;
   }
@@ -518,6 +528,9 @@ html:has(
   }
   .reading-line .wrap {
     gap: var(--s2);
+  }
+  .reading-line [data-guide] .icon:last-child {
+    width: var(--s4);
   }
   .folio-name .mono,
   .folio-line .folio-name > .icon:first-child,

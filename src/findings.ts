@@ -145,10 +145,10 @@ export function findings(l: Lang) {
     ${entry(
       'digits',
       lesson(),
-      t('715 new errors in one step', '教錯一次，新增 715 個錯誤'),
+      t('715 new errors in one step', '教錯一次，715 張從對變錯'),
       t(
         'I taught my network to read this 4 as a 9. On 10,000 test images, that same update also fixed 26 of its earlier mistakes.',
-        '我教神經網路把這個 4 認成 9。一萬張測試圖中，715 張從對變錯，另有 26 張從錯變對。',
+        '我把手寫的 4 標成 9，讓模型學了一次。重測同樣的一萬張圖，模型也意外認對了 26 張之前認錯的圖。',
       ),
       t('Change the label', '換個標籤'),
     )}

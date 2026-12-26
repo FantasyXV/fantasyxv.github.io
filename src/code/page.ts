@@ -68,11 +68,12 @@ function setup(l: Lang, project: CodeProject) {
 function projectSection(l: Lang, project: CodeProject) {
   const t = switchLang(l)
   const { id, slug, title, needs, file, cases } = project
+  const stop = station(project)
   const link = repository[id]
   const route = url(l, slug)
   return `<section id="${id}" class="run-project" aria-labelledby="name-${id}">
   <div class="run-intro">
-   <a href="${route}" class="run-origin">${icon('tram')} ${station(project).code} <span>${t('Full project', '完整作品')}</span>${icon('arrow')}</a>
+   <a href="${route}" class="run-origin">${icon('tram')} ${stop.code} <span>${esc(stop.project.title[l])}</span>${icon('arrow')}</a>
    <h2 id="name-${id}">${esc(title[l])}</h2>
    <p>${esc(project.about[l])}</p>
    <div class="run-links">
@@ -126,7 +127,7 @@ export function codePage(l: Lang) {
          (project) => `<li>
        <a href="#${project.id}">
         <span class="mono">${station(project).code}</span>
-        <strong>${esc(project.title[l])}</strong>
+        <strong>${esc(station(project).project.title[l])}</strong>
         <span>${project.id === 'line' ? 'TypeScript' : 'Python'}</span>
         ${icon('down')}
        </a></li>`,

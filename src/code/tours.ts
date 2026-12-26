@@ -32,53 +32,6 @@ const rankTests = 'python -m pytest -q tests/test_relative_dpasa.py'
 // in a clean checkout and the result is an excerpt of the terminal output.
 export const tours: CodeProject[] = [
   {
-    id: 'digits',
-    slug: 'digits',
-    title: bi('NumPy Digit Reader', '手寫數字辨識'),
-    menu: bi('Digits', '手寫'),
-    about: bi(
-      'I trained a network small enough to fit in a 103 kB file. Give it one bad label and watch the top guess change. The browser shows what happened on 10,000 other images.',
-      '我把自己訓練的網路壓到約 103 kB。故意教錯一次，看看它改猜什麼。網頁還能查看同一次更新對另外一萬張影像的影響。',
-    ),
-    needs: 'Python 3.10–3.12 · NumPy',
-    packages: '-r requirements.txt',
-    file: 'digit_reader/network.py',
-    test: 'python -m unittest -q',
-    open: bi('See the 10,000 results', '查看一萬張測試結果'),
-    cases: [
-      {
-        option: bi('4 as 9', '4 教成 9'),
-        command: 'python -m digit_reader demo 4 --teach 9',
-        result: 'New guess 9  (97.6210% softmax)',
-        note: bi(
-          'It accepts the 9. On the test set, that one lesson costs 715 correct answers and fixes 26 errors.',
-          '它接受了 9。測試集裡有 715 張從對變錯，另有 26 張從錯變對。',
-        ),
-        route: '?digit=4&label=9#impact',
-      },
-      {
-        option: bi('8 as 7', '8 教成 7'),
-        command: 'python -m digit_reader demo 8 --teach 7',
-        result: 'New guess 3  (75.6443% softmax)',
-        note: bi(
-          'The score for 7 rises, but 3 wins. One update can favor a third digit even more.',
-          '7 的分數上升，最後卻是 3 勝出。更新一次，也可能讓另一個數字變得更有優勢。',
-        ),
-        route: '?digit=8&label=7#impact',
-      },
-      {
-        option: bi('4 as 4', '4 教成 4'),
-        command: 'python -m digit_reader demo 4 --teach 4',
-        result: 'New guess 4  (99.9921% softmax)',
-        note: bi(
-          'This time the label agrees with the original guess. All 10,000 test predictions stay the same.',
-          '這次標籤和原本的答案一樣，一萬張測試圖的辨識結果都沒變。',
-        ),
-        route: '?digit=4&label=4#impact',
-      },
-    ],
-  },
-  {
     id: 'pinyin',
     slug: 'chinese-pronunciation-master',
     title: bi('Pinyin Decoder Lab', '拼音解碼實驗'),
@@ -167,6 +120,53 @@ export const tours: CodeProject[] = [
           '銑床每件從 3 秒改為 1 秒，排隊消失了，整批提早 16 秒完工。',
         ),
         route: mill(2),
+      },
+    ],
+  },
+  {
+    id: 'digits',
+    slug: 'digits',
+    title: bi('NumPy Digit Reader', '手寫數字辨識'),
+    menu: bi('Digits', '手寫'),
+    about: bi(
+      'I trained a network small enough to fit in a 103 kB file. Give it one bad label and watch the top guess change. The browser shows what happened on 10,000 other images.',
+      '我把自己訓練的網路壓到約 103 kB。故意教錯一次，看看它改猜什麼。網頁還能查看同一次更新對另外一萬張影像的影響。',
+    ),
+    needs: 'Python 3.10–3.12 · NumPy',
+    packages: '-r requirements.txt',
+    file: 'digit_reader/network.py',
+    test: 'python -m unittest -q',
+    open: bi('See the 10,000 results', '查看一萬張測試結果'),
+    cases: [
+      {
+        option: bi('4 as 9', '4 教成 9'),
+        command: 'python -m digit_reader demo 4 --teach 9',
+        result: 'New guess 9  (97.6210% softmax)',
+        note: bi(
+          'It accepts the 9. On the test set, that one lesson costs 715 correct answers and fixes 26 errors.',
+          '它接受了 9。測試集裡有 715 張從對變錯，另有 26 張從錯變對。',
+        ),
+        route: '?digit=4&label=9#impact',
+      },
+      {
+        option: bi('8 as 7', '8 教成 7'),
+        command: 'python -m digit_reader demo 8 --teach 7',
+        result: 'New guess 3  (75.6443% softmax)',
+        note: bi(
+          'The score for 7 rises, but 3 wins. One update can favor a third digit even more.',
+          '7 的分數上升，最後卻是 3 勝出。更新一次，也可能讓另一個數字變得更有優勢。',
+        ),
+        route: '?digit=8&label=7#impact',
+      },
+      {
+        option: bi('4 as 4', '4 教成 4'),
+        command: 'python -m digit_reader demo 4 --teach 4',
+        result: 'New guess 4  (99.9921% softmax)',
+        note: bi(
+          'This time the label agrees with the original guess. All 10,000 test predictions stay the same.',
+          '這次標籤和原本的答案一樣，一萬張測試圖的辨識結果都沒變。',
+        ),
+        route: '?digit=4&label=4#impact',
       },
     ],
   },

@@ -271,6 +271,16 @@ async function interactions(p: Page, l: Lang) {
   await p.keyboard.press('Escape')
   await p.locator('.directory').waitFor({ state: 'hidden' })
   await p.locator(l === 'zh' ? '.menu:focus' : '.browse:focus').waitFor()
+  // Pasting a chapter address while a menu is open shouldn't cover the chapter.
+  await p.locator(l === 'zh' ? '.menu' : '.browse').click()
+  await p.goto(url + root(l) + '#contact')
+  await p.locator('.directory,.top.open').first().waitFor({ state: 'hidden' })
+  await p.waitForFunction(
+    () =>
+      !document.querySelector('.top.open,.directory[open]') &&
+      document.querySelector('.mailbox')!.getBoundingClientRect().top < innerHeight,
+  )
+  await p.goto(url + root(l))
   for (const to of ['#projects', '#recognition', '#about']) {
     if (l === 'zh') await p.locator('.menu').click()
     await p.locator('nav a[href$="' + to + '"]').click()

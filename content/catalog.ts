@@ -7,7 +7,7 @@ export const topics = {
   factory: { title: bi('Manufacturing', '智慧製造'), short: bi('Factory', '製造') },
   software: { title: bi('Software', '軟體開發'), short: bi('Apps', '軟體') },
   methods: { title: bi('Algorithms', '演算法'), short: bi('Algorithms', '演算法') },
-  code: { title: bi('On GitHub', '有原始碼'), short: bi('Code', '程式碼') },
+  code: { title: bi('On GitHub', '有原始碼'), short: bi('On GitHub', '原始碼') },
 }
 
 type Listing = { topics: (keyof typeof topics)[]; keywords: string }

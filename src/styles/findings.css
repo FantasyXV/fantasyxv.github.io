@@ -118,6 +118,14 @@
     margin: 0;
   }
 }
+@media (max-width: 960px) {
+  .section-head:has([data-view='results'][aria-pressed='true']) {
+    margin-bottom: 0;
+  }
+  .findings article:first-child {
+    border-top: none;
+  }
+}
 @media (max-width: 760px) {
   .findings article {
     grid-template-columns: minmax(0, 1fr) clamp(8.4rem, 40%, 13.75rem);

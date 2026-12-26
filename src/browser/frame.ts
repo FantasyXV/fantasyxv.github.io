@@ -37,6 +37,8 @@ menu.onclick = (event) => {
   if (open && event.detail === 0) header.querySelector<HTMLElement>('nav a')!.focus({ preventScroll: true })
 }
 matchMedia('(max-width: 760px)').addEventListener('change', () => nav(false))
+// Back, Forward and pasted chapter links bypass the menu's click handlers.
+window.addEventListener('hashchange', () => nav(false))
 document.addEventListener('focusin', (e) => {
   if (header.classList.contains('open') && !header.contains(e.target as Node)) nav(false)
 })

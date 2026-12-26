@@ -102,7 +102,8 @@
   height: var(--hair);
   background: currentColor;
 }
-.high-point {
+.high-point,
+.plate-stop {
   display: none;
 }
 .plate-copy h3 {
@@ -183,6 +184,8 @@
   flex-shrink: 0;
   white-space: nowrap;
   width: max-content;
+  min-width: 7.25rem;
+  padding-right: var(--s2);
 }
 .tone-sampler .play-all .icon {
   width: var(--s6);
@@ -536,6 +539,7 @@
   }
   .tone-sampler .play-all {
     flex-direction: column;
+    min-width: 4.75rem;
     line-height: var(--snug);
     justify-content: center;
     gap: var(--s1);
@@ -674,6 +678,13 @@
   .rows .plate .plate-art {
     align-self: start;
   }
+  .rows .plate-art .plate-stop {
+    display: block;
+    text-align: center;
+    color: var(--accent);
+    font-weight: var(--bold);
+    margin-top: var(--s2);
+  }
   .rows .plate .plate-actions {
     justify-content: flex-start;
   }
@@ -699,6 +710,15 @@
   }
   .plate-actions .launch {
     padding-inline: var(--s3);
+  }
+}
+@media (max-width: 337px) {
+  .tone-sampler .play-all {
+    min-width: var(--hit);
+  }
+  .heard-pair span {
+    display: block;
+    font-size: 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
